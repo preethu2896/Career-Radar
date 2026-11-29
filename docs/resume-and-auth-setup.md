@@ -21,3 +21,22 @@ Unit/browser simulations do not establish email delivery, Google OAuth, producti
 ## Resume limits
 
 PDF only, 5 MB maximum, 20 pages maximum for extraction. Text extraction runs locally and includes embedded hyperlink URLs. Scanned/image-only PDFs require manual entry; extraction is not guaranteed to fill every field. The original PDF is stored only after explicit consent and successful parsing/validation. A scan with no selectable text can still be saved for manual review. LinkedIn URLs are saved as references; no LinkedIn import or scraping is implemented.
+
+
+## Required onboarding upload (29 November 2026)
+
+The active `/onboarding` route uses ProfileSettingsRoute with welcome enabled.
+Its existing preferences form now requires a privately saved PDF (up to 5 MB).
+Storage consent is shown before selecting a file. Selecting a file or starting an
+upload is not completion: only the confirmed saved record enables Explore jobs.
+Submission checks owner-scoped metadata again before saving the profile. Failed
+uploads and failed metadata loads remain blocked, with retry controls.
+
+Apply `202611290001_onboarding_resume.sql` for server-side enforcement against
+direct profile writes. It gates false-to-true completion and first completed inserts,
+including upserts, without rewriting existing profiles. Existing completed users can
+still edit their profile and replace/remove a PDF. Other career fields remain optional.
+The upload uses the existing private manage-resume endpoint and bucket. It does not
+extract a profile, grant MCP resume permissions, or share data with an AI assistant.
+No Turso data is needed. Responsive fixture checks do not prove a real production
+upload: the deployed storage endpoint and ownership policies are separate checks.

@@ -400,3 +400,34 @@
     gap: 6px;
   }
 }
+
+/* Required file stays in the existing onboarding form, without an extra card. */
+.cr-onboarding-resume h2 {
+  margin: 0 0 8px;
+  font: inherit;
+  font-weight: 600;
+}
+.cr-onboarding-resume p {
+  margin: 8px 0;
+}
+.cr-resume-filename {
+  overflow-wrap: anywhere;
+}
+.cr-resume-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.cr-resume-consent input {
+  flex: 0 0 auto;
+  margin-top: 4px;
+  accent-color: #15372f;
+}
+.cr-onboarding-resume .cr-profile-resume-actions {
+  margin: 12px 0;
+}
+.cr-welcome-form .cr-profile-actions {
+  justify-content: flex-end;
+}

@@ -1,5 +1,14 @@
-import {loadAccountSettings,type AccountSettings} from '../services/accountSettings.js';
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  loadAccountSettings,
+  type AccountSettings,
+} from "../services/accountSettings.js";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 import { ArrowRight, X } from "lucide-react";
 import { useProtectedAuth } from "./AuthFlows.js";
 import {
@@ -77,6 +86,16 @@ function ProfileSettings({
   welcome: boolean;
 }) {
   const [profile, setProfile] = useState(initial);
+  const [resumeState, setResumeState] = useState({
+    ready: false,
+    busy: false,
+    saved: false,
+  });
+  const resumeChanged = useCallback(
+    (state: { ready: boolean; busy: boolean; saved: boolean }) =>
+      setResumeState(state),
+    [],
+  );
   const [first, setFirst] = useState(initial.first_name);
   const [last, setLast] = useState(initial.last_name);
   const [roles, setRoles] = useState(initial.target_roles);
@@ -87,7 +106,21 @@ function ProfileSettings({
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [message, setMessage] = useState("");
-  const dirty=JSON.stringify([first.trim(),last.trim(),roles,[...cities].sort(),[...modes].sort()])!==JSON.stringify([profile.first_name.trim(),profile.last_name.trim(),profile.target_roles,[...new Set(profile.preferred_cities.map(canonicalLocation))].sort(),[...profile.work_preferences].sort()]);
+  const dirty =
+    JSON.stringify([
+      first.trim(),
+      last.trim(),
+      roles,
+      [...cities].sort(),
+      [...modes].sort(),
+    ]) !==
+    JSON.stringify([
+      profile.first_name.trim(),
+      profile.last_name.trim(),
+      profile.target_roles,
+      [...new Set(profile.preferred_cities.map(canonicalLocation))].sort(),
+      [...profile.work_preferences].sort(),
+    ]);
   const mounted = useRef(true);
   useEffect(() => {
     mounted.current = true;
@@ -99,11 +132,26 @@ function ProfileSettings({
     document.title = `${welcome ? "Welcome" : "Your profile"} | CareerRadar`;
   }, [welcome]);
   const submit = async (skip = false) => {
-    if (busy||(!welcome&&!skip&&!dirty)) return;
+    if (busy || (!welcome && !skip && !dirty)) return;
+    if (
+      welcome &&
+      (!resumeState.ready || resumeState.busy || !resumeState.saved)
+    ) {
+      setError(
+        resumeState.busy
+          ? "Wait for your résumé upload to finish."
+          : "Upload and save your PDF résumé to continue.",
+      );
+      return;
+    }
     setBusy(true);
     setError("");
     setMessage("");
     try {
+      if (welcome && !(await getSavedResume(profile.id))) {
+        setResumeState((current) => ({ ...current, saved: false }));
+        throw new Error("Upload and save your PDF résumé to continue.");
+      }
       // Merge only fields this page edits. Existing education, skills, links and
       // resume metadata must survive the shorter onboarding and profile saves.
       const current = await getProfile(profile.id);
@@ -199,7 +247,7 @@ function ProfileSettings({
           {error}
         </p>
       ) : null}
-      {message&&!dirty ? (
+      {message && !dirty ? (
         <p className="cr-profile-success" role="status">
           {message}
         </p>
@@ -227,27 +275,39 @@ function ProfileSettings({
               void submit();
             }}
           >
-            <div className="cr-welcome-greeting"><div><h1>Make it yours.</h1>
-            <p>Set a few preferences, or jump straight into jobs.</p></div></div>
-            <fieldset disabled={busy}>{preferences}</fieldset>
+            <div className="cr-welcome-greeting">
+              <div>
+                <h1>Make it yours.</h1>
+                <p>Upload your résumé, then set your job preferences.</p>
+              </div>
+            </div>
+            <fieldset disabled={busy}>
+              <ResumeSettings
+                userId={profile.id}
+                required
+                onStateChange={resumeChanged}
+              />
+              {preferences}
+            </fieldset>
             {feedback}
             <div className="cr-profile-actions">
               <button
-                className="auth-secondary"
-                type="button"
-                disabled={busy}
-                onClick={() => void submit(true)}
+                className="auth-primary"
+                disabled={
+                  busy ||
+                  !resumeState.ready ||
+                  resumeState.busy ||
+                  !resumeState.saved
+                }
               >
-                Skip for now
-              </button>
-              <button className="auth-primary" disabled={busy}>
                 {busy ? "Saving…" : "Explore jobs"}
                 <ArrowRight size={16} />
               </button>
             </div>
             <p className="cr-profile-note">
-              No résumé or education details needed. You can edit your profile
-              later.
+              Your résumé is required to finish setup. You can replace or remove
+              it later in Profile. Sharing with an assistant requires separate
+              permission.
             </p>
           </form>
         </div>
@@ -338,7 +398,7 @@ function ProfileSettings({
               <a href="/jobs" className="auth-secondary">
                 Back to jobs
               </a>
-              <button className="auth-primary" disabled={busy||!dirty}>
+              <button className="auth-primary" disabled={busy || !dirty}>
                 {busy ? "Saving…" : "Save profile"}
               </button>
             </div>
@@ -348,44 +408,68 @@ function ProfileSettings({
               <h2>Account</h2>
               <span className="cr-profile-label">Sign-in email</span>
               <p className="cr-profile-email">{email}</p>
-              <a className="cr-profile-security" href="/settings#settings-security">
+              <a
+                className="cr-profile-security"
+                href="/settings#settings-security"
+              >
                 Sign-in and security
                 <ArrowRight size={14} />
               </a>
             </section>
             <ResumeSettings userId={profile.id} />
-            <ProfileMembership userId={profile.id}/>
+            <ProfileMembership userId={profile.id} />
           </aside>
         </div>
       </div>
     </main>
   );
 }
-function ResumeSettings({ userId }: { userId: string }) {
+function ResumeSettings({
+  userId,
+  required = false,
+  onStateChange,
+}: {
+  userId: string;
+  required?: boolean;
+  onStateChange?: (state: {
+    ready: boolean;
+    busy: boolean;
+    saved: boolean;
+  }) => void;
+}) {
   const [record, setRecord] = useState<SavedResume | null>(null),
     [ready, setReady] = useState(false),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [message, setMessage] = useState("");
+  const [consent, setConsent] = useState(false),
+    [revision, setRevision] = useState(0);
   const input = useRef<HTMLInputElement>(null),
     mounted = useRef(true);
   useEffect(() => {
+    onStateChange?.({ ready, busy, saved: Boolean(record) });
+  }, [ready, busy, record, onStateChange]);
+  useEffect(() => {
     mounted.current = true;
+    let active = true;
+    setReady(false);
+    setError("");
     void getSavedResume(userId)
       .then((r) => {
-        if (mounted.current) setRecord(r);
+        if (active && mounted.current) setRecord(r);
       })
       .catch(() => {
-        if (mounted.current)
+        if (active && mounted.current)
           setError("Your saved résumé could not be loaded. Reload to retry.");
       })
       .finally(() => {
-        if (mounted.current) setReady(true);
+        if (active && mounted.current) setReady(true);
       });
     return () => {
+      active = false;
       mounted.current = false;
     };
-  }, [userId]);
+  }, [userId, revision]);
   const act = async (action: () => Promise<unknown>, success: string) => {
     setBusy(true);
     setError("");
@@ -402,16 +486,42 @@ function ResumeSettings({ userId }: { userId: string }) {
   };
   return (
     <section
-      className="cr-profile-section cr-profile-resume"
+      className={
+        required
+          ? "cr-profile-field cr-onboarding-resume"
+          : "cr-profile-section cr-profile-resume"
+      }
       id="profile-resume"
+      aria-busy={!ready || busy}
     >
-      <h2>Résumé (optional)</h2>
-      <p>Stored privately. Not shared with employers or required to apply.</p>
+      <h2>{required ? "Résumé (required)" : "Résumé"}</h2>
+      <p>
+        Stored privately. Not shared with employers or AI assistants
+        automatically.
+      </p>
       {!ready ? (
         <LoadingSkeleton label="Loading your résumé" rows={2} />
       ) : (
         <>
-          <p>{record?.file_name || "No résumé uploaded."}</p>
+          <p className="cr-resume-filename">
+            {record?.file_name || "No résumé uploaded."}
+          </p>
+          {required && !record ? (
+            <label className="cr-resume-consent">
+              <input
+                type="checkbox"
+                checked={consent}
+                disabled={busy}
+                onChange={(e) => setConsent(e.target.checked)}
+              />{" "}
+              <span>
+                I agree to store my résumé privately in CareerRadar.{" "}
+                <a href="/privacy" target="_blank" rel="noopener noreferrer">
+                  Privacy policy
+                </a>
+              </span>
+            </label>
+          ) : null}
           <input
             ref={input}
             type="file"
@@ -423,6 +533,10 @@ function ResumeSettings({ userId }: { userId: string }) {
               e.target.value = "";
               if (file)
                 void act(async () => {
+                  if (required && !record && !consent)
+                    throw new Error(
+                      "Agree to private résumé storage before uploading.",
+                    );
                   const saved = await saveResume(userId, file, true);
                   if (mounted.current) setRecord(saved);
                 }, "Résumé saved privately.");
@@ -431,7 +545,8 @@ function ResumeSettings({ userId }: { userId: string }) {
           <div className="cr-profile-resume-actions">
             <button
               className="auth-secondary"
-              disabled={busy}
+              type="button"
+              disabled={busy || (required && !record && !consent)}
               onClick={() => input.current?.click()}
             >
               {record ? "Replace résumé" : "Upload PDF"}
@@ -440,6 +555,7 @@ function ResumeSettings({ userId }: { userId: string }) {
               <>
                 <button
                   className="auth-secondary"
+                  type="button"
                   disabled={busy}
                   onClick={() =>
                     void act(
@@ -452,6 +568,7 @@ function ResumeSettings({ userId }: { userId: string }) {
                 </button>
                 <button
                   className="cr-text-button"
+                  type="button"
                   disabled={busy}
                   onClick={() => {
                     if (
@@ -478,9 +595,19 @@ function ResumeSettings({ userId }: { userId: string }) {
       )}
       {busy ? <p role="status">Working…</p> : null}
       {error ? (
-        <p className="cr-profile-error" role="alert">
-          {error}
-        </p>
+        <>
+          <p className="cr-profile-error" role="alert">
+            {error}
+          </p>
+          <button
+            type="button"
+            className="cr-text-button"
+            disabled={busy}
+            onClick={() => setRevision((n) => n + 1)}
+          >
+            Check saved résumé again
+          </button>
+        </>
       ) : null}
       {message ? (
         <p className="cr-profile-success" role="status">
@@ -491,8 +618,56 @@ function ResumeSettings({ userId }: { userId: string }) {
   );
 }
 
-function ProfileMembership({userId}:{userId:string}){
- const[data,setData]=useState<AccountSettings|null>(null),[error,setError]=useState(''),[revision,setRevision]=useState(0);
- useEffect(()=>{let active=true;setError('');void loadAccountSettings(userId).then(value=>{if(active)setData(value);}).catch(()=>{if(active)setError('Membership could not be checked.');});return()=>{active=false;};},[userId,revision]);
- return <section className="cr-profile-section"><h2>Membership</h2>{error?<><p role="alert">{error}</p><button className="auth-secondary" onClick={()=>setRevision(n=>n+1)}>Try again</button></>:!data?<LoadingSkeleton label="Loading membership" rows={2}/>:<><span className="cr-profile-badge">{data.membership.paid?'Pro':'Free'}</span><p>{data.membership.paid?'Pro access is active.':data.membership.remaining+' of 3 free apply unlocks remaining.'}</p><a href="/settings#settings-subscription">View subscription details</a><p className="cr-profile-note">Hiring contacts are coming soon.</p></>}</section>;
+function ProfileMembership({ userId }: { userId: string }) {
+  const [data, setData] = useState<AccountSettings | null>(null),
+    [error, setError] = useState(""),
+    [revision, setRevision] = useState(0);
+  useEffect(() => {
+    let active = true;
+    setError("");
+    void loadAccountSettings(userId)
+      .then((value) => {
+        if (active) setData(value);
+      })
+      .catch(() => {
+        if (active) setError("Membership could not be checked.");
+      });
+    return () => {
+      active = false;
+    };
+  }, [userId, revision]);
+  return (
+    <section className="cr-profile-section">
+      <h2>Membership</h2>
+      {error ? (
+        <>
+          <p role="alert">{error}</p>
+          <button
+            className="auth-secondary"
+            onClick={() => setRevision((n) => n + 1)}
+          >
+            Try again
+          </button>
+        </>
+      ) : !data ? (
+        <LoadingSkeleton label="Loading membership" rows={2} />
+      ) : (
+        <>
+          <span className="cr-profile-badge">
+            {data.membership.paid ? "Pro" : "Free"}
+          </span>
+          <p>
+            {data.membership.paid
+              ? "Pro access is active."
+              : data.membership.remaining +
+                " of 3 free apply unlocks remaining."}
+          </p>
+          <a href="/settings#settings-subscription">
+            View subscription details
+          </a>
+          <p className="cr-profile-note">Hiring contacts are coming soon.</p>
+        </>
+      )}
+    </section>
+  );
 }

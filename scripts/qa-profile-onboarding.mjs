@@ -40,14 +40,14 @@ try {
  assert.equal(new URL(page.url()).searchParams.get('redirect'),'/account');pass('Account access requires login and preserves return path');
  await signup(accounts[0],0);
  await expect(page.getByRole('heading',{name:'Make it yours.',exact:true})).toBeVisible();
- assert.equal(await page.locator('input[type=file]').count(),0);
+ assert.equal(await page.locator('input[type=file]').count(),1);
  assert.equal(await page.getByLabel('Graduation year',{exact:true}).count(),0);
  for(const width of [1440,768,390,320]) {await page.setViewportSize({width,height:844});await layout('welcome-'+width);await page.screenshot({path:'qa-artifacts/profile-welcome-'+width+'.png',fullPage:true});}
- await page.getByRole('button',{name:'Skip for now',exact:true}).click();await page.waitForURL('**/jobs');
+ await expect(page.getByRole('button',{name:'Explore jobs',exact:true})).toBeDisabled();await page.getByRole('checkbox').check();await page.locator('input[type=file]').setInputFiles({name:'qa-required-onboarding.pdf',mimeType:'application/pdf',buffer:pdf('Required onboarding upload')});await expect(page.getByText('Résumé saved privately.',{exact:true})).toBeVisible();await page.getByRole('button',{name:'Explore jobs',exact:true}).click();await page.waitForURL('**/jobs');
  const api=await apiFor(accounts[0]);accountApis.set(accounts[0],api);
  let profile=unwrap(await api.client.from('profiles').select('*').eq('id',accounts[0].accountId).single());
  assert.equal(profile.onboarding_complete,true);assert.equal(profile.education_degree,null);assert.deepEqual(profile.target_roles,[]);
- assert.equal(unwrap(await api.client.from('candidate_resumes').select('*')).length,0);pass('Real signup and skip work without resume, role, marks or education');
+ assert.equal(unwrap(await api.client.from('candidate_resumes').select('*')).length,1);pass('Real signup requires a saved resume while role and education remain optional');
  await page.goto(origin+'/profile');await expect(page.getByRole('heading',{name:'Your profile.',exact:true})).toBeVisible();
  await page.getByLabel('First name (optional)',{exact:true}).fill('Profile Test');
  await page.getByRole('combobox',{name:'Search or add a role',exact:true}).fill('Data Analyst');
