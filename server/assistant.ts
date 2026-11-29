@@ -1,5 +1,6 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { createRemoteMcp } from "../src/mcp/remote.js";
+import { productionCatalogue } from "./assistantCatalogue.js";
 
 const origin = () =>
   process.env.CAREERRADAR_MCP_ORIGIN?.trim() ||
@@ -9,6 +10,7 @@ export function productionAssistant() {
     key = process.env.VITE_SUPABASE_ANON_KEY ?? "";
   return createRemoteMcp({
     origin: origin(),
+    catalogue: productionCatalogue(),
     enabled:
       process.env.CAREERRADAR_MCP_ENABLED === "true" && Boolean(project && key),
     allowedOrigins: (process.env.CAREERRADAR_MCP_ALLOWED_ORIGINS ?? "")
@@ -36,11 +38,12 @@ export function productionAssistant() {
     },
   });
 }
+let sharedHandler: ReturnType<typeof createRemoteMcp> | undefined;
 /** Bounded Node/Vercel adapter. Never log request bodies, headers or OAuth credentials. */
 export async function nodeAssistant(
   req: IncomingMessage & { body?: unknown },
   res: ServerResponse,
-  handler = productionAssistant(),
+  handler = (sharedHandler ??= productionAssistant()),
 ) {
   try {
     const headers = new Headers();

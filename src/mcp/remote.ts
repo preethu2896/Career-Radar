@@ -14,6 +14,7 @@ export type RemoteOptions = {
   store: OAuthStore;
   enabled: boolean;
   allowedOrigins?: string[];
+  catalogue?: CatalogueTools;
 };
 const SCOPE = "catalogue:read";
 const security = {
@@ -107,7 +108,7 @@ export function createRemoteMcp(options: RemoteOptions) {
       "Live catalogue access is unavailable. Historical local backups are never served by this endpoint. Do not retry repeatedly.",
     );
   };
-  const catalogue: CatalogueTools = {
+  const catalogue: CatalogueTools = options.catalogue ?? {
     status: () => ({
       mode: "remote",
       accountConnected: true,

@@ -73,3 +73,53 @@ requests, grants and credentials. No raw résumé or Gmail credentials are store
 Set `CAREERRADAR_MCP_ENABLED=false` and redeploy to disable the protocol. Existing
 tables may remain without affecting browsing, login or the tracker. Do not delete
 private grants or unrelated data as a rollback shortcut. No payments are enabled.
+
+
+## Remote catalogue integration (prepared, disabled in production)
+
+`server/assistantCatalogue.ts` reuses the tested indexed `AssistantCatalogue` with
+snapshot mode off. A warm Node handler is shared so normalized public query results
+and in-flight work can be reused. No account-specific results, tokens or permissions
+are cached with catalogue data. OAuth validation still runs before every MCP request,
+including cache hits; disconnect does not depend on cache expiration.
+
+Activation requires all three server-only variables: `CAREERRADAR_MCP_CATALOGUE_ENABLED=true`,
+`TURSO_DATABASE_URL` (a libsql URL on turso.io), and `TURSO_AUTH_TOKEN` (use a read-only token).
+Do not enable this while the database is paused. No credentials are copied into browser
+code. Missing/invalid configuration constructs no database client and performs zero reads.
+There is no fallback to local files or historical snapshots.
+
+First requested search/detail checks the indexed `catalogue_meta` import_state key.
+Only `ready` permits queries. This probe is shared and cached for 60 seconds. Status
+never probes the database: DISABLED, AWAITING_FIRST_QUERY, READY and
+TEMPORARILY_UNAVAILABLE distinguish configuration from recently observed readiness.
+AWAITING_FIRST_QUERY permits one requested narrow search to probe; it is not proof of an outage.
+Quota/network/query failures and incomplete imports open a five-minute circuit, even
+for cached results. HTTP fetches have an eight-second abort signal. Upstream errors
+and credentials are never returned to assistants. There is no automatic retry loop.
+
+Searches use FTS rowid continuation with a maximum 500 joined candidates and five
+results by default (ten maximum). No global counts, offset pagination, descriptions
+in search results, nested job lists or unbounded company expansions. Search batches
+with remaining candidates explicitly say that zero matches is not a global zero.
+Fresh searches exclude closed/disabled-source jobs and sources last checked over
+72 hours ago; missing experience never means fresher eligibility. Detail responses
+label closed/stale observations, cap descriptions at 6,000 characters, and sanitize
+links/emails. A source timestamp is a catalogue observation, not a new employer check.
+Apply/careers links remain locked for every remote caller in this phase, including
+paid accounts; no new unlock/entitlement tool has been added. Contacts remain private.
+
+Limits: 64 public cache entries, 30-second TTL bounded by source freshness, two
+concurrent database statements and 40 uncached tool statements/minute per warm instance.
+Readiness checks are separate small point reads. Existing durable OAuth guards limit
+authenticated MCP requests globally (600/minute and 10,000/day), but these include
+status/protocol calls and are not subscription quotas or measurements of Turso rows.
+Cache and statement budgets are instance-local: cold starts or multiple instances
+can repeat queries. FTS/internal index work is not measured by returned candidate count.
+These controls reduce reads; they do not guarantee free-tier capacity or zero overages.
+
+Before activation: confirm Turso access/quota reset, configure a read-only token,
+check representative query plans and billed rows in a small supervised canary, then
+enable the flag. Test authenticated Claude searches, stale/closed jobs, fresher filters,
+details, locked links and revocation. Monitor actual rows and keep the flag as rollback.
+No paused database is queried by the local fixture tests or deployment smoke checks.
