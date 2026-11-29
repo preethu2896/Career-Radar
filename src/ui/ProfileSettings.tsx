@@ -495,17 +495,21 @@ function ResumeSettings({
       aria-busy={!ready || busy}
     >
       <h2>{required ? "Résumé (required)" : "Résumé"}</h2>
-      <p>
-        Stored privately. Not shared with employers or AI assistants
-        automatically.
-      </p>
+      {!required ? (
+        <p>
+          Stored privately. Not shared with employers or AI assistants
+          automatically.
+        </p>
+      ) : null}
       {!ready ? (
         <LoadingSkeleton label="Loading your résumé" rows={2} />
       ) : (
         <>
-          <p className="cr-resume-filename">
-            {record?.file_name || "No résumé uploaded."}
-          </p>
+          {record || !required ? (
+            <p className="cr-resume-filename">
+              {record?.file_name || "No résumé uploaded."}
+            </p>
+          ) : null}
           {required && !record ? (
             <label className="cr-resume-consent">
               <input
@@ -514,12 +518,7 @@ function ResumeSettings({
                 disabled={busy}
                 onChange={(e) => setConsent(e.target.checked)}
               />{" "}
-              <span>
-                I agree to store my résumé privately in CareerRadar.{" "}
-                <a href="/privacy" target="_blank" rel="noopener noreferrer">
-                  Privacy policy
-                </a>
-              </span>
+              <span>Allow private PDF storage</span>
             </label>
           ) : null}
           <input
