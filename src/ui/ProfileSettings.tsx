@@ -167,7 +167,11 @@ function ProfileSettings({
               preferred_cities: cities,
               work_preferences: modes,
             }),
-        onboarding_complete: true,
+        // Editing Profile must not implicitly finish onboarding or invoke its
+        // resume gate. Only the dedicated welcome flow completes setup.
+        onboarding_complete: welcome
+          ? true
+          : (current?.onboarding_complete ?? profile.onboarding_complete),
       });
       if (!mounted.current) return;
       setProfile(saved);
