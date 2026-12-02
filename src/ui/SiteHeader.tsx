@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { BriefcaseBusiness, Building2, UsersRound, ChevronDown, UserRound } from "lucide-react";
+import {
+  BriefcaseBusiness,
+  Building2,
+  UsersRound,
+  ChevronDown,
+  UserRound,
+} from "lucide-react";
 import {
   getAuthSnapshot,
   getCachedAuthSnapshot,
@@ -70,7 +76,10 @@ export function useSiteAccount() {
   }, [ready, revision]);
   return {
     snapshot,
-    userId: snapshot&&isCurrentAuthSnapshot(snapshot)?snapshot.session?.user.id??null:null,
+    userId:
+      snapshot && isCurrentAuthSnapshot(snapshot)
+        ? (snapshot.session?.user.id ?? null)
+        : null,
     loading,
     error,
     retry: () => setRevision((value) => value + 1),
@@ -131,13 +140,53 @@ export function SiteHeader({
             }
           }}
         >
-          <img className="cr-navbar-mark" src="/careerradar-logo.png" width={28} height={28} alt="" aria-hidden="true" decoding="async" />
-          <span className="cr-navbar-wordmark">career<span>radar</span></span>
+          <img
+            className="cr-navbar-mark"
+            src="/careerradar-logo.png"
+            width={28}
+            height={28}
+            alt=""
+            aria-hidden="true"
+            decoding="async"
+          />
+          <span className="cr-navbar-wordmark">
+            career<span>radar</span>
+          </span>
         </a>
         <nav className="cr-market-tabs" aria-label="Explore CareerRadar">
-          <a href="/jobs" aria-current={path === '/jobs' || path === '/explore' || (path.startsWith('/jobs/') && path.split('/').length < 5) ? 'page' : undefined}><BriefcaseBusiness size={15} aria-hidden="true"/><span>Jobs</span></a>
-          <a href="/companies" aria-current={path.startsWith('/companies') || (path.startsWith('/jobs/') && path.split('/').length >= 5) ? 'page' : undefined}><Building2 size={15} aria-hidden="true"/><span>Companies</span></a>
-          <a href="/refer" aria-current={path === '/refer' ? 'page' : undefined} title="Referrals · Coming soon"><UsersRound size={15} aria-hidden="true"/><span>Refer</span></a>
+          <a
+            href="/jobs"
+            aria-current={
+              path === "/jobs" ||
+              path === "/explore" ||
+              (path.startsWith("/jobs/") && path.split("/").length < 5)
+                ? "page"
+                : undefined
+            }
+          >
+            <BriefcaseBusiness size={15} aria-hidden="true" />
+            <span>Jobs</span>
+          </a>
+          <a
+            href="/companies"
+            aria-current={
+              path.startsWith("/companies") ||
+              (path.startsWith("/jobs/") && path.split("/").length >= 5)
+                ? "page"
+                : undefined
+            }
+          >
+            <Building2 size={15} aria-hidden="true" />
+            <span>Companies</span>
+          </a>
+          <a
+            href="/refer"
+            aria-current={path === "/refer" ? "page" : undefined}
+            title="Referrals · Coming soon"
+          >
+            <UsersRound size={15} aria-hidden="true" />
+            <span>Refer</span>
+          </a>
         </nav>
         <div className="sf-account">
           <a href="/pricing">Pricing</a>
@@ -153,9 +202,8 @@ export function SiteHeader({
                 <ChevronDown className="sf-account-chevron" size={14} />
               </summary>
               <div>
-                <a href="/dashboard">Dashboard</a>
                 <a href="/profile">Profile</a>
-                <a href="/tracker">Tracker</a>
+
                 <a href="/settings">Settings</a>
                 <a href="/settings#settings-subscription">Subscription</a>
                 <button disabled={busy} onClick={() => void logout()}>
@@ -163,7 +211,17 @@ export function SiteHeader({
                 </button>
               </div>
             </details>
-          ) : account.loading ? <span className="cr-account-pending" role="status" aria-label="Loading account"/> : account.error ? <button className="cr-text-button" onClick={account.retry}>Retry account</button> : (
+          ) : account.loading ? (
+            <span
+              className="cr-account-pending"
+              role="status"
+              aria-label="Loading account"
+            />
+          ) : account.error ? (
+            <button className="cr-text-button" onClick={account.retry}>
+              Retry account
+            </button>
+          ) : (
             <a className="auth-secondary" href="/login" aria-label="Sign in">
               <UserRound
                 className="sf-mobile-account-icon"

@@ -6,12 +6,19 @@ describe("Career Radar — Website Quality Audit Verification Suite", () => {
   const rootDir = path.resolve(__dirname, "..");
 
   it("1. favicon exists in public directory and is referenced in index.html", () => {
-    const indexHtml = fs.readFileSync(path.join(rootDir, "index.html"), "utf-8");
-    expect(indexHtml).toContain('<link rel="icon" type="image/png" href="/careerradar-logo.png" />');
+    const indexHtml = fs.readFileSync(
+      path.join(rootDir, "index.html"),
+      "utf-8",
+    );
+    expect(indexHtml).toContain(
+      '<link rel="icon" type="image/png" href="/careerradar-logo.png" />',
+    );
     const faviconPath = path.join(rootDir, "public", "careerradar-logo.png");
     expect(fs.existsSync(faviconPath)).toBe(true);
     const image = fs.readFileSync(faviconPath);
-    expect([...image.subarray(0,8)]).toEqual([137,80,78,71,13,10,26,10]);
+    expect([...image.subarray(0, 8)]).toEqual([
+      137, 80, 78, 71, 13, 10, 26, 10,
+    ]);
     expect(image[25]).toBe(6); // The approved logo retains RGBA transparency.
 
     expect(indexHtml).toContain('<meta name="description"');
@@ -40,17 +47,28 @@ describe("Career Radar — Website Quality Audit Verification Suite", () => {
     }
   });
 
-  it("3. App.tsx imports hand.webp and uses safe external URLs for drawer CTA", () => {
-    const appTsx = fs.readFileSync(path.join(rootDir, "src", "ui", "App.tsx"), "utf-8");
+  it("3. landing keeps its hand asset and employer apply links use safe external URLs", () => {
+    const appTsx = fs.readFileSync(
+      path.join(rootDir, "src", "ui", "App.tsx"),
+      "utf-8",
+    );
     expect(appTsx).toContain('import handUrl from "../../hand.webp";');
     expect(appTsx).toContain("NotFoundRoute");
     expect(appTsx).toContain("usePageMetadata");
-    expect(appTsx).toContain("drawer-cta");
-    expect(appTsx).toContain("mobile-shell-menu-btn");
+    const links = fs.readFileSync(
+      path.join(rootDir, "src", "ui", "LinkAccess.tsx"),
+      "utf-8",
+    );
+    expect(links).toContain("safeExternalUrl(access.urls[0]?.url)");
+    expect(links).toContain('rel="noopener noreferrer"');
+    expect(appTsx).not.toContain("AppShell");
   });
 
   it("4. NotFoundRoute renders 404 message and provides navigation recovery buttons", () => {
-    const appTsx = fs.readFileSync(path.join(rootDir, "src", "ui", "App.tsx"), "utf-8");
+    const appTsx = fs.readFileSync(
+      path.join(rootDir, "src", "ui", "App.tsx"),
+      "utf-8",
+    );
     expect(appTsx).toContain("SIGNAL LOST · 404");
     expect(appTsx).toContain("This page is <em>off our radar.</em>");
     expect(appTsx).toContain("Back to home");
@@ -58,7 +76,10 @@ describe("Career Radar — Website Quality Audit Verification Suite", () => {
   });
 
   it("5. CSS contains responsive fixes for mobile overflow and 320px viewports", () => {
-    const appCss = fs.readFileSync(path.join(rootDir, "src", "ui", "app.css"), "utf-8");
+    const appCss = fs.readFileSync(
+      path.join(rootDir, "src", "ui", "app.css"),
+      "utf-8",
+    );
     // Wordmark responsive clamp
     expect(appCss).toContain(".landing-footer-wordmark");
     expect(appCss).toContain("clamp(48px, 17vw, 140px)");
@@ -70,13 +91,16 @@ describe("Career Radar — Website Quality Audit Verification Suite", () => {
   });
 
   it("6. Logos across public and auth views are accessible and clickable", () => {
-    const authFlows = fs.readFileSync(path.join(rootDir, "src", "ui", "AuthFlows.tsx"), "utf-8");
+    const authFlows = fs.readFileSync(
+      path.join(rootDir, "src", "ui", "AuthFlows.tsx"),
+      "utf-8",
+    );
     expect(authFlows).toContain('aria-label="Career Radar home"');
     expect(authFlows).toContain("onLogoClick");
 
     const candidateOnboarding = fs.readFileSync(
       path.join(rootDir, "src", "ui", "CandidateOnboarding.tsx"),
-      "utf-8"
+      "utf-8",
     );
     expect(candidateOnboarding).toContain('aria-label="Career Radar home"');
     expect(candidateOnboarding).toContain('navigate("/")');

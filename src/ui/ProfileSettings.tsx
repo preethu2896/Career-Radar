@@ -1,7 +1,4 @@
-import {
-  loadAccountSettings,
-  type AccountSettings,
-} from "../services/accountSettings.js";
+import { ArrowRight, X } from "lucide-react";
 import {
   useCallback,
   useEffect,
@@ -9,8 +6,11 @@ import {
   useState,
   type FormEvent,
 } from "react";
-import { ArrowRight, X } from "lucide-react";
-import { useProtectedAuth } from "./AuthFlows.js";
+import portrait from "../../imagee1.webp";
+import {
+  loadAccountSettings,
+  type AccountSettings,
+} from "../services/accountSettings.js";
 import {
   friendlyAuthError,
   getCachedAuthSnapshot,
@@ -23,18 +23,18 @@ import {
   CITY_SUGGESTIONS,
   canonicalLocation,
 } from "../services/directoryPolicy.js";
-import { SuggestionPicker } from "./SuggestionPicker.js";
-import { LoadingSkeleton } from "./LoadingSkeleton.js";
 import {
   downloadSavedResume,
   getSavedResume,
-  saveResume,
   removeSavedResume,
+  saveResume,
   type SavedResume,
 } from "../services/resumeStorage.js";
+import { useProtectedAuth } from "./AuthFlows.js";
 import "./candidateWorkspace.css";
+import { LoadingSkeleton } from "./LoadingSkeleton.js";
 import "./profileSettings.css";
-import portrait from "../../imagee1.webp";
+import { SuggestionPicker } from "./SuggestionPicker.js";
 
 type Navigate = (path: string) => void;
 export function ProfileSettingsRoute({
@@ -328,15 +328,10 @@ function ProfileSettings({
           </div>
         </header>
         <nav className="cr-profile-jump" aria-label="Profile sections">
-          <a href="/dashboard">Dashboard</a>
           <a href="/settings">Settings</a>
           <a href="#profile-details">Details</a>
           <a href="#profile-preferences">Preferences</a>
           <a href="#profile-resume">Résumé</a>
-          <a href="/tracker">
-            Tracker
-            <ArrowRight size={14} />
-          </a>
         </nav>
         <div className="cr-profile-layout">
           <form

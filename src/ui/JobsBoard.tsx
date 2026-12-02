@@ -1,41 +1,55 @@
-import {SearchFeedback,SearchMatch} from './SearchFeedback.js';
-import {jobCardTags} from '../services/jobCardTags.js';
-import {CITY_SUGGESTIONS,locationSuggestions,primaryJobLocation} from '../services/directoryPolicy.js';
-import {SearchAutocomplete} from './SearchAutocomplete.js';
-import {loadCompanySearchNames} from '../services/searchCatalog.js';
-import {ROLE_TITLES} from '../services/careerCatalog.js';
-import {jobPath} from '../services/jobUrls.js';
-import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
-  Bookmark,
-  Check,
+  Bell,
   ChevronDown,
   LockKeyhole,
   MapPin,
   Search,
   SlidersHorizontal,
-  Bell,
   X,
 } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { safeExternalUrl } from "../domain/normalize.js";
 import type { Profile } from "../services/auth.js";
 import {
-  loadApplications,
-  saveApplication,
   isRecentOpening,
   type Opportunity,
 } from "../services/candidateWorkspace.js";
+import { ROLE_TITLES } from "../services/careerCatalog.js";
 import {
-  filterOpenings,
-  type JobFilters,
-} from "../services/discovery.js";
-import { safeExternalUrl } from "../domain/normalize.js";
-import { LoadingSkeleton } from "./LoadingSkeleton.js";
-import { CompanyLogo } from './CompanyLogo.js';
+  CITY_SUGGESTIONS,
+  locationSuggestions,
+  primaryJobLocation,
+} from "../services/directoryPolicy.js";
+import { filterOpenings, type JobFilters } from "../services/discovery.js";
+import { jobCardTags } from "../services/jobCardTags.js";
+import { jobPath } from "../services/jobUrls.js";
+import { loadCompanySearchNames } from "../services/searchCatalog.js";
+import { CompanyLogo } from "./CompanyLogo.js";
 import "./jobsBoard.css";
+import { LoadingSkeleton } from "./LoadingSkeleton.js";
+import { SearchAutocomplete } from "./SearchAutocomplete.js";
+import { SearchFeedback, SearchMatch } from "./SearchFeedback.js";
 
 type Props = {
-  server?: {total:number;globalTotal:number;postedCounts:Record<string,number>;featured:Array<{id?:string;logoUrl?:string|null;name:string;location:string|null;count:number}>;companies:Array<[string,number]>;locations:string[];loadingMore:boolean;onMore:()=>void}|undefined;
+  server?:
+    | {
+        total: number;
+        globalTotal: number;
+        postedCounts: Record<string, number>;
+        featured: Array<{
+          id?: string;
+          logoUrl?: string | null;
+          name: string;
+          location: string | null;
+          count: number;
+        }>;
+        companies: Array<[string, number]>;
+        locations: string[];
+        loadingMore: boolean;
+        onMore: () => void;
+      }
+    | undefined;
   dashboard?: boolean;
   jobs: Opportunity[];
   visible: Opportunity[];
@@ -74,19 +88,41 @@ export function JobsBoard({
   retry,
   navigate,
 }: Props) {
-  const [companyNames,setCompanyNames]=useState<string[]>([]);
-  const loadSuggestions=()=>{if(!companyNames.length)void loadCompanySearchNames().then(setCompanyNames).catch(()=>{});};
-  const locationNames=useMemo(()=>locationSuggestions([...CITY_SUGGESTIONS,...(server?.locations??[]),...jobs.map(job=>job.location??'')]),[jobs,server]);
-  const searchChoices=useMemo(()=>{const choices=new Map<string,{value:string;kind:string}>();for(const name of [...companyNames,...(server?.companies.map(([name])=>name)??[]),...jobs.map(job=>job.company_name)])choices.set(name,{value:name,kind:'Company'});for(const title of [...jobs.map(job=>job.title),...ROLE_TITLES])if(!choices.has(title))choices.set(title,{value:title,kind:'Role'});for(const location of locationNames)if(!choices.has(location))choices.set(location,{value:location,kind:'Location'});return [...choices.values()];},[companyNames,jobs,locationNames,server?.companies]);
+  const [companyNames, setCompanyNames] = useState<string[]>([]);
+  const loadSuggestions = () => {
+    if (!companyNames.length)
+      void loadCompanySearchNames()
+        .then(setCompanyNames)
+        .catch(() => {});
+  };
+  const locationNames = useMemo(
+    () =>
+      locationSuggestions([
+        ...CITY_SUGGESTIONS,
+        ...(server?.locations ?? []),
+        ...jobs.map((job) => job.location ?? ""),
+      ]),
+    [jobs, server],
+  );
+  const searchChoices = useMemo(() => {
+    const choices = new Map<string, { value: string; kind: string }>();
+    for (const name of [
+      ...companyNames,
+      ...(server?.companies.map(([name]) => name) ?? []),
+      ...jobs.map((job) => job.company_name),
+    ])
+      choices.set(name, { value: name, kind: "Company" });
+    for (const title of [...jobs.map((job) => job.title), ...ROLE_TITLES])
+      if (!choices.has(title))
+        choices.set(title, { value: title, kind: "Role" });
+    for (const location of locationNames)
+      if (!choices.has(location))
+        choices.set(location, { value: location, kind: "Location" });
+    return [...choices.values()];
+  }, [companyNames, jobs, locationNames, server?.companies]);
   const [filtersOpen, setFiltersOpen] = useState(false),
     [limit, setLimit] = useState(24),
     [alertsOpen, setAlertsOpen] = useState(false);
-  const [savedIds, setSavedIds] = useState<string[]>([]),
-    [pending, setPending] = useState(""),
-    [saveError, setSaveError] = useState(""),
-    [notice, setNotice] = useState(""),
-    [trackerLoading, setTrackerLoading] = useState(Boolean(userId));
-  const mounted = useRef(true);
   const [mobile, setMobile] = useState(
     () => window.matchMedia("(max-width: 900px)").matches,
   );
@@ -118,71 +154,8 @@ export function JobsBoard({
     };
   }, [mobile, filtersOpen]);
   useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-    };
-  }, []);
-  useEffect(() => {
     setLimit(24);
   }, [filters]);
-  useEffect(() => {
-    let active = true;
-    setSavedIds([]);
-    setTrackerLoading(Boolean(userId));
-    setSaveError("");
-    if (userId)
-      void loadApplications(userId)
-        .then((rows) => {
-          if (active)
-            setSavedIds(
-              rows
-                .filter((row) => row.entity_key.startsWith("opportunity:"))
-                .map((row) => row.entity_key.slice(12)),
-            );
-        })
-        .catch(() => {
-          if (active)
-            setSaveError("Saved roles could not be loaded. Refresh to retry.");
-        })
-        .finally(() => {
-          if (active) setTrackerLoading(false);
-        });
-    return () => {
-      active = false;
-    };
-  }, [userId]);
-  const save = async (job: Opportunity) => {
-    if (!userId) {
-      navigate("/login?redirect=" + encodeURIComponent(jobPath(job)));
-      return;
-    }
-    setPending(job.id);
-    setSaveError("");
-    setNotice("");
-    try {
-      await saveApplication(userId, {
-        entity_key: "opportunity:" + job.id,
-        source_kind: "OPPORTUNITY",
-        company_name: job.company_name,
-        title: job.title,
-        source_url:
-          safeExternalUrl(job.application_url) ||
-          safeExternalUrl(job.source_url),
-      });
-      if (mounted.current) {
-        setSavedIds((current) => [...new Set([...current, job.id])]);
-        setNotice("Role saved to your applications.");
-      }
-    } catch (err) {
-      if (mounted.current)
-        setSaveError(
-          err instanceof Error ? err.message : "Could not save this role.",
-        );
-    } finally {
-      if (mounted.current) setPending("");
-    }
-  };
   const fresh = useMemo(
     () => jobs.filter((job) => isRecentOpening(job)),
     [jobs],
@@ -190,7 +163,13 @@ export function JobsBoard({
   const featuredLocal = useMemo(() => {
     const grouped = new Map<
       string,
-      { id?: string | null | undefined; logoUrl?: string | null | undefined; name: string; location: string | null; count: number }
+      {
+        id?: string | null | undefined;
+        logoUrl?: string | null | undefined;
+        name: string;
+        location: string | null;
+        count: number;
+      }
     >();
     for (const job of fresh) {
       const key = job.company_id ?? job.company_name.trim().toLowerCase();
@@ -209,31 +188,84 @@ export function JobsBoard({
       .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
       .slice(0, 3);
   }, [fresh]);
-  const featured=server?.featured??featuredLocal;
-  const total=server?.total??visible.length;
-  const globalTotal=server?.globalTotal??fresh.length;
+  const featured = server?.featured ?? featuredLocal;
+  const total = server?.total ?? visible.length;
+  const globalTotal = server?.globalTotal ?? fresh.length;
   const selectedFilters = Object.entries(filters).filter(
-    ([key, value]) => key !== "sort" && (key!=="companyId"||!filters.company) && Boolean(value),
+    ([key, value]) =>
+      key !== "sort" &&
+      (key !== "companyId" || !filters.company) &&
+      Boolean(value),
   );
   const activeFilters = selectedFilters.length;
-  const filterLabel = (key:string,value:string) => {
-    const labels:Record<string,string>={query:'Search',company:'Company',companyId:'Company',location:'Location',workMode:'Workplace',experience:'Experience',posted:'Posted'};
-    const text=key==='posted'?({'1':'Last 24h','7':'Last 7 days','30':'Last 30 days'}[value]??value):key==='experience'?({'freshers':'Accepts freshers','internship':'Internships'}[value]??value):key==='companyId'?(server?.featured.find(company=>company.id===value)?.name??'Selected company'):value;
-    return `${labels[key]??key}: ${text}`;
+  const filterLabel = (key: string, value: string) => {
+    const labels: Record<string, string> = {
+      query: "Search",
+      company: "Company",
+      companyId: "Company",
+      location: "Location",
+      workMode: "Workplace",
+      experience: "Experience",
+      posted: "Posted",
+    };
+    const text =
+      key === "posted"
+        ? ({ "1": "Last 24h", "7": "Last 7 days", "30": "Last 30 days" }[
+            value
+          ] ?? value)
+        : key === "experience"
+          ? ({ freshers: "Accepts freshers", internship: "Internships" }[
+              value
+            ] ?? value)
+          : key === "companyId"
+            ? (server?.featured.find((company) => company.id === value)?.name ??
+              "Selected company")
+            : value;
+    return `${labels[key] ?? key}: ${text}`;
   };
-  const activeFilterControls = activeFilters ? <div className="sf-board-active-filters" aria-label="Active job filters">
-    {selectedFilters.map(([key,value])=><button type="button" key={key} aria-label={'Remove '+filterLabel(key,value)} onClick={()=>update(key as keyof JobFilters,'')}><span>{filterLabel(key,value)}</span><X size={13} aria-hidden="true"/></button>)}
-    <button type="button" className="sf-clear-filters" onClick={reset}>Clear all</button>
-  </div>:null;
-  const localCompaniesWithJobs=useMemo(()=>{
-    const counts=new Map<string,number>();for(const job of fresh)counts.set(job.company_name,(counts.get(job.company_name)??0)+1);
-    return [...counts].sort(([a],[b])=>a.localeCompare(b));
-  },[fresh]);
-  const companiesWithJobs=server?.companies??localCompaniesWithJobs;
-  const companySearchUrl='/companies'+(filters.query.trim()?'?q='+encodeURIComponent(filters.query.trim()):'');
-  const submitJobSearch=(value:string)=>{if(value!==filters.query)update('query',value);else if(error)retry();setFiltersOpen(false);requestAnimationFrame(()=>document.querySelector('.sf-jobs-board .sf-board-results')?.scrollIntoView({block:'start',behavior:'auto'}));};
+  const activeFilterControls = activeFilters ? (
+    <div className="sf-board-active-filters" aria-label="Active job filters">
+      {selectedFilters.map(([key, value]) => (
+        <button
+          type="button"
+          key={key}
+          aria-label={"Remove " + filterLabel(key, value)}
+          onClick={() => update(key as keyof JobFilters, "")}
+        >
+          <span>{filterLabel(key, value)}</span>
+          <X size={13} aria-hidden="true" />
+        </button>
+      ))}
+      <button type="button" className="sf-clear-filters" onClick={reset}>
+        Clear all
+      </button>
+    </div>
+  ) : null;
+  const localCompaniesWithJobs = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const job of fresh)
+      counts.set(job.company_name, (counts.get(job.company_name) ?? 0) + 1);
+    return [...counts].sort(([a], [b]) => a.localeCompare(b));
+  }, [fresh]);
+  const companiesWithJobs = server?.companies ?? localCompaniesWithJobs;
+  const companySearchUrl =
+    "/companies" +
+    (filters.query.trim()
+      ? "?q=" + encodeURIComponent(filters.query.trim())
+      : "");
+  const submitJobSearch = (value: string) => {
+    if (value !== filters.query) update("query", value);
+    else if (error) retry();
+    setFiltersOpen(false);
+    requestAnimationFrame(() =>
+      document
+        .querySelector(".sf-jobs-board .sf-board-results")
+        ?.scrollIntoView({ block: "start", behavior: "auto" }),
+    );
+  };
   const countPosted = (days: string) =>
-    server?.postedCounts[days]??filterOpenings(jobs, { ...filters, posted: days }).length;
+    server?.postedCounts[days] ??
+    filterOpenings(jobs, { ...filters, posted: days }).length;
   const filterPanel = (
     <>
       <div className="sf-board-filter-heading">
@@ -257,7 +289,20 @@ export function JobsBoard({
           <label htmlFor="board-query">Search jobs</label>
           <div>
             <Search size={16} />
-            <SearchAutocomplete maxLength={160} suggestionsMaxWidth={1024} recentKey="careerradar.recent.jobs" id="board-query" label="Search jobs" onSearch={submitJobSearch} searching={loading&&Boolean(filters.query.trim())} value={filters.query} onChange={value=>update('query',value)} choices={searchChoices} placeholder="e.g. Analyst, Python" onFocus={loadSuggestions}/>
+            <SearchAutocomplete
+              maxLength={160}
+              suggestionsMaxWidth={1024}
+              recentKey="careerradar.recent.jobs"
+              id="board-query"
+              label="Search jobs"
+              onSearch={submitJobSearch}
+              searching={loading && Boolean(filters.query.trim())}
+              value={filters.query}
+              onChange={(value) => update("query", value)}
+              choices={searchChoices}
+              placeholder="e.g. Analyst, Python"
+              onFocus={loadSuggestions}
+            />
           </div>
         </div>
         {activeFilterControls}
@@ -281,18 +326,45 @@ export function JobsBoard({
                 >
                   <span>{label}</span>
                   <small>
-                    {loading||error ? "—" : countPosted(value!).toLocaleString()}
+                    {loading || error
+                      ? "—"
+                      : countPosted(value!).toLocaleString()}
                   </small>
                 </button>
               ))}
             </div>
           </section>
           <details>
-            <summary data-active={Boolean(filters.company||filters.companyId)}>Company<span>{filters.company||(filters.companyId?'Selected company':'Any')}<ChevronDown size={14}/></span></summary>
+            <summary
+              data-active={Boolean(filters.company || filters.companyId)}
+            >
+              Company
+              <span>
+                {filters.company ||
+                  (filters.companyId ? "Selected company" : "Any")}
+                <ChevronDown size={14} />
+              </span>
+            </summary>
             <div className="sf-board-filter-body">
-              <label className="cr-field"><SearchAutocomplete maxLength={160} suggestionsMaxWidth={1024} label="Company" value={filters.company} onChange={value=>update('company',value)} choices={companiesWithJobs.map(([name,count])=>({value:name,kind:count+' roles'}))} placeholder={'All hiring companies ('+companiesWithJobs.length+')'}/>
+              <label className="cr-field">
+                <SearchAutocomplete
+                  maxLength={160}
+                  suggestionsMaxWidth={1024}
+                  label="Company"
+                  value={filters.company}
+                  onChange={(value) => update("company", value)}
+                  choices={companiesWithJobs.map(([name, count]) => ({
+                    value: name,
+                    kind: count + " roles",
+                  }))}
+                  placeholder={
+                    "All hiring companies (" + companiesWithJobs.length + ")"
+                  }
+                />
               </label>
-              <a className="sf-external" href={companySearchUrl}>Browse the full company directory <ArrowRight size={14}/></a>
+              <a className="sf-external" href={companySearchUrl}>
+                Browse the full company directory <ArrowRight size={14} />
+              </a>
             </div>
           </details>
           <details>
@@ -304,7 +376,8 @@ export function JobsBoard({
               </span>
             </summary>
             <div className="sf-board-filter-body">
-              <label className="cr-field"><select
+              <label className="cr-field">
+                <select
                   aria-label="Workplace"
                   value={filters.workMode}
                   onChange={(event) => update("workMode", event.target.value)}
@@ -326,7 +399,19 @@ export function JobsBoard({
               </span>
             </summary>
             <div className="sf-board-filter-body">
-              <label className="cr-field"><SearchAutocomplete maxLength={160} suggestionsMaxWidth={1024} label="Location" value={filters.location} onChange={value=>update('location',value)} placeholder="City, region or country" choices={locationNames.map(value=>({value,kind:'Location'}))}/>
+              <label className="cr-field">
+                <SearchAutocomplete
+                  maxLength={160}
+                  suggestionsMaxWidth={1024}
+                  label="Location"
+                  value={filters.location}
+                  onChange={(value) => update("location", value)}
+                  placeholder="City, region or country"
+                  choices={locationNames.map((value) => ({
+                    value,
+                    kind: "Location",
+                  }))}
+                />
               </label>
             </div>
           </details>
@@ -334,12 +419,17 @@ export function JobsBoard({
             <summary data-active={Boolean(filters.experience)}>
               Experience
               <span>
-                {filters.experience === "freshers" ? "Accepts freshers" : filters.experience === "internship" ? "Internships" : "Any"}
+                {filters.experience === "freshers"
+                  ? "Accepts freshers"
+                  : filters.experience === "internship"
+                    ? "Internships"
+                    : "Any"}
                 <ChevronDown size={14} />
               </span>
             </summary>
             <div className="sf-board-filter-body">
-              <label className="cr-field"><select
+              <label className="cr-field">
+                <select
                   aria-label="Experience"
                   value={filters.experience}
                   onChange={(event) => update("experience", event.target.value)}
@@ -352,7 +442,8 @@ export function JobsBoard({
             </div>
           </details>
           <p className="sf-board-filter-note">
-            Job counts include current sourced openings. The company directory also includes companies without verified live jobs.
+            Job counts include current sourced openings. The company directory
+            also includes companies without verified live jobs.
           </p>
         </div>
       </div>
@@ -363,7 +454,14 @@ export function JobsBoard({
             onClick={() => setFiltersOpen(false)}
             aria-busy={loading}
           >
-            {error||loading?'View results':<>Show {loading ? "matching" : total.toLocaleString()}{" "}{!loading&&total === 1 ? "job" : "jobs"}</>}
+            {error || loading ? (
+              "View results"
+            ) : (
+              <>
+                Show {loading ? "matching" : total.toLocaleString()}{" "}
+                {!loading && total === 1 ? "job" : "jobs"}
+              </>
+            )}
             <ArrowRight size={16} />
           </button>
         </footer>
@@ -424,7 +522,11 @@ export function JobsBoard({
           aria-label="Filters"
           aria-haspopup="dialog"
           aria-expanded={filtersOpen}
-          aria-description={activeFilters ? `${activeFilters} active filters` : 'No active filters'}
+          aria-description={
+            activeFilters
+              ? `${activeFilters} active filters`
+              : "No active filters"
+          }
           onClick={() => setFiltersOpen(true)}
         >
           <SlidersHorizontal size={17} />
@@ -449,9 +551,9 @@ export function JobsBoard({
           </div>
           <a
             className="auth-primary"
-            href={userId ? "/tracker" : "/login?redirect=%2Fjobs"}
+            href={userId ? "/companies" : "/login?redirect=%2Fjobs"}
           >
-            {userId ? "Open tracker" : "Unlock apply links"}
+            {userId ? "Explore companies" : "Unlock apply links"}
             {userId ? <ArrowRight size={16} /> : <LockKeyhole size={15} />}
           </a>
         </section>
@@ -470,7 +572,11 @@ export function JobsBoard({
                   key={company.id ?? company.name}
                   onClick={() => update("query", company.name)}
                 >
-                  <CompanyLogo name={company.name} companyId={company.id} logoUrl={company.logoUrl} />
+                  <CompanyLogo
+                    name={company.name}
+                    companyId={company.id}
+                    logoUrl={company.logoUrl}
+                  />
                   <span>
                     <strong>{company.name}</strong>
                     <small>{company.location || "Location not stated"}</small>
@@ -504,14 +610,27 @@ export function JobsBoard({
                   value={filters.sort}
                   onChange={(event) => update("sort", event.target.value)}
                 >
-                  <option value="checked">{mobile ? "Last checked" : "Recently checked"}</option>
-                  <option value="posted">{mobile ? "Newest" : "Newest posted"}</option>
-                  <option value="company">{mobile ? "Company" : "Company name"}</option>
+                  <option value="checked">
+                    {mobile ? "Last checked" : "Recently checked"}
+                  </option>
+                  <option value="posted">
+                    {mobile ? "Newest" : "Newest posted"}
+                  </option>
+                  <option value="company">
+                    {mobile ? "Company" : "Company name"}
+                  </option>
                 </select>
               </label>
             </div>
           </div>
-          <SearchFeedback query={filters.query} count={total} loading={loading} error={error} filtered={activeFilters>0} kind="jobs"/>
+          <SearchFeedback
+            query={filters.query}
+            count={total}
+            loading={loading}
+            error={error}
+            filtered={activeFilters > 0}
+            kind="jobs"
+          />
           {alertsOpen ? (
             <div
               id="board-alert-info"
@@ -520,8 +639,8 @@ export function JobsBoard({
             >
               <Bell size={17} />
               <p>
-                Email alerts are coming soon. You can save and track roles with
-                a free account today. <a href="/pricing">View planned alerts</a>
+                Email alerts are coming soon.{" "}
+                <a href="/pricing">View planned alerts</a>
               </p>
               <button
                 className="cr-icon-button"
@@ -532,17 +651,7 @@ export function JobsBoard({
               </button>
             </div>
           ) : null}
-          {saveError ? (
-            <p className="cr-error" role="alert">
-              {saveError}
-            </p>
-          ) : null}
-          {notice ? (
-            <p className="sf-board-notice" role="status">
-              {notice}
-            </p>
-          ) : null}
-          {loading&&jobs.length===0 ? (
+          {loading && jobs.length === 0 ? (
             <LoadingSkeleton label="Loading openings" rows={8} />
           ) : error ? (
             <div className="sf-board-empty">
@@ -551,11 +660,10 @@ export function JobsBoard({
               </p>
               <button className="auth-secondary" onClick={retry}>
                 Try again
-              </button><a className="cr-catalogue-alternative" href="/tracker">Track a role you found elsewhere</a>
+              </button>
             </div>
           ) : !total ? (
             <div className="sf-board-empty">
-              
               <h3>
                 {globalTotal
                   ? "No roles match this search."
@@ -564,7 +672,7 @@ export function JobsBoard({
               <p>
                 {globalTotal
                   ? "Try a different title, location or fewer filters."
-                  : "We’re building a checked selection of opportunities. Explore company career pages or track a role you already found."}
+                  : "We’re building a checked selection of opportunities. Explore companies and check their current openings."}
               </p>
               <div className="sf-actions">
                 {globalTotal ? (
@@ -577,39 +685,30 @@ export function JobsBoard({
                     <ArrowRight size={15} />
                   </a>
                 )}
-                <a className="auth-secondary" href="/tracker">
-                  Track an application
-                </a>
               </div>
             </div>
           ) : (
             <>
               <div className="sf-board-cards">
-                {(server?visible:visible.slice(0, limit)).map((job) => (
+                {(server ? visible : visible.slice(0, limit)).map((job) => (
                   <BoardJobCard
                     key={job.id}
                     job={job}
                     query={filters.query}
                     profile={profile}
                     userId={userId}
-                    saved={savedIds.includes(job.id)}
-                    disabled={
-                      accountLoading ||
-                      trackerLoading ||
-                      Boolean(pending)
-                    }
-                    saving={pending === job.id}
-                    onSave={() => void save(job)}
                   />
                 ))}
               </div>
-              {(server?total>visible.length:visible.length>limit) ? (
+              {(server ? total > visible.length : visible.length > limit) ? (
                 <button
                   className="auth-secondary sf-load-more"
                   disabled={server?.loadingMore}
-                  onClick={() => server?server.onMore():setLimit((value) => value + 24)}
+                  onClick={() =>
+                    server ? server.onMore() : setLimit((value) => value + 24)
+                  }
                 >
-                  {server?.loadingMore?"Loading…":"Show more roles"}
+                  {server?.loadingMore ? "Loading…" : "Show more roles"}
                 </button>
               ) : null}
             </>
@@ -630,19 +729,11 @@ export function BoardJobCard({
   job,
   query = "",
   userId,
-  saved,
-  disabled,
-  saving,
-  onSave,
 }: {
   job: Opportunity;
   query?: string;
   profile: Profile | null;
   userId: string | null;
-  saved: boolean;
-  disabled: boolean;
-  saving: boolean;
-  onSave: () => void;
 }) {
   const detail = jobPath(job);
   const tags = jobCardTags(job);
@@ -651,47 +742,46 @@ export function BoardJobCard({
   return (
     <article className="sf-board-job">
       <div className="sf-board-job-heading">
-        <CompanyLogo name={job.company_name} companyId={job.company_id} logoUrl={job.company_logo_url} />
+        <CompanyLogo
+          name={job.company_name}
+          companyId={job.company_id}
+          logoUrl={job.company_logo_url}
+        />
         <div>
           <h3>
-            <a href={detail}><SearchMatch text={job.title} query={query}/></a>
+            <a href={detail}>
+              <SearchMatch text={job.title} query={query} />
+            </a>
           </h3>
-          <p><SearchMatch text={job.company_name} query={query}/></p>
+          <p>
+            <SearchMatch text={job.company_name} query={query} />
+          </p>
         </div>
-        <button
-          className={`sf-board-save ${saved ? "is-saved" : ""}`}
-          disabled={disabled || saved}
-          aria-label={saved ? `${job.title} saved` : `Save ${job.title}`}
-          aria-pressed={saved}
-          title={saved ? "Saved to your applications" : "Save role"}
-          onClick={onSave}
-        >
-          {saved ? <Check size={17} /> : <Bookmark size={17} />}
-        </button>
       </div>
-      {tags.length ? <div className="sf-board-tags" aria-label="Role details">
-        {tags.map(tag => <span key={tag.toLowerCase()}><SearchMatch text={tag} query={query}/></span>)}
-      </div> : null}
+      {tags.length ? (
+        <div className="sf-board-tags" aria-label="Role details">
+          {tags.map((tag) => (
+            <span key={tag.toLowerCase()}>
+              <SearchMatch text={tag} query={query} />
+            </span>
+          ))}
+        </div>
+      ) : null}
       <div className="sf-board-job-footer">
         <p>
           <MapPin size={13} />
           <span>
-            <SearchMatch text={primaryJobLocation(job.location) || "Location not stated"} query={query}/>
+            <SearchMatch
+              text={primaryJobLocation(job.location) || "Location not stated"}
+              query={query}
+            />
             <small> · Checked {date(job.last_checked_at)}</small>
           </span>
         </p>
-        <a
-          href={detail}
-          aria-label={`Apply for ${job.title}`}
-        >
+        <a href={detail} aria-label={`Apply for ${job.title}`}>
           Apply{userId ? <ArrowRight size={14} /> : <LockKeyhole size={13} />}
         </a>
       </div>
-      {saving ? (
-        <p className="sf-hint" role="status">
-          Saving role…
-        </p>
-      ) : null}
     </article>
   );
 }

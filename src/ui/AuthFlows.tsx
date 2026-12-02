@@ -179,7 +179,7 @@ function AuthShell({
           <ul>
             <li>Discover companies across your target cities.</li>
             <li>Understand the evidence behind career opportunities.</li>
-            <li>Track companies and build your personal watchlist.</li>
+            <li>Explore companies and their current openings.</li>
           </ul>
         </div>
       </section>
