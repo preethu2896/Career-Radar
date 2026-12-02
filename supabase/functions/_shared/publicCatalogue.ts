@@ -123,15 +123,15 @@ export async function catalogueRead(
     } else {
       if (q) {
         where.push(
-          "(c.name_key LIKE ? OR coalesce(json_extract(c.record_json,'$.searchIndustry'),lower(coalesce(c.industry,''))) LIKE ?)",
+          "(instr(c.name_key,?)>0 OR instr(coalesce(json_extract(c.record_json,'$.searchIndustry'),lower(coalesce(c.industry,''))),?)>0)",
         );
-        args.push("%" + q + "%", "%" + q + "%");
+        args.push(q, q);
       }
       if (city) {
         where.push(
-          "coalesce(json_extract(c.record_json,'$.searchPlace'),lower(coalesce(c.city,'')||' '||coalesce(c.country,''))) LIKE ?",
+          "instr(coalesce(json_extract(c.record_json,'$.searchPlace'),lower(coalesce(c.city,'')||' '||coalesce(c.country,''))),?)>0",
         );
-        args.push("%" + city + "%");
+        args.push(city);
       }
       if (industry) {
         where.push("c.industry=?");
@@ -309,8 +309,8 @@ export async function catalogueRead(
           .join(" AND "),
       );
     } else {
-      where.push("j.search_text LIKE ?");
-      args.push("%" + q + "%");
+      where.push("instr(j.search_text,?)>0");
+      args.push(q);
     }
   }
   const companyId = text("companyId"),
@@ -324,16 +324,20 @@ export async function catalogueRead(
     args.push(exclude);
   }
   if (company) {
-    where.push("c.name_key LIKE ?");
-    args.push("%" + searchKey(company) + "%");
+    // Resolve matching companies once, then use the existing company/job index.
+    // Joining names against every open job made a narrow company filter expensive.
+    where.push(
+      "j.company_id IN (SELECT id FROM catalogue_companies WHERE instr(name_key,?)>0)",
+    );
+    args.push(searchKey(company));
   }
   if (location) {
     if (location === "india") {
       where.push("(' '||j.location_key||' ') GLOB ?");
       args.push("*[^a-z0-9]india[^a-z0-9]*");
     } else {
-      where.push("j.location_key LIKE ?");
-      args.push("%" + location + "%");
+      where.push("instr(j.location_key,?)>0");
+      args.push(location);
     }
   }
   if (work) {
@@ -342,7 +346,7 @@ export async function catalogueRead(
   }
   if (experience === "freshers") where.push("j.accepts_freshers=1");
   if (experience === "internship") where.push("j.internship=1");
-  const from = `FROM catalogue_jobs j ${companyId ? "INDEXED BY catalogue_job_company_cover" : db.dailyCounts && experience === "internship" ? "INDEXED BY catalogue_job_intern_cover" : db.dailyCounts && experience === "freshers" ? "INDEXED BY catalogue_job_fresher_cover" : ""} JOIN catalogue_sources s ON s.id=j.source_id JOIN catalogue_companies c ON c.id=j.company_id`;
+  const from = `FROM catalogue_jobs j ${companyId || company ? "INDEXED BY catalogue_job_company_cover" : db.dailyCounts && experience === "internship" ? "INDEXED BY catalogue_job_intern_cover" : db.dailyCounts && experience === "freshers" ? "INDEXED BY catalogue_job_fresher_cover" : ""} JOIN catalogue_sources s ON s.id=j.source_id JOIN catalogue_companies c ON c.id=j.company_id`;
   let counts: Record<string, number>;
   let remoteTotal: number | undefined;
   const memo = countCache(db),
@@ -388,7 +392,7 @@ export async function catalogueRead(
       new Date(now.getTime() - days * 86400000).toISOString(),
     );
     const r = await db.execute({
-      sql: `SELECT count(*) AS total,min(s.last_success_at) AS oldest,sum(CASE WHEN j.published_at>=? AND j.published_at<=? THEN 1 ELSE 0 END) AS d1,sum(CASE WHEN j.published_at>=? AND j.published_at<=? THEN 1 ELSE 0 END) AS d7,sum(CASE WHEN j.published_at>=? AND j.published_at<=? THEN 1 ELSE 0 END) AS d30 ${companyId ? ",sum(CASE WHEN j.work_mode='Remote' THEN 1 ELSE 0 END) AS remote_total" : ""} ${company ? from : from.replace(" JOIN catalogue_companies c ON c.id=j.company_id", "").replace("FROM catalogue_jobs j ", work && !location && !companyId && !(db.dailyCounts && ["internship", "freshers"].includes(experience)) ? "FROM catalogue_jobs j INDEXED BY catalogue_job_work_cover " : "FROM catalogue_jobs j ")} WHERE ${where.join(" AND ")}`,
+      sql: `SELECT count(*) AS total,min(s.last_success_at) AS oldest,sum(CASE WHEN j.published_at>=? AND j.published_at<=? THEN 1 ELSE 0 END) AS d1,sum(CASE WHEN j.published_at>=? AND j.published_at<=? THEN 1 ELSE 0 END) AS d7,sum(CASE WHEN j.published_at>=? AND j.published_at<=? THEN 1 ELSE 0 END) AS d30 ${companyId ? ",sum(CASE WHEN j.work_mode='Remote' THEN 1 ELSE 0 END) AS remote_total" : ""} ${from.replace(" JOIN catalogue_companies c ON c.id=j.company_id", "").replace("FROM catalogue_jobs j ", work && !location && !companyId && !company && !(db.dailyCounts && ["internship", "freshers"].includes(experience)) ? "FROM catalogue_jobs j INDEXED BY catalogue_job_work_cover " : "FROM catalogue_jobs j ")} WHERE ${where.join(" AND ")}`,
       args: [...dates.flatMap((date) => [date, now.toISOString()]), ...args],
     });
     const x = r.rows[0];
@@ -444,12 +448,7 @@ export async function catalogueRead(
           !work &&
           !experience
         ? "FROM catalogue_jobs j INDEXED BY catalogue_job_posted JOIN catalogue_sources s ON s.id=j.source_id"
-        : company
-          ? from
-          : from.replace(
-              " JOIN catalogue_companies c ON c.id=j.company_id",
-              "",
-            );
+        : from.replace(" JOIN catalogue_companies c ON c.id=j.company_id", "");
   const r = await db.execute(
     checkedPage
       ? {

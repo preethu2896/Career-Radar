@@ -1,7 +1,10 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
-import { catalogueRead } from "../supabase/functions/_shared/publicCatalogue.js";
+import {
+  catalogueRead,
+  invalidateCatalogueReadCache,
+} from "../supabase/functions/_shared/publicCatalogue.js";
 import { writeCatalogueSnapshot } from "../supabase/functions/_shared/catalogueWriter.js";
 import { createCatalogueProxy } from "../server/catalogueProxy.js";
 const databases: DatabaseSync[] = [];
@@ -314,4 +317,64 @@ it("expires company totals and clears them after a successful source snapshot", 
     new Date(Date.parse(now) + 300001).toISOString(),
   );
   expect(execute).toHaveBeenCalledTimes(2);
+});
+
+it("limits named company searches to indexed company job ranges without changing filters or sorting", async () => {
+  const { db, adapter, add, read } = setup();
+  for (let i = 0; i < 12; i++) await add("company-" + i, now, 8);
+  const execute = vi.spyOn(adapter, "execute");
+  for (const suffix of [
+    "",
+    "&query=python",
+    "&workMode=Onsite",
+    "&experience=internship",
+    "&sort=company",
+    "&sort=posted",
+    "&posted=7",
+    "&offset=2&limit=2",
+  ]) {
+    execute.mockClear();
+    const named = await read("company=company-5" + suffix);
+    const statements = execute.mock.calls.map(([s]) => s);
+    const direct = await read("companyId=company-5" + suffix);
+    expect(named.rows.map((r: any) => r.id)).toEqual(
+      direct.rows.map((r: any) => r.id),
+    );
+    expect(named.total).toBe(direct.total);
+    expect(named.postedCounts).toEqual(direct.postedCounts);
+    for (const statement of statements.filter((s) =>
+      s.sql.includes("FROM catalogue_jobs j"),
+    )) {
+      const plan = db
+        .prepare("EXPLAIN QUERY PLAN " + statement.sql)
+        .all(...(statement.args ?? []))
+        .map((r) => String(r.detail))
+        .join("\n");
+      expect(plan).toMatch(
+        /SEARCH j USING (?:COVERING )?INDEX catalogue_job_company_(?:cover|title) \(company_id=\?/,
+      );
+    }
+  }
+  expect((await read("company=company-1")).total).toBe(24); // 1, 10, 11: preserve partial names
+  expect((await read("company=COMPANY-5")).total).toBe(8);
+});
+it("treats percent and underscore as literal text rather than matching every company or job", async () => {
+  const { db, adapter, add, read } = setup();
+  await add("ordinary", now, 2);
+  await add("team_50%", now, 2);
+  expect((await read("company=%25")).total).toBe(2);
+  expect((await read("company=_")).total).toBe(2);
+  expect((await read("action=companies&query=%25")).total).toBe(1);
+  expect((await read("action=companies&query=_")).total).toBe(1);
+  expect((await read("query=%25")).total).toBe(2);
+  expect((await read("query=_")).total).toBe(2);
+  expect((await read("query=c%2B%2B")).total).toBe(0);
+  // Actual punctuation skills must still work, with no artificial eligibility.
+  db.prepare(
+    "UPDATE catalogue_jobs SET search_text=? WHERE company_id='ordinary'",
+  ).run("c++ c# engineer");
+  invalidateCatalogueReadCache(adapter);
+  expect((await read("query=c%2B%2B")).total).toBe(2);
+  expect((await read("query=c%23")).total).toBe(2);
+  expect((await read("query=c%2B%2B&experience=freshers")).total).toBe(0);
 });
