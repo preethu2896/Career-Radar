@@ -366,8 +366,8 @@ it("treats percent and underscore as literal text rather than matching every com
   expect((await read("company=_")).total).toBe(2);
   expect((await read("action=companies&query=%25")).total).toBe(1);
   expect((await read("action=companies&query=_")).total).toBe(1);
-  expect((await read("query=%25")).total).toBe(2);
-  expect((await read("query=_")).total).toBe(2);
+  expect((await read("query=%25")).searchNotice).toBeTruthy();
+  expect((await read("query=_")).searchNotice).toBeTruthy();
   expect((await read("query=c%2B%2B")).total).toBe(0);
   // Actual punctuation skills must still work, with no artificial eligibility.
   db.prepare(

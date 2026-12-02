@@ -1,3 +1,4 @@
+import { appendJobSearchAliases } from "./catalogueSearch.ts";
 import { compressDescription } from "./descriptionCodec.ts";
 import type { FeedJob } from "./jobFeeds.ts";
 import { explicitlyAcceptsFreshers } from "./jobEligibility.ts";
@@ -117,14 +118,16 @@ export async function writeCatalogueSnapshot(
       Number(
         /\bintern(?:ship)?\b/i.test(j.title + " " + (j.employment_type ?? "")),
       ),
-      searchKey(
-        j.title +
-          " " +
-          source.company_name +
-          " " +
-          j.location +
-          " " +
-          j.skills.join(" "),
+      appendJobSearchAliases(
+        searchKey(
+          j.title +
+            " " +
+            source.company_name +
+            " " +
+            j.location +
+            " " +
+            j.skills.join(" "),
+        ),
       ),
       searchKey(j.location),
     ];
@@ -189,6 +192,17 @@ export async function writeCatalogueSnapshot(
     }
     for (let i = 0; i < statements.length; i += 50)
       await tx.batch(statements.slice(i, i + 50));
+    const model = await tx.execute({
+      sql: "SELECT value FROM catalogue_meta WHERE key='filter_counts'",
+    });
+    if (model.rows[0]?.value === "source-facets-v1") {
+      const totals = await tx.execute({
+        sql: "SELECT coalesce(sum(n),0) AS n FROM catalogue_filter_counts WHERE source_id=?",
+        args: [source.id],
+      });
+      if (Number(totals.rows[0]?.n ?? 0) !== jobs.length)
+        throw Error("FILTER_COUNTS_DRIFT");
+    }
     await tx.commit();
     invalidateCatalogueReadCache(db);
   } catch (error) {

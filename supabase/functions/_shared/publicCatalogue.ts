@@ -1,3 +1,7 @@
+import {
+  normaliseJobSearchAliases,
+  shortJobSearchResult,
+} from "./catalogueSearch.ts";
 import { readPreparedFilterCounts } from "./catalogueFilterCounts.ts";
 import { PublicCatalogueCache } from "./catalogueResponseCache.ts";
 import { expandDescription } from "./descriptionCodec.ts";
@@ -8,6 +12,7 @@ export type CatalogueStatement = {
 export type CatalogueDatabase = {
   dailyCounts?: boolean;
   filterCounts?: boolean;
+  searchAliases?: boolean;
   cacheScope?: object;
   execute: (statement: CatalogueStatement) => Promise<{ rows: any[] }>;
   batch?: (
@@ -78,6 +83,8 @@ export async function catalogueRead(
   url: URL,
   now = new Date(),
 ) {
+  const guarded = shortJobSearchResult(url);
+  if (guarded) return guarded;
   const p = url.searchParams,
     action = p.get("action") ?? "jobs",
     fresh = new Date(now.getTime() - 72 * 3600000).toISOString();
@@ -279,7 +286,9 @@ export async function catalogueRead(
   if (action !== "jobs") throw Error("UNKNOWN_ACTION");
   const where = [recent],
     args: Array<string | number | null> = [fresh],
-    q = searchKey(text("query")),
+    q = db.searchAliases
+      ? normaliseJobSearchAliases(searchKey(text("query")))
+      : searchKey(text("query")),
     company = text("company"),
     location = searchKey(text("location")),
     work = text("workMode"),

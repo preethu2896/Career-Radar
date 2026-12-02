@@ -1,3 +1,4 @@
+import { shortJobSearchResult } from "../supabase/functions/_shared/catalogueSearch.ts";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import {
   PublicCatalogueCache,
@@ -37,6 +38,12 @@ export function createCatalogueProxy() {
     if (url.href.length > 2500 || !publicCatalogueCacheKey(url)) {
       res.statusCode = 400;
       res.end(JSON.stringify({ error: "Invalid public catalogue request" }));
+      return;
+    }
+    const guarded = shortJobSearchResult(url);
+    if (guarded) {
+      res.setHeader("Vercel-CDN-Cache-Control", "public, s-maxage=30");
+      res.end(JSON.stringify(guarded));
       return;
     }
     const send = (result: PublicResult) => {

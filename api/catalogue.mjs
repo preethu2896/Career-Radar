@@ -1,6 +1,21 @@
 var __defProp = Object.defineProperty;
 var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
 var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
+function normaliseJobSearchAliases(text) {
+  return text.replace(new RegExp("(?<![\\p{L}\\p{N}])c\\+\\+(?![\\p{L}\\p{N}])", "giu"), "cpp").replace(new RegExp("(?<![\\p{L}\\p{N}])c#(?![\\p{L}\\p{N}])", "giu"), "csharp").replace(new RegExp("(?<![\\p{L}\\p{N}])\\.net(?![\\p{L}\\p{N}])", "giu"), "dotnet");
+}
+function shortJobSearchResult(url) {
+  if ((url.searchParams.get("action") ?? "jobs") !== "jobs") return null;
+  const q = (url.searchParams.get("query") ?? "").trim();
+  if (!q || q.length > 160) return null;
+  const searchNotice = !/[\p{L}\p{N}]/u.test(q) ? "Use a job title, skill or company name." : (normaliseJobSearchAliases(q).match(/[\p{L}\p{N}]/gu) ?? []).length < 2 ? "Type at least 2 characters to search." : "";
+  return searchNotice ? {
+    rows: [],
+    total: 0,
+    postedCounts: { "": 0, "1": 0, "7": 0, "30": 0 },
+    searchNotice
+  } : null;
+}
 const parameters = {
   jobs: [
     "query",
@@ -152,6 +167,12 @@ function createCatalogueProxy() {
     if (url.href.length > 2500 || !publicCatalogueCacheKey(url)) {
       res.statusCode = 400;
       res.end(JSON.stringify({ error: "Invalid public catalogue request" }));
+      return;
+    }
+    const guarded = shortJobSearchResult(url);
+    if (guarded) {
+      res.setHeader("Vercel-CDN-Cache-Control", "public, s-maxage=30");
+      res.end(JSON.stringify(guarded));
       return;
     }
     const send = (result) => {

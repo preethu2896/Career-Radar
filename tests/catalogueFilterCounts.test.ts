@@ -278,3 +278,41 @@ it("drives ordinary text/location searches from matching row IDs rather than sou
     ).toBe(false);
   }
 });
+
+it("rejects drift before committing an ingest", async () => {
+  const { db, adapter, sources, jobs } = await setup();
+  db.exec(
+    "UPDATE catalogue_filter_counts SET n=n+1 WHERE source_id='fixture-0'",
+  );
+  await expect(
+    writeCatalogueSnapshot(adapter, sources[0], jobs[0]!, now),
+  ).rejects.toThrow("FILTER_COUNTS_DRIFT");
+});
+it("indexes real language aliases for future ingests", async () => {
+  const { db, adapter, sources, jobs } = await setup();
+  const role = {
+    ...jobs[0]![0],
+    source_job_id: "language-role",
+    title: "C++ C# .NET Engineer",
+    description: "C++ C# .NET",
+    skills: ["C++", "C#", ".NET"],
+  };
+  await writeCatalogueSnapshot(adapter, sources[0], [...jobs[0]!, role], now);
+  for (const query of ["c++", "cpp", "c#", "csharp", ".net", "dotnet"]) {
+    const result: any = await catalogueRead(
+      {
+        execute: async (s: any) => ({
+          rows: db.prepare(s.sql).all(...(s.args ?? [])),
+        }),
+        dailyCounts: true,
+        filterCounts: true,
+        searchAliases: true,
+      },
+      new URL(
+        "https://test.invalid/?action=jobs&query=" + encodeURIComponent(query),
+      ),
+      new Date(now),
+    );
+    expect(result.rows.map((r: any) => r.title)).toContain(role.title);
+  }
+});

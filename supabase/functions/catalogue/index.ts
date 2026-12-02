@@ -1,3 +1,4 @@
+import { shortJobSearchResult } from "../_shared/catalogueSearch.ts";
 import {
   PublicCatalogueCache,
   PublicCatalogueFlights,
@@ -56,6 +57,8 @@ Deno.serve(async (request) => {
       status: 400,
       headers,
     });
+  const guarded = shortJobSearchResult(url);
+  if (guarded) return new Response(JSON.stringify(guarded), { headers });
   const cacheKey =
     request.method === "GET" ? publicCatalogueCacheKey(url) : null;
   const cached = cache.get(cacheKey);
@@ -73,7 +76,7 @@ Deno.serve(async (request) => {
     try {
       const db = (client ??= createClient({ url: dbUrl, authToken: token }));
       const state = await db.execute(
-        "SELECT key,value FROM catalogue_meta WHERE key IN ('import_state','read_model','filter_counts')",
+        "SELECT key,value FROM catalogue_meta WHERE key IN ('import_state','read_model','filter_counts','search_aliases')",
       );
       const ready = state.rows.some(
         (row) => row.key === "import_state" && row.value === "ready",
@@ -96,6 +99,10 @@ Deno.serve(async (request) => {
         {
           execute: (statement) => db.execute(statement),
           cacheScope: db,
+          searchAliases: state.rows.some(
+            (row) =>
+              row.key === "search_aliases" && row.value === "skill-aliases-v1",
+          ),
           filterCounts: state.rows.some(
             (row) =>
               row.key === "filter_counts" && row.value === "source-facets-v1",

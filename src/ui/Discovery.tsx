@@ -362,6 +362,7 @@ function Jobs({
         catalogueEnabled && remote
           ? {
               total: remote.total,
+              searchNotice: remote.searchNotice,
               globalTotal: facets?.total ?? remote.total,
               postedCounts: remote.postedCounts,
               featured: facets?.featured ?? [],

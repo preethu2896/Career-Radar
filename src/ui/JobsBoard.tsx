@@ -36,6 +36,7 @@ type Props = {
     | {
         total: number;
         globalTotal: number;
+        searchNotice?: string | undefined;
         postedCounts: Record<string, number>;
         featured: Array<{
           id?: string;
@@ -665,14 +666,17 @@ export function JobsBoard({
           ) : !total ? (
             <div className="sf-board-empty">
               <h3>
-                {globalTotal
-                  ? "No roles match this search."
-                  : "Fresh openings are on their way."}
+                {server?.searchNotice
+                  ? "Refine your search"
+                  : globalTotal
+                    ? "No roles match this search."
+                    : "Fresh openings are on their way."}
               </h3>
               <p>
-                {globalTotal
-                  ? "Try a different title, location or fewer filters."
-                  : "We’re building a checked selection of opportunities. Explore companies and check their current openings."}
+                {server?.searchNotice ||
+                  (globalTotal
+                    ? "Try a different title, location or fewer filters."
+                    : "We’re building a checked selection of opportunities. Explore companies and check their current openings.")}
               </p>
               <div className="sf-actions">
                 {globalTotal ? (

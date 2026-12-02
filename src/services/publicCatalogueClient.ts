@@ -1,4 +1,5 @@
-import {blockedCatalogueMessage} from './catalogueAvailability.js';
+import { shortJobSearchResult } from "../../supabase/functions/_shared/catalogueSearch.js";
+import { blockedCatalogueMessage } from "./catalogueAvailability.js";
 import {
   PublicCatalogueCache,
   publicCatalogueCacheKey,
@@ -24,6 +25,11 @@ export async function catalogueRequest<T>(
   const cacheKey = publicCatalogueCacheKey(url),
     cached = responseCache.get(cacheKey);
   if (cached) return JSON.parse(cached) as T;
+  const guarded = shortJobSearchResult(url);
+  if (guarded) {
+    responseCache.set(cacheKey, JSON.stringify(guarded), 30000);
+    return guarded as T;
+  }
   const useProxy =
     import.meta.env.PROD && typeof window !== "undefined" && cacheKey !== null;
   const target = useProxy
@@ -75,6 +81,7 @@ export type PublicJobPage = {
   total: number;
   postedCounts: Record<string, number>;
   remoteTotal?: number;
+  searchNotice?: string;
 };
 export type PublicFacets = {
   companies: Array<[string, number]>;
