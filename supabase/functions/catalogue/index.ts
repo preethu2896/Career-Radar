@@ -73,7 +73,7 @@ Deno.serve(async (request) => {
     try {
       const db = (client ??= createClient({ url: dbUrl, authToken: token }));
       const state = await db.execute(
-        "SELECT key,value FROM catalogue_meta WHERE key IN ('import_state','read_model')",
+        "SELECT key,value FROM catalogue_meta WHERE key IN ('import_state','read_model','filter_counts')",
       );
       const ready = state.rows.some(
         (row) => row.key === "import_state" && row.value === "ready",
@@ -96,6 +96,10 @@ Deno.serve(async (request) => {
         {
           execute: (statement) => db.execute(statement),
           cacheScope: db,
+          filterCounts: state.rows.some(
+            (row) =>
+              row.key === "filter_counts" && row.value === "source-facets-v1",
+          ),
           dailyCounts: state.rows.some(
             (row) => row.key === "read_model" && row.value === "posted-days-v1",
           ),

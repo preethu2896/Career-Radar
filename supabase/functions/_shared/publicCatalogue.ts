@@ -1,3 +1,4 @@
+import { readPreparedFilterCounts } from "./catalogueFilterCounts.ts";
 import { PublicCatalogueCache } from "./catalogueResponseCache.ts";
 import { expandDescription } from "./descriptionCodec.ts";
 export type CatalogueStatement = {
@@ -6,6 +7,7 @@ export type CatalogueStatement = {
 };
 export type CatalogueDatabase = {
   dailyCounts?: boolean;
+  filterCounts?: boolean;
   cacheScope?: object;
   execute: (statement: CatalogueStatement) => Promise<{ rows: any[] }>;
   batch?: (
@@ -288,7 +290,9 @@ export async function catalogueRead(
     placeTerms.length > 0 && placeTerms.every((t) => t.length >= 2)
       ? placeTerms.map((t) => '"' + t + '"*').join(" AND ")
       : "";
+  let indexedSearch = false;
   if (!q && placeMatch) {
+    indexedSearch = true;
     where.push(
       "j.rowid IN (SELECT rowid FROM catalogue_jobs_fts WHERE catalogue_jobs_fts MATCH ?)",
     );
@@ -297,6 +301,7 @@ export async function catalogueRead(
   if (q) {
     const terms = q.match(/[\p{L}\p{N}]+/gu) ?? [];
     if (terms.length && terms.every((t) => t.length >= 2) && !/\+|#/.test(q)) {
+      indexedSearch = true;
       where.push(
         "j.rowid IN (SELECT rowid FROM catalogue_jobs_fts WHERE catalogue_jobs_fts MATCH ?)",
       );
@@ -346,7 +351,9 @@ export async function catalogueRead(
   }
   if (experience === "freshers") where.push("j.accepts_freshers=1");
   if (experience === "internship") where.push("j.internship=1");
-  const from = `FROM catalogue_jobs j ${companyId || company ? "INDEXED BY catalogue_job_company_cover" : db.dailyCounts && experience === "internship" ? "INDEXED BY catalogue_job_intern_cover" : db.dailyCounts && experience === "freshers" ? "INDEXED BY catalogue_job_fresher_cover" : ""} JOIN catalogue_sources s ON s.id=j.source_id JOIN catalogue_companies c ON c.id=j.company_id`;
+  // For FTS matches use native rowid lookups, not a broad status/source index.
+  // SQLite NOT INDEXED still allows these INTEGER PRIMARY KEY lookups.
+  const from = `FROM catalogue_jobs j ${companyId || company ? "INDEXED BY catalogue_job_company_cover" : indexedSearch ? "NOT INDEXED" : !indexedSearch && db.dailyCounts && experience === "internship" ? "INDEXED BY catalogue_job_intern_cover" : !indexedSearch && db.dailyCounts && experience === "freshers" ? "INDEXED BY catalogue_job_fresher_cover" : ""} ${indexedSearch && !company && !companyId ? "CROSS JOIN" : "JOIN"} catalogue_sources s ON s.id=j.source_id JOIN catalogue_companies c ON c.id=j.company_id`;
   let counts: Record<string, number>;
   let remoteTotal: number | undefined;
   const memo = countCache(db),
@@ -387,12 +394,30 @@ export async function catalogueRead(
       "7": Number(x.d7 ?? 0),
       "30": Number(x.d30 ?? 0),
     };
+  } else if (
+    db.filterCounts &&
+    // Keep selective/mixed filters on their cheaper existing covering indexes.
+    ((Boolean(work) && !experience) ||
+      (!work && experience === "internship")) &&
+    !q &&
+    !company &&
+    !companyId &&
+    !exclude &&
+    !location
+  ) {
+    const prepared = await readPreparedFilterCounts(
+      db,
+      { work, experience },
+      now,
+    );
+    counts = prepared.counts;
+    oldestCheck = prepared.oldest;
   } else {
     const dates = [1, 7, 30].map((days) =>
       new Date(now.getTime() - days * 86400000).toISOString(),
     );
     const r = await db.execute({
-      sql: `SELECT count(*) AS total,min(s.last_success_at) AS oldest,sum(CASE WHEN j.published_at>=? AND j.published_at<=? THEN 1 ELSE 0 END) AS d1,sum(CASE WHEN j.published_at>=? AND j.published_at<=? THEN 1 ELSE 0 END) AS d7,sum(CASE WHEN j.published_at>=? AND j.published_at<=? THEN 1 ELSE 0 END) AS d30 ${companyId ? ",sum(CASE WHEN j.work_mode='Remote' THEN 1 ELSE 0 END) AS remote_total" : ""} ${from.replace(" JOIN catalogue_companies c ON c.id=j.company_id", "").replace("FROM catalogue_jobs j ", work && !location && !companyId && !company && !(db.dailyCounts && ["internship", "freshers"].includes(experience)) ? "FROM catalogue_jobs j INDEXED BY catalogue_job_work_cover " : "FROM catalogue_jobs j ")} WHERE ${where.join(" AND ")}`,
+      sql: `SELECT count(*) AS total,min(s.last_success_at) AS oldest,sum(CASE WHEN j.published_at>=? AND j.published_at<=? THEN 1 ELSE 0 END) AS d1,sum(CASE WHEN j.published_at>=? AND j.published_at<=? THEN 1 ELSE 0 END) AS d7,sum(CASE WHEN j.published_at>=? AND j.published_at<=? THEN 1 ELSE 0 END) AS d30 ${companyId ? ",sum(CASE WHEN j.work_mode='Remote' THEN 1 ELSE 0 END) AS remote_total" : ""} ${from.replace(" JOIN catalogue_companies c ON c.id=j.company_id", "").replace("FROM catalogue_jobs j ", !indexedSearch && work && !location && !companyId && !company && !(db.dailyCounts && ["internship", "freshers"].includes(experience)) ? "FROM catalogue_jobs j INDEXED BY catalogue_job_work_cover " : "FROM catalogue_jobs j ")} WHERE ${where.join(" AND ")}`,
       args: [...dates.flatMap((date) => [date, now.toISOString()]), ...args],
     });
     const x = r.rows[0];
@@ -438,7 +463,7 @@ export async function catalogueRead(
   const checkedPage =
     where.length === 1 && sort !== "company" && sort !== "posted";
   const pageFrom =
-    sort === "company"
+    sort === "company" && !indexedSearch
       ? `FROM catalogue_companies c INDEXED BY catalogue_company_name CROSS JOIN catalogue_jobs j ${db.dailyCounts ? "INDEXED BY catalogue_job_company_title" : "INDEXED BY catalogue_job_company_cover"} ON j.company_id=c.id JOIN catalogue_sources s ON s.id=j.source_id`
       : sort === "posted" &&
           !q &&
@@ -448,7 +473,12 @@ export async function catalogueRead(
           !work &&
           !experience
         ? "FROM catalogue_jobs j INDEXED BY catalogue_job_posted JOIN catalogue_sources s ON s.id=j.source_id"
-        : from.replace(" JOIN catalogue_companies c ON c.id=j.company_id", "");
+        : sort === "company"
+          ? from
+          : from.replace(
+              " JOIN catalogue_companies c ON c.id=j.company_id",
+              "",
+            );
   const r = await db.execute(
     checkedPage
       ? {

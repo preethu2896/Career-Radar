@@ -4,6 +4,10 @@ import { catalogueRead } from "../supabase/functions/_shared/publicCatalogue.ts"
 import { AssistantCatalogue } from "../src/mcp/catalogue.ts";
 
 // Synthetic records only. Never accepts a database URL, token, backup or env file.
+const preparedCounts = process.argv.includes("--prepared-counts");
+const [reportPath, fixturePath] = process.argv
+  .slice(2)
+  .filter((arg) => arg !== "--prepared-counts");
 const db = new DatabaseSync(":memory:");
 const clock = new Date("2026-12-02T06:00:00.000Z");
 const cases: any[] = [];
@@ -98,9 +102,14 @@ try {
   db.prepare(
     "INSERT INTO catalogue_meta(key,value) VALUES('fixture_kind','query-plan-check')",
   ).run();
-  if (process.argv[3]) db.prepare("VACUUM INTO ?").run(process.argv[3]);
+  if (preparedCounts)
+    db.exec(
+      readFileSync("catalogue/migrations/20261202_filter_counts.sql", "utf8"),
+    );
+  if (fixturePath) db.prepare("VACUUM INTO ?").run(fixturePath);
   const adapter = {
     dailyCounts: true,
+    filterCounts: preparedCounts,
     execute: async (s: any) => {
       const plan = db
         .prepare("EXPLAIN QUERY PLAN " + s.sql)
@@ -185,8 +194,7 @@ try {
     cases,
     note: "Synthetic local query plans and timings only. Not Turso reads, actual user data, a provider measurement or production load test.",
   };
-  if (process.argv[2])
-    writeFileSync(process.argv[2], JSON.stringify(report, null, 2));
+  if (reportPath) writeFileSync(reportPath, JSON.stringify(report, null, 2));
   console.log(
     JSON.stringify(
       {
