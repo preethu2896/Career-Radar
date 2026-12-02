@@ -360,9 +360,27 @@ export async function catalogueRead(
   }
   if (experience === "freshers") where.push("j.accepts_freshers=1");
   if (experience === "internship") where.push("j.internship=1");
+  // A small verified catalogue should not read thousands of stale FTS matches.
+  // Probe FTS by candidate rowid when only a bounded number of jobs are current.
+  let boundedVerifiedSearch = false;
+  if (indexedSearch && db.searchAliases && !companyId && !company) {
+    const live = await db.execute({
+      sql: "SELECT coalesce(sum(snapshot_count),0) AS n FROM catalogue_sources WHERE enabled=1 AND last_success_at>=?",
+      args: [fresh],
+    });
+    boundedVerifiedSearch = Number(live.rows[0]?.n ?? 0) <= 1000;
+    if (boundedVerifiedSearch)
+      for (let i = 0; i < where.length; i++)
+        where[i] = where[i]!.replace(
+          "j.rowid IN (SELECT rowid FROM catalogue_jobs_fts WHERE catalogue_jobs_fts MATCH ?)",
+          "EXISTS (SELECT 1 FROM catalogue_jobs_fts WHERE rowid=j.rowid AND catalogue_jobs_fts MATCH ?)",
+        );
+  }
   // For FTS matches use native rowid lookups, not a broad status/source index.
   // SQLite NOT INDEXED still allows these INTEGER PRIMARY KEY lookups.
-  const from = `FROM catalogue_jobs j ${companyId || company ? "INDEXED BY catalogue_job_company_cover" : indexedSearch ? "NOT INDEXED" : !indexedSearch && db.dailyCounts && experience === "internship" ? "INDEXED BY catalogue_job_intern_cover" : !indexedSearch && db.dailyCounts && experience === "freshers" ? "INDEXED BY catalogue_job_fresher_cover" : ""} ${indexedSearch && !company && !companyId ? "CROSS JOIN" : "JOIN"} catalogue_sources s ON s.id=j.source_id JOIN catalogue_companies c ON c.id=j.company_id`;
+  const from = boundedVerifiedSearch
+    ? `FROM catalogue_sources s INDEXED BY catalogue_sources_checked CROSS JOIN catalogue_jobs j INDEXED BY catalogue_job_source_order ON j.source_id=s.id JOIN catalogue_companies c ON c.id=j.company_id`
+    : `FROM catalogue_jobs j ${companyId || company ? "INDEXED BY catalogue_job_company_cover" : indexedSearch ? "NOT INDEXED" : !indexedSearch && db.dailyCounts && experience === "internship" ? "INDEXED BY catalogue_job_intern_cover" : !indexedSearch && db.dailyCounts && experience === "freshers" ? "INDEXED BY catalogue_job_fresher_cover" : ""} ${indexedSearch && !company && !companyId ? "CROSS JOIN" : "JOIN"} catalogue_sources s ON s.id=j.source_id JOIN catalogue_companies c ON c.id=j.company_id`;
   let counts: Record<string, number>;
   let remoteTotal: number | undefined;
   const memo = countCache(db),

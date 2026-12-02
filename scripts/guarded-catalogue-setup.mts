@@ -37,9 +37,22 @@ if (
   throw Error("USAGE_OR_ROW_BOUND_GUARD_FAILED");
 if (!process.env.TURSO_DATABASE_URL || !process.env.TURSO_AUTH_TOKEN)
   throw Error("EXISTING_TURSO_ENV_REQUIRED");
+const recoveryIndex = process.argv.indexOf("--verified-recovery");
+const recovery =
+  recoveryIndex >= 0
+    ? JSON.parse(await readFile(process.argv[recoveryIndex + 1]!, "utf8"))
+    : null;
+if (
+  recovery &&
+  (!recovery.restore?.restored ||
+    recovery.priorMetrics.rowsRead > 400000 ||
+    recovery.priorMetrics.rowsWritten > 10000)
+)
+  throw Error("RECOVERY_BUDGET_OR_RESTORE_REVIEW_REQUIRED");
 const resumeIndex = process.argv.indexOf("--resume-reviewed");
-const resumed = resumeIndex >= 0;
-const reviewedRun = resumed ? process.argv[resumeIndex + 1] : undefined;
+const resumed = resumeIndex >= 0 || !!recovery;
+const reviewedRun =
+  recovery?.runId ?? (resumed ? process.argv[resumeIndex + 1] : undefined);
 if (resumed && !/^[a-f0-9-]{36}$/.test(reviewedRun ?? ""))
   throw Error("REVIEWED_RUN_REQUIRED");
 const repo = process.cwd(),
@@ -65,8 +78,8 @@ const record: any = {
   resumedAfterVerifiedCommit: resumed,
   priorUsageReserve: resumed
     ? {
-        reads: 2000000,
-        writes: 1000000,
+        reads: recovery ? 2400000 : 2000000,
+        writes: recovery ? 1010000 : 1000000,
         basis:
           "Conservative reserve above the dashboard increase after the timed-out committed DDL. Exact DDL response was lost; these are budget reserves, not claimed server metrics.",
       }
@@ -76,8 +89,8 @@ const recordPath = join(dir, "run-record.json");
 const db = new MeteredTurso({
   url: process.env.TURSO_DATABASE_URL,
   authToken: process.env.TURSO_AUTH_TOKEN,
-  maxReads: resumed ? 3000000 : 5000000,
-  maxWrites: resumed ? 2000000 : 3000000,
+  maxReads: recovery ? 2600000 : resumed ? 3000000 : 5000000,
+  maxWrites: recovery ? 1990000 : resumed ? 2000000 : 3000000,
 });
 const blob = new PrivateBlob({
   repo,
@@ -184,7 +197,11 @@ try {
         "Setup already completed. No catalogue scan or rebuild performed.",
       );
       process.exitCode = 0;
-    } else if (resumed && old.runId === runId && old.state === "PREPARING") {
+    } else if (
+      resumed &&
+      old.runId === runId &&
+      (old.state === "PREPARING" || (recovery && old.state === "FAILED"))
+    ) {
       await guard();
       for (const table of [
         "catalogue_posted_days",
@@ -207,7 +224,12 @@ try {
     /* intentionally no second pass */
   } else {
     // No scan, row edits or schema writes happen until private storage is proven.
-    record.storageProbe = await blob.probe(runId);
+    record.storageProbe = recovery?.storageProbe ?? (await blob.probe(runId));
+    if (
+      recovery &&
+      (await fileHash(recovery.downloaded)) !== recovery.archive.sha256
+    )
+      throw Error("RECOVERY_BACKUP_HASH_MISMATCH");
     await save();
     const schema = await db.execute({
       sql: "SELECT type,name,sql FROM sqlite_master WHERE name IN ('catalogue_companies','catalogue_sources','catalogue_jobs','catalogue_meta','catalogue_job_work_cover','catalogue_job_intern_cover','catalogue_sources_checked')",
@@ -272,6 +294,19 @@ try {
         ...filterSchemaStatements(sql),
         ...scanGuardStatements(),
       ]);
+    if (recovery) {
+      // No job scan: confirm source snapshots have not changed since the backup.
+      const live = await db.execute(
+        "SELECT id,last_success_at,snapshot_count,enabled FROM catalogue_sources ORDER BY id",
+      );
+      const expected = [...recovery.sources].sort((a: any, b: any) =>
+        a.id < b.id ? -1 : a.id > b.id ? 1 : 0,
+      );
+      if (JSON.stringify(live.rows) !== JSON.stringify(expected))
+        throw Error("SOURCE_CHANGED_SINCE_BACKUP");
+      await guard();
+      await db.transaction([...dropScanGuards(), ...scanGuardStatements()]);
+    }
     if (resumed) {
       const expected = [
         ...readModelSchema,
@@ -296,81 +331,98 @@ try {
         throw Error("REVIEWED_SCHEMA_INCOMPLETE");
     }
     ownsRun = true;
-    archive = new CatalogueArchive(archivePath);
-    record.state = "SCANNING";
-    await archive.add({
-      kind: "header",
-      version: 1,
-      createdAt: new Date().toISOString(),
-      runId,
-      schema: mainSchema,
-      scope:
-        "Public catalogue tables only; private accounts/resumes remain in Supabase.",
-    });
     const totals = new FilterTotals(),
       aliases: any[] = [];
-    db.stage = "backup-companies";
-    await scan(
-      "catalogue_companies",
-      Number(proof.rowBounds.company_upper_bound),
-      async () => {},
-    );
-    db.stage = "backup-sources";
-    await scan(
-      "catalogue_sources",
-      Number(proof.rowBounds.source_upper_bound),
-      async () => {},
-    );
-    for (const raw of originalMeta.rows) {
-      const { _backup_rowid, ...row } = raw;
+    if (recovery) {
+      for (const row of recovery.totals)
+        totals.totals.set(JSON.stringify(row.slice(0, 3)), row);
+      for (const row of recovery.days)
+        totals.days.set(JSON.stringify(row.slice(0, 4)), row);
+      for (const row of recovery.postedDays)
+        totals.postedDays.set(JSON.stringify(row.slice(0, 2)), row);
+      totals.open = recovery.openJobs;
+      aliases.push(...recovery.aliases);
+      record.archive = recovery.archive;
+      record.restore = recovery.restore;
+      record.backupUrl = recovery.backupUrl;
+      record.openJobs = totals.open;
+      record.aliasUpdates = aliases.length;
+      record.recoveredFromExistingBackup = true;
+    } else {
+      archive = new CatalogueArchive(archivePath);
+      record.state = "SCANNING";
       await archive.add({
-        table: "catalogue_meta",
-        rowid: _backup_rowid,
-        record: row,
+        kind: "header",
+        version: 1,
+        createdAt: new Date().toISOString(),
+        runId,
+        schema: mainSchema,
+        scope:
+          "Public catalogue tables only; private accounts/resumes remain in Supabase.",
       });
+      db.stage = "backup-companies";
+      await scan(
+        "catalogue_companies",
+        Number(proof.rowBounds.company_upper_bound),
+        async () => {},
+      );
+      db.stage = "backup-sources";
+      await scan(
+        "catalogue_sources",
+        Number(proof.rowBounds.source_upper_bound),
+        async () => {},
+      );
+      for (const raw of originalMeta.rows) {
+        const { _backup_rowid, ...row } = raw;
+        await archive.add({
+          table: "catalogue_meta",
+          rowid: _backup_rowid,
+          record: row,
+        });
+      }
+      db.stage = "backup-jobs";
+      await scan("catalogue_jobs", upper, async (row: any) => {
+        totals.add(row);
+        const next = appendJobSearchAliases(row.search_text);
+        if (next !== row.search_text)
+          aliases.push([row._rowid, row.search_text, next]);
+      });
+      await guard();
+      record.archive = await archive.close();
+      record.openJobs = totals.open;
+      record.aliasUpdates = aliases.length;
+      await writeFile(
+        join(dir, "prepared-totals.json"),
+        JSON.stringify({
+          totals: [...totals.totals.values()],
+          days: [...totals.days.values()],
+          aliases,
+        }),
+        { mode: 0o600 },
+      );
+      record.state = "UPLOADING_BACKUP";
+      await save();
+      record.backupUrl = await blob.put(
+        archivePath,
+        "catalogue-backups/" + runId + "/catalogue.jsonl.gz",
+      );
+      const downloaded = join(dir, "downloaded-catalogue.jsonl.gz");
+      await blob.download(record.backupUrl, downloaded);
+      if ((await fileHash(downloaded)) !== record.archive.sha256)
+        throw Error("REMOTE_BACKUP_HASH_MISMATCH");
+      console.log(
+        JSON.stringify({
+          stage: "restore-backup",
+          rows: record.archive.rows,
+          bytes: record.archive.bytes,
+        }),
+      );
+      record.restore = await restoreArchive(
+        downloaded,
+        join(dir, "restored.sqlite"),
+        record.archive.rows,
+      );
     }
-    db.stage = "backup-jobs";
-    await scan("catalogue_jobs", upper, async (row: any) => {
-      totals.add(row);
-      const next = appendJobSearchAliases(row.search_text);
-      if (next !== row.search_text)
-        aliases.push([row._rowid, row.search_text, next]);
-    });
-    await guard();
-    record.archive = await archive.close();
-    record.openJobs = totals.open;
-    record.aliasUpdates = aliases.length;
-    await writeFile(
-      join(dir, "prepared-totals.json"),
-      JSON.stringify({
-        totals: [...totals.totals.values()],
-        days: [...totals.days.values()],
-        aliases,
-      }),
-      { mode: 0o600 },
-    );
-    record.state = "UPLOADING_BACKUP";
-    await save();
-    record.backupUrl = await blob.put(
-      archivePath,
-      "catalogue-backups/" + runId + "/catalogue.jsonl.gz",
-    );
-    const downloaded = join(dir, "downloaded-catalogue.jsonl.gz");
-    await blob.download(record.backupUrl, downloaded);
-    if ((await fileHash(downloaded)) !== record.archive.sha256)
-      throw Error("REMOTE_BACKUP_HASH_MISMATCH");
-    console.log(
-      JSON.stringify({
-        stage: "restore-backup",
-        rows: record.archive.rows,
-        bytes: record.archive.bytes,
-      }),
-    );
-    record.restore = await restoreArchive(
-      downloaded,
-      join(dir, "restored.sqlite"),
-      record.archive.rows,
-    );
     record.state = "BACKUP_VERIFIED";
     await save();
     await guard();
@@ -552,8 +604,8 @@ try {
           sql: "UPDATE catalogue_meta SET value=? WHERE key='catalogue_setup_run'",
           args: [JSON.stringify({ runId, state: "FAILED", recordPath })],
         },
-        ...dropScanGuards(),
       ]);
+      record.scanGuardsRetained = true;
     } catch {
       record.cleanupRequiresReview = true;
     }

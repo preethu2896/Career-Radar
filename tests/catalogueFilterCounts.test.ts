@@ -316,3 +316,46 @@ it("indexes real language aliases for future ingests", async () => {
     expect(result.rows.map((r: any) => r.title)).toContain(role.title);
   }
 });
+
+it("bounds alias searches by verified sources before probing historical FTS matches", async () => {
+  const { db, adapter, sources, jobs } = await setup();
+  const role = {
+    ...jobs[0]![0],
+    source_job_id: "cpp",
+    title: "C++ Engineer",
+    skills: ["C++"],
+  };
+  await writeCatalogueSnapshot(adapter, sources[0], [...jobs[0]!, role], now);
+  const statements: any[] = [];
+  const result: any = await catalogueRead(
+    {
+      execute: async (s: any) => {
+        statements.push(s);
+        return { rows: db.prepare(s.sql).all(...(s.args ?? [])) };
+      },
+      searchAliases: true,
+      dailyCounts: true,
+      filterCounts: true,
+    },
+    new URL("https://test.invalid/?action=jobs&query=c%2B%2B"),
+    new Date(now),
+  );
+  expect(result.rows.map((r: any) => r.title)).toContain(role.title);
+  const queries = statements.filter((s) =>
+    s.sql.includes("catalogue_jobs_fts"),
+  );
+  expect(queries.length).toBeGreaterThan(0);
+  for (const s of queries) {
+    expect(s.sql).toContain(
+      "EXISTS (SELECT 1 FROM catalogue_jobs_fts WHERE rowid=j.rowid",
+    );
+    const plans = db
+      .prepare("EXPLAIN QUERY PLAN " + s.sql)
+      .all(...s.args)
+      .map((r: any) => String(r.detail));
+    expect(plans.some((p) => p.includes("catalogue_job_source_order"))).toBe(
+      true,
+    );
+    expect(plans.some((p) => /SCAN j(?: |$)/.test(p))).toBe(false);
+  }
+});

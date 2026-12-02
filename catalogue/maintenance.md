@@ -25,3 +25,9 @@ Run `node --env-file=.env.turso.local scripts/catalogue-check-totals.mjs` for a 
 Short/symbol-only searches return guidance with zero SQL calls. Empty search is ordinary browsing. C++/C#/.NET use indexed aliases only after the alias backfill marker is active. Future ingest writes include aliases.
 
 This backup is a private recovery artifact. It is not an automatic public outage fallback, and preparing totals does not verify that historical roles are still open.
+
+## Recovering from a verified backup
+
+`--verified-recovery <private-file>` is an explicit operator-reviewed continuation, not an automatic retry. The recovery bundle must refer to a downloaded backup whose SHA-256 matches and whose full local restore passed. It reconstructs summaries from that same backup, confirms source IDs, snapshot counts, enabled states and success timestamps still match the database, and requires empty prepared tables plus unchanged ownership/revision. It never scans jobs again or uploads another backup. The reviewed recovery used here reserves 2,400,000 reads and 1,010,000 writes for earlier work before setting its remaining budgets. Review those reserves before using this path for any other incident.
+
+JSONL records are split only at LF. Employer text can legally contain Unicode U+2028/U+2029 inside JSON strings; a general-purpose line reader can split those incorrectly. The restore test covers that case. A failure now retains revision guards for review instead of leaving an unobserved gap.

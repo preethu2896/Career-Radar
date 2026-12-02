@@ -154,7 +154,7 @@ it("builds totals from the same rows streamed into an archive and restores all m
   await archive.add({
     table: "catalogue_companies",
     rowid: 1,
-    record: { id: "company", name: "Fixture" },
+    record: { id: "company", name: "Fixture\u2028Labs\u2029Unicode" },
   });
   await archive.add({
     table: "catalogue_sources",

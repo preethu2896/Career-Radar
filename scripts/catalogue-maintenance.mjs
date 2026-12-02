@@ -7,7 +7,7 @@ import { createHash } from "node:crypto";
 import { PassThrough } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { createGzip, createGunzip } from "node:zlib";
-import { createInterface } from "node:readline";
+import { StringDecoder } from "node:string_decoder";
 import { DatabaseSync } from "node:sqlite";
 import { join, basename } from "node:path";
 
@@ -350,18 +350,33 @@ export class PrivateBlob {
     return { private: true, unauthenticatedStatus: r.status };
   }
 }
+/** Split JSONL only on LF. Modern readline also splits literal Unicode line
+ * separators, which are valid inside JSON strings from employer descriptions. */
+export async function* readArchiveRecords(path) {
+  const input = createReadStream(path),
+    gzip = createGunzip(),
+    decoder = new StringDecoder("utf8");
+  input.on("error", (error) => gzip.destroy(error));
+  let pending = "";
+  for await (const chunk of input.pipe(gzip)) {
+    pending += decoder.write(chunk);
+    let at;
+    while ((at = pending.indexOf("\n")) >= 0) {
+      const line = pending.slice(0, at);
+      pending = pending.slice(at + 1);
+      if (line.trim()) yield JSON.parse(line);
+    }
+  }
+  pending += decoder.end();
+  if (pending.trim()) yield JSON.parse(pending);
+}
 export async function restoreArchive(archivePath, outputPath, expected) {
   const db = new DatabaseSync(outputPath);
   const inserts = new Map();
   const seen = {};
   try {
     db.exec("PRAGMA foreign_keys=ON; BEGIN;");
-    const lines = createInterface({
-      input: createReadStream(archivePath).pipe(createGunzip()),
-      crlfDelay: Infinity,
-    });
-    for await (const line of lines) {
-      const item = JSON.parse(line);
+    for await (const item of readArchiveRecords(archivePath)) {
       if (item.kind === "header") {
         for (const table of [
           "catalogue_companies",
