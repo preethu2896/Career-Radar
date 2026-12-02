@@ -165,13 +165,22 @@ export async function catalogueRead(
     });
     if (action === "company")
       return { company: r.rows[0] ? decode(r.rows[0].record_json) : null };
-    const count = await db.execute({
-      sql: `SELECT count(*) AS n FROM catalogue_companies c ${clause}`,
-      args,
-    });
+    // Page/sort changes do not change the matching company count.
+    // Keep it in the existing bounded, snapshot-invalidated summary cache.
+    const memo = countCache(db);
+    const countKey = "companies:" + JSON.stringify([clause, args]);
+    let total = memo.get(countKey, now.getTime());
+    if (total === null) {
+      const count = await db.execute({
+        sql: `SELECT count(*) AS n FROM catalogue_companies c ${clause}`,
+        args,
+      });
+      total = String(Number(count.rows[0]?.n ?? 0));
+      memo.set(countKey, total, 300000, now.getTime());
+    }
     return {
       rows: r.rows.map((r: any) => decode(r.record_json)),
-      total: Number(count.rows[0]?.n ?? 0),
+      total: Number(total),
     };
   }
   if (action === "company_activity") {
@@ -259,7 +268,9 @@ export async function catalogueRead(
     return {
       companies,
       featured,
-      locations: [...new Set(r.rows.map((r: any) => r.location).filter(Boolean))],
+      locations: [
+        ...new Set(r.rows.map((r: any) => r.location).filter(Boolean)),
+      ],
       total: Number(stats.rows[0]?.total ?? 0),
     };
   }

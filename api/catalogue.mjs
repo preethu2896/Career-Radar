@@ -1,3 +1,6 @@
+var __defProp = Object.defineProperty;
+var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
 const parameters = {
   jobs: [
     "query",
@@ -41,6 +44,69 @@ function publicCatalogueCacheAge(action, value, now = Date.now()) {
   }
   return Math.max(0, age);
 }
+class PublicCatalogueCache {
+  constructor(maxBytes = 4 * 1024 * 1024, maxEntries = 48) {
+    __publicField(this, "entries", /* @__PURE__ */ new Map());
+    __publicField(this, "bytes", 0);
+    this.maxBytes = maxBytes;
+    this.maxEntries = maxEntries;
+  }
+  get(key, now = Date.now()) {
+    var _a;
+    return ((_a = this.getEntry(key, now)) == null ? void 0 : _a.text) ?? null;
+  }
+  getEntry(key, now = Date.now()) {
+    if (!key) return null;
+    const entry = this.entries.get(key);
+    if (!entry) return null;
+    if (entry.expires <= now) {
+      this.remove(key);
+      return null;
+    }
+    this.entries.delete(key);
+    this.entries.set(key, entry);
+    return { ...entry };
+  }
+  set(key, text, age, now = Date.now()) {
+    if (!key || age <= 0 || text.length * 2 > Math.min(3e6, this.maxBytes))
+      return;
+    this.remove(key);
+    while (this.entries.size && (this.entries.size >= this.maxEntries || this.bytes + text.length * 2 > this.maxBytes))
+      this.remove(this.entries.keys().next().value);
+    this.entries.set(key, { text, expires: now + age });
+    this.bytes += text.length * 2;
+  }
+  remove(key) {
+    const old = this.entries.get(key);
+    if (old) {
+      this.bytes -= old.text.length * 2;
+      this.entries.delete(key);
+    }
+  }
+}
+class CatalogueBusyError extends Error {
+  constructor() {
+    super("CATALOGUE_BUSY");
+  }
+}
+class PublicCatalogueFlights {
+  constructor(maxPending = 64) {
+    __publicField(this, "pending", /* @__PURE__ */ new Map());
+    this.maxPending = maxPending;
+  }
+  run(key, load) {
+    if (!key) return Promise.resolve().then(load);
+    const existing = this.pending.get(key);
+    if (existing) return existing;
+    if (this.pending.size >= this.maxPending)
+      return Promise.reject(new CatalogueBusyError());
+    const task = Promise.resolve().then(load).finally(() => {
+      this.pending.delete(key);
+    });
+    this.pending.set(key, task);
+    return task;
+  }
+}
 function publicCatalogueView(value, { alreadyPublic = false } = {}) {
   const scrubText = (s) => s.replace(/https?:\/\/[^\s<>"']+/gi, "").replace(/(?:mailto:)?[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "").replace(/href\s*=\s*["'][^"']*["']/gi, "");
   const walk = (v, key = "") => {
@@ -68,62 +134,108 @@ function publicCatalogueView(value, { alreadyPublic = false } = {}) {
   };
   return walk(value);
 }
-async function handler(req, res) {
-  res.setHeader("Cache-Control", "no-store");
-  res.setHeader("Content-Type", "application/json");
-  const url = new URL(req.url ?? "/", "https://catalogue.local");
-  if (req.method !== "GET") {
-    res.statusCode = 405;
-    res.setHeader("Allow", "GET");
-    res.end(JSON.stringify({ error: "Method not allowed" }));
-    return;
-  }
-  if (url.href.length > 2500 || !publicCatalogueCacheKey(url)) {
-    res.statusCode = 400;
-    res.end(JSON.stringify({ error: "Invalid public catalogue request" }));
-    return;
-  }
-  try {
-    const upstream = new URL(process.env.VITE_PUBLIC_CATALOGUE_URL ?? "");
-    if (upstream.protocol !== "https:" || !upstream.hostname.endsWith(".supabase.co") || upstream.pathname !== "/functions/v1/catalogue")
-      throw Error("NOT_CONFIGURED");
-    upstream.search = url.search;
-    const response = await fetch(upstream, {
-      headers: { accept: "application/json" },
-      signal: AbortSignal.timeout(2e4)
-    });
-    if (!response.ok) {
-      let blocked = false;
-      try {
-        blocked = (await response.json()).code === "CATALOGUE_READS_BLOCKED";
-      } catch {
-      }
-      res.statusCode = response.status === 400 ? 400 : 503;
-      if (blocked) res.setHeader("Retry-After", "300");
-      res.end(
-        JSON.stringify({
-          ...blocked ? { code: "CATALOGUE_READS_BLOCKED" } : {},
-          error: res.statusCode === 400 ? "Invalid catalogue request" : "The jobs and companies catalogue is temporarily unavailable. Please try again later."
-        })
-      );
+const unavailable = "The jobs and companies catalogue is temporarily unavailable. Please try again later.";
+function createCatalogueProxy() {
+  const cache = new PublicCatalogueCache();
+  const flights = new PublicCatalogueFlights();
+  let blockedUntil = 0;
+  return async function handler(req, res) {
+    res.setHeader("Cache-Control", "no-store");
+    res.setHeader("Content-Type", "application/json");
+    const url = new URL(req.url ?? "/", "https://catalogue.local");
+    if (req.method !== "GET") {
+      res.statusCode = 405;
+      res.setHeader("Allow", "GET");
+      res.end(JSON.stringify({ error: "Method not allowed" }));
       return;
     }
-    const value = publicCatalogueView(await response.json(), { alreadyPublic: true });
-    const seconds = Math.floor(
-      publicCatalogueCacheAge(url.searchParams.get("action") ?? "jobs", value) / 1e3
-    );
-    if (seconds > 0)
-      res.setHeader("Vercel-CDN-Cache-Control", `public, s-maxage=${seconds}`);
-    res.end(JSON.stringify(value));
-  } catch {
-    res.statusCode = 503;
-    res.end(
-      JSON.stringify({
-        error: "The jobs and companies catalogue is temporarily unavailable. Please try again later."
-      })
-    );
-  }
+    if (url.href.length > 2500 || !publicCatalogueCacheKey(url)) {
+      res.statusCode = 400;
+      res.end(JSON.stringify({ error: "Invalid public catalogue request" }));
+      return;
+    }
+    const send = (result) => {
+      res.statusCode = result.status;
+      const seconds = Math.floor((result.expires - Date.now()) / 1e3);
+      if (result.status === 200 && seconds > 0)
+        res.setHeader(
+          "Vercel-CDN-Cache-Control",
+          `public, s-maxage=${seconds}`
+        );
+      if (result.retryAfter) res.setHeader("Retry-After", result.retryAfter);
+      res.end(result.text);
+    };
+    try {
+      const upstream = new URL(process.env.VITE_PUBLIC_CATALOGUE_URL ?? "");
+      if (upstream.protocol !== "https:" || !upstream.hostname.endsWith(".supabase.co") || upstream.pathname !== "/functions/v1/catalogue")
+        throw Error("NOT_CONFIGURED");
+      upstream.search = url.search;
+      const key = publicCatalogueCacheKey(upstream);
+      const hit = cache.getEntry(key);
+      if (hit) {
+        send({ ...hit, status: 200 });
+        return;
+      }
+      if (Date.now() < blockedUntil) {
+        send({
+          status: 503,
+          expires: 0,
+          retryAfter: "300",
+          text: JSON.stringify({
+            code: "CATALOGUE_READS_BLOCKED",
+            error: unavailable
+          })
+        });
+        return;
+      }
+      const result = await flights.run(key, async () => {
+        const response = await fetch(upstream, {
+          headers: { accept: "application/json" },
+          signal: AbortSignal.timeout(2e4)
+        });
+        if (!response.ok) {
+          let blocked = false;
+          try {
+            blocked = (await response.json()).code === "CATALOGUE_READS_BLOCKED";
+          } catch {
+          }
+          if (blocked) blockedUntil = Date.now() + 3e4;
+          return {
+            status: response.status === 400 ? 400 : 503,
+            expires: 0,
+            ...blocked ? { retryAfter: "300" } : {},
+            text: JSON.stringify({
+              ...blocked ? { code: "CATALOGUE_READS_BLOCKED" } : {},
+              error: response.status === 400 ? "Invalid catalogue request" : unavailable
+            })
+          };
+        }
+        const value = publicCatalogueView(await response.json(), {
+          alreadyPublic: true
+        });
+        const text = JSON.stringify(value);
+        const now = Date.now();
+        const age = publicCatalogueCacheAge(
+          url.searchParams.get("action") ?? "jobs",
+          value,
+          now
+        );
+        cache.set(key, text, age, now);
+        return { status: 200, text, expires: now + age };
+      });
+      send(result);
+    } catch (error) {
+      send({
+        status: 503,
+        expires: 0,
+        ...error instanceof CatalogueBusyError ? { retryAfter: "1" } : {},
+        text: JSON.stringify({ error: unavailable })
+      });
+    }
+  };
 }
+const catalogueProxy = createCatalogueProxy();
 export {
-  handler as default
+  createCatalogueProxy,
+  catalogueProxy as default
 };

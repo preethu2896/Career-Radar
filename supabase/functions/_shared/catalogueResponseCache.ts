@@ -58,6 +58,12 @@ export class PublicCatalogueCache {
     private maxEntries = 48,
   ) {}
   get(key: string | null, now = Date.now()): string | null {
+    return this.getEntry(key, now)?.text ?? null;
+  }
+  getEntry(
+    key: string | null,
+    now = Date.now(),
+  ): { text: string; expires: number } | null {
     if (!key) return null;
     const entry = this.entries.get(key);
     if (!entry) return null;
@@ -67,7 +73,7 @@ export class PublicCatalogueCache {
     }
     this.entries.delete(key);
     this.entries.set(key, entry);
-    return entry.text;
+    return { ...entry };
   }
   set(key: string | null, text: string, age: number, now = Date.now()) {
     if (!key || age <= 0 || text.length * 2 > Math.min(3000000, this.maxBytes))
@@ -88,5 +94,33 @@ export class PublicCatalogueCache {
       this.bytes -= old.text.length * 2;
       this.entries.delete(key);
     }
+  }
+}
+
+/** Bound distinct pending public reads, and share identical work in this worker.
+ * This is not a distributed quota or a replacement for the shared CDN cache.
+ * Failures are shared only while pending; they never become cached successes.
+ */
+export class CatalogueBusyError extends Error {
+  constructor() {
+    super("CATALOGUE_BUSY");
+  }
+}
+export class PublicCatalogueFlights<T> {
+  private pending = new Map<string, Promise<T>>();
+  constructor(private maxPending = 64) {}
+  run(key: string | null, load: () => Promise<T>): Promise<T> {
+    if (!key) return Promise.resolve().then(load);
+    const existing = this.pending.get(key);
+    if (existing) return existing;
+    if (this.pending.size >= this.maxPending)
+      return Promise.reject(new CatalogueBusyError());
+    const task = Promise.resolve()
+      .then(load)
+      .finally(() => {
+        this.pending.delete(key);
+      });
+    this.pending.set(key, task);
+    return task;
   }
 }

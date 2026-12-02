@@ -3,7 +3,7 @@ import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
 import { catalogueRead } from "../supabase/functions/_shared/publicCatalogue.js";
 import { writeCatalogueSnapshot } from "../supabase/functions/_shared/catalogueWriter.js";
-import handler from "../server/catalogueProxy.js";
+import { createCatalogueProxy } from "../server/catalogueProxy.js";
 const databases: DatabaseSync[] = [];
 afterEach(() => {
   databases.splice(0).forEach((db) => db.close());
@@ -190,24 +190,23 @@ it("only caches sanitized public success responses at the CDN and forwards no ac
     "VITE_PUBLIC_CATALOGUE_URL",
     "https://project.supabase.co/functions/v1/catalogue",
   );
-  const fetcher = vi
-    .fn()
-    .mockResolvedValue({
-      ok: true,
-      json: async () => ({
-        rows: [
-          {
-            id: "one",
-            source_url: "https://ats.example/job",
-            application_url: "https://ats.example/apply",
-            status: "OPEN",
-            last_checked_at: new Date().toISOString(),
-          },
-        ],
-        total: 1,
-      }),
-    });
+  const fetcher = vi.fn().mockResolvedValue({
+    ok: true,
+    json: async () => ({
+      rows: [
+        {
+          id: "one",
+          source_url: "https://ats.example/job",
+          application_url: "https://ats.example/apply",
+          status: "OPEN",
+          last_checked_at: new Date().toISOString(),
+        },
+      ],
+      total: 1,
+    }),
+  });
   vi.stubGlobal("fetch", fetcher);
+  const handler = createCatalogueProxy();
   const res = response();
   await handler(
     {
@@ -225,17 +224,16 @@ it("only caches sanitized public success responses at the CDN and forwards no ac
   });
 });
 it("rejects private and POST requests at the public proxy and never CDN-caches provider failures", async () => {
+  const handler = createCatalogueProxy();
   vi.stubEnv(
     "VITE_PUBLIC_CATALOGUE_URL",
     "https://project.supabase.co/functions/v1/catalogue",
   );
-  const fetcher = vi
-    .fn()
-    .mockResolvedValue({
-      ok: false,
-      status: 503,
-      json: async () => ({ code: "CATALOGUE_READS_BLOCKED" }),
-    });
+  const fetcher = vi.fn().mockResolvedValue({
+    ok: false,
+    status: 503,
+    json: async () => ({ code: "CATALOGUE_READS_BLOCKED" }),
+  });
   vi.stubGlobal("fetch", fetcher);
   for (const query of [
     "action=access&id=one",
@@ -287,4 +285,33 @@ it("expires cached counts before their source crosses the existing freshness cut
   expect(
     (await read("", new Date(Date.parse(now) + 2000).toISOString())).total,
   ).toBe(0);
+});
+
+it("reuses company counts across pages and sorts without mixing filters", async () => {
+  const { adapter, add, read } = setup();
+  await add("one", now);
+  await add("two", now);
+  const execute = vi.spyOn(adapter, "execute");
+  expect((await read("action=companies&limit=1")).total).toBe(2);
+  execute.mockClear();
+  const next = await read("action=companies&limit=1&offset=1&sort=name");
+  expect(next.total).toBe(2);
+  expect(next.rows).toHaveLength(1);
+  expect(execute).toHaveBeenCalledTimes(1);
+  expect((await read("action=companies&query=one")).total).toBe(1);
+});
+
+it("expires company totals and clears them after a successful source snapshot", async () => {
+  const { adapter, add, read } = setup();
+  await add("one", now);
+  expect((await read("action=companies")).total).toBe(1);
+  await add("two", now);
+  expect((await read("action=companies")).total).toBe(2);
+  const execute = vi.spyOn(adapter, "execute");
+  execute.mockClear();
+  await read(
+    "action=companies",
+    new Date(Date.parse(now) + 300001).toISOString(),
+  );
+  expect(execute).toHaveBeenCalledTimes(2);
 });

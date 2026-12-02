@@ -1,5 +1,6 @@
 import {
   PublicCatalogueCache,
+  PublicCatalogueFlights,
   publicCatalogueCacheKey,
   publicCatalogueCacheAge,
 } from "../_shared/catalogueResponseCache.ts";
@@ -15,6 +16,7 @@ const headers = {
   "cache-control": "no-store",
 };
 const cache = new PublicCatalogueCache();
+const flights = new PublicCatalogueFlights<Response>();
 let client: ReturnType<typeof createClient> | undefined;
 let blockedUntil = 0;
 Deno.serve(async (request) => {
@@ -67,78 +69,95 @@ Deno.serve(async (request) => {
       }),
       { status: 503, headers: { ...headers, "retry-after": "30" } },
     );
-  try {
-    const db = (client ??= createClient({ url: dbUrl, authToken: token }));
-    const state = await db.execute(
-      "SELECT key,value FROM catalogue_meta WHERE key IN ('import_state','read_model')",
-    );
-    const ready = state.rows.some(
-      (row) => row.key === "import_state" && row.value === "ready",
-    );
-    if (!ready)
-      return new Response(
-        JSON.stringify(
-          url.searchParams.get("action") === "health"
-            ? { ready: false, status: "importing" }
-            : { error: "Verified catalogue import is in progress" },
-        ),
+  const load = async () => {
+    try {
+      const db = (client ??= createClient({ url: dbUrl, authToken: token }));
+      const state = await db.execute(
+        "SELECT key,value FROM catalogue_meta WHERE key IN ('import_state','read_model')",
+      );
+      const ready = state.rows.some(
+        (row) => row.key === "import_state" && row.value === "ready",
+      );
+      if (!ready)
+        return new Response(
+          JSON.stringify(
+            url.searchParams.get("action") === "health"
+              ? { ready: false, status: "importing" }
+              : { error: "Verified catalogue import is in progress" },
+          ),
+          {
+            status: url.searchParams.get("action") === "health" ? 200 : 503,
+            headers,
+          },
+        );
+      if (url.searchParams.get("action") === "access")
+        return await catalogueAccess(request, db, url);
+      const data: any = await catalogueRead(
         {
-          status: url.searchParams.get("action") === "health" ? 200 : 503,
-          headers,
+          execute: (statement) => db.execute(statement),
+          cacheScope: db,
+          dailyCounts: state.rows.some(
+            (row) => row.key === "read_model" && row.value === "posted-days-v1",
+          ),
+        },
+        url,
+      );
+      if (data.job && data.job.status === "OPEN" && !data.job.description) {
+        const source = await db.execute({
+          sql: "SELECT s.provider,s.board_slug,j.source_job_id FROM catalogue_jobs j JOIN catalogue_sources s ON s.id=j.source_id WHERE j.id=?",
+          args: [data.job.id],
+        });
+        if (source.rows[0])
+          data.job = await enrichGreenhouseRole(
+            data.job,
+            source.rows[0] as any,
+          );
+      }
+      const text = JSON.stringify(publicCatalogueView(data));
+      cache.set(
+        cacheKey,
+        text,
+        publicCatalogueCacheAge(url.searchParams.get("action") ?? "jobs", data),
+      );
+      return new Response(text, { headers });
+    } catch (error) {
+      const blocked =
+        typeof error === "object" &&
+        error !== null &&
+        "code" in error &&
+        String(error.code) === "BLOCKED";
+      if (blocked) {
+        blockedUntil = Date.now() + 30000;
+        console.error("Catalogue database reads blocked by provider limit");
+      }
+      const known =
+        error instanceof Error &&
+        ["INVALID_QUERY", "UNKNOWN_ACTION"].includes(error.message);
+      return new Response(
+        JSON.stringify({
+          ...(blocked ? { code: "CATALOGUE_READS_BLOCKED" } : {}),
+          error: blocked
+            ? "The jobs and companies catalogue is temporarily unavailable. Please try again later."
+            : known
+              ? "Invalid catalogue request"
+              : "Catalogue temporarily unavailable",
+        }),
+        {
+          status: known ? 400 : 503,
+          headers: blocked ? { ...headers, "retry-after": "300" } : headers,
         },
       );
-    if (url.searchParams.get("action") === "access")
-      return await catalogueAccess(request, db, url);
-    const data: any = await catalogueRead(
-      {
-        execute: (statement) => db.execute(statement),
-        cacheScope: db,
-        dailyCounts: state.rows.some(
-          (row) => row.key === "read_model" && row.value === "posted-days-v1",
-        ),
-      },
-      url,
-    );
-    if (data.job && data.job.status === "OPEN" && !data.job.description) {
-      const source = await db.execute({
-        sql: "SELECT s.provider,s.board_slug,j.source_job_id FROM catalogue_jobs j JOIN catalogue_sources s ON s.id=j.source_id WHERE j.id=?",
-        args: [data.job.id],
-      });
-      if (source.rows[0])
-        data.job = await enrichGreenhouseRole(data.job, source.rows[0] as any);
     }
-    const text = JSON.stringify(publicCatalogueView(data));
-    cache.set(
-      cacheKey,
-      text,
-      publicCatalogueCacheAge(url.searchParams.get("action") ?? "jobs", data),
-    );
-    return new Response(text, { headers });
-  } catch (error) {
-    const blocked =
-      typeof error === "object" &&
-      error !== null &&
-      "code" in error &&
-      String(error.code) === "BLOCKED";
-    if (blocked) {
-      blockedUntil = Date.now() + 30000;
-      console.error("Catalogue database reads blocked by provider limit");
-    }
-    const known =
-      error instanceof Error &&
-      ["INVALID_QUERY", "UNKNOWN_ACTION"].includes(error.message);
+  };
+  try {
+    // Each caller owns its response stream, while the database work is shared.
+    return (await flights.run(cacheKey, load)).clone();
+  } catch {
     return new Response(
-      JSON.stringify({
-        ...(blocked ? { code: "CATALOGUE_READS_BLOCKED" } : {}),
-        error: blocked
-          ? "The jobs and companies catalogue is temporarily unavailable. Please try again later."
-          : known
-            ? "Invalid catalogue request"
-            : "Catalogue temporarily unavailable",
-      }),
+      JSON.stringify({ error: "Catalogue busy. Please retry shortly." }),
       {
-        status: known ? 400 : 503,
-        headers: blocked ? { ...headers, "retry-after": "300" } : headers,
+        status: 503,
+        headers: { ...headers, "retry-after": "1" },
       },
     );
   }
