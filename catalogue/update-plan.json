@@ -1,0 +1,15 @@
+{
+  "enabled": false,
+  "killSwitch": true,
+  "cadenceUtc": ["00:00", "12:00"],
+  "scheduleInstalled": false,
+  "sourceRefreshHours": 12,
+  "maxConcurrentCrawls": 1,
+  "workerClaimSize": 2,
+  "dryRunDefault": true,
+  "rejectZeroResults": true,
+  "rejectDropOverPercent": 50,
+  "missingSuccessfulChecksBeforeClose": 2,
+  "readAlertsPercent": [50, 80],
+  "requiresBeforeArming": ["all query budgets pass", "monthly projection below 125000000", "usage feed configured", "source queue coverage/time test", "backup storage fits seven copies"]
+}

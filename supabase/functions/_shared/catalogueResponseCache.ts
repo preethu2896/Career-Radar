@@ -27,6 +27,7 @@ export function publicCatalogueCacheKey(url: URL): string | null {
   for (const [key] of url.searchParams)
     if (key !== "action" && !allowed.includes(key)) return null;
   const params = new URLSearchParams(url.searchParams);
+  for(const key of ["query","location","company","city"])if(params.has(key))params.set(key,params.get(key)!.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\bbangalore\b/g,"bengaluru").replace(/\s+/g," ").trim());
   params.set("action", action);
   params.sort();
   return url.origin + url.pathname + "?" + params.toString();
@@ -37,8 +38,8 @@ export function publicCatalogueCacheAge(
   now = Date.now(),
 ): number {
   let age = ["facets", "company_facets", "counts", "companies"].includes(action)
-    ? 300000
-    : 30000;
+    ? 3600000
+    : 3600000;
   const jobs =
     action === "job" ? [value?.job] : action === "jobs" ? value?.rows : [];
   for (const job of jobs ?? []) {

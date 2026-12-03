@@ -166,7 +166,7 @@ export async function writeCatalogueSnapshot(
       checkedAt,
       new Date(
         Date.parse(checkedAt) +
-          (source.provider === "SCHEMA" ? 86400000 : 43200000),
+          43200000,
       ).toISOString(),
       jobs.length,
       posted(1),

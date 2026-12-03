@@ -1,3 +1,4 @@
+import { meteredCatalogueReader } from "../_shared/catalogueHttpReader.ts";
 import { shortJobSearchResult } from "../_shared/catalogueSearch.ts";
 import {
   PublicCatalogueCache,
@@ -18,7 +19,7 @@ const headers = {
 };
 const cache = new PublicCatalogueCache();
 const flights = new PublicCatalogueFlights<Response>();
-let client: ReturnType<typeof createClient> | undefined;
+const sharedReadScope = {};
 let blockedUntil = 0;
 Deno.serve(async (request) => {
   if (request.method === "OPTIONS") return new Response(null, { headers });
@@ -58,11 +59,17 @@ Deno.serve(async (request) => {
       headers,
     });
   const guarded = shortJobSearchResult(url);
-  if (guarded) return new Response(JSON.stringify(guarded), { headers });
+  if (guarded)
+    return new Response(JSON.stringify(guarded), {
+      headers: { ...headers, "x-catalogue-rows-read": "0" },
+    });
   const cacheKey =
     request.method === "GET" ? publicCatalogueCacheKey(url) : null;
   const cached = cache.get(cacheKey);
-  if (cached) return new Response(cached, { headers });
+  if (cached)
+    return new Response(cached, {
+      headers: { ...headers, "x-catalogue-rows-read": "0" },
+    });
   if (Date.now() < blockedUntil)
     return new Response(
       JSON.stringify({
@@ -74,7 +81,7 @@ Deno.serve(async (request) => {
     );
   const load = async () => {
     try {
-      const db = (client ??= createClient({ url: dbUrl, authToken: token }));
+      const db = meteredCatalogueReader(dbUrl, token);
       const state = await db.execute(
         "SELECT key,value FROM catalogue_meta WHERE key IN ('import_state','read_model','filter_counts','search_aliases')",
       );
@@ -98,7 +105,7 @@ Deno.serve(async (request) => {
       const data: any = await catalogueRead(
         {
           execute: (statement) => db.execute(statement),
-          cacheScope: db,
+          cacheScope: sharedReadScope,
           searchAliases: state.rows.some(
             (row) =>
               row.key === "search_aliases" && row.value === "skill-aliases-v1",
@@ -130,7 +137,17 @@ Deno.serve(async (request) => {
         text,
         publicCatalogueCacheAge(url.searchParams.get("action") ?? "jobs", data),
       );
-      return new Response(text, { headers });
+      console.log(
+        JSON.stringify({
+          event: "catalogue_read_usage",
+          action: url.searchParams.get("action") ?? "jobs",
+          rowsRead: db.rowsRead,
+          statements: db.statements,
+        }),
+      );
+      return new Response(text, {
+        headers: { ...headers, "x-catalogue-rows-read": String(db.rowsRead) },
+      });
     } catch (error) {
       const blocked =
         typeof error === "object" &&

@@ -1,6 +1,8 @@
 var __defProp = Object.defineProperty;
 var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
 var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
+import { get } from "@vercel/blob";
+import { gunzipSync } from "node:zlib";
 function normaliseJobSearchAliases(text) {
   return text.replace(new RegExp("(?<![\\p{L}\\p{N}])c\\+\\+(?![\\p{L}\\p{N}])", "giu"), "cpp").replace(new RegExp("(?<![\\p{L}\\p{N}])c#(?![\\p{L}\\p{N}])", "giu"), "csharp").replace(new RegExp("(?<![\\p{L}\\p{N}])\\.net(?![\\p{L}\\p{N}])", "giu"), "dotnet");
 }
@@ -43,12 +45,13 @@ function publicCatalogueCacheKey(url) {
   for (const [key] of url.searchParams)
     if (key !== "action" && !allowed.includes(key)) return null;
   const params = new URLSearchParams(url.searchParams);
+  for (const key of ["query", "location", "company", "city"]) if (params.has(key)) params.set(key, params.get(key).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\bbangalore\b/g, "bengaluru").replace(/\s+/g, " ").trim());
   params.set("action", action);
   params.sort();
   return url.origin + url.pathname + "?" + params.toString();
 }
 function publicCatalogueCacheAge(action, value, now = Date.now()) {
-  let age = ["facets", "company_facets", "counts", "companies"].includes(action) ? 3e5 : 3e4;
+  let age = ["facets", "company_facets", "counts", "companies"].includes(action) ? 36e5 : 36e5;
   const jobs = action === "job" ? [value == null ? void 0 : value.job] : action === "jobs" ? value == null ? void 0 : value.rows : [];
   for (const job of jobs ?? []) {
     if ((job == null ? void 0 : job.status) === "OPEN") {
@@ -122,6 +125,149 @@ class PublicCatalogueFlights {
     return task;
   }
 }
+function searchKey(value) {
+  return value.normalize("NFKD").replace(/[\u0300-\u036f\u200b-\u200d\ufeff]/g, "").toLowerCase().replace(/\bbangalore\b/g, "bengaluru").replace(/\bgurgaon\b/g, "gurugram").replace(/\s+/g, " ").trim();
+}
+function snapshotRead(snapshot, url, now = /* @__PURE__ */ new Date()) {
+  const p = url.searchParams, action = p.get("action") ?? "jobs", cutoff = new Date(now.getTime() - 72 * 36e5).toISOString();
+  const metadata = { fallback: true, snapshotAt: snapshot.createdAt };
+  const current = snapshot.jobs.filter(
+    (j) => j.status === "OPEN" && j.source_enabled !== 0 && j.last_checked_at >= cutoff
+  );
+  const n = Math.min(100, Math.max(1, Number(p.get("limit")) || 24)), offset = Number(p.get("offset") ?? 0);
+  if (!Number.isSafeInteger(offset) || offset < 0 || offset > 1e6)
+    throw Error("INVALID_QUERY");
+  const text = (k) => searchKey(p.get(k) ?? "");
+  const guarded = shortJobSearchResult(url);
+  if (guarded) return { ...guarded, ...metadata };
+  if (action === "job") {
+    const job = current.find(
+      (j) => p.has("id") ? j.id === p.get("id") : j.company_slug === p.get("company") && j.role_slug === p.get("role")
+    );
+    return { job: job ?? null, ...metadata };
+  }
+  if (action === "company")
+    return {
+      company: snapshot.companies.find(
+        (c) => p.has("id") ? c.id === p.get("id") : c.profilePath === p.get("path")
+      ) ?? null,
+      ...metadata
+    };
+  if (action === "companies") {
+    const q = text("query"), city = text("city"), industry = p.get("industry");
+    const rows2 = snapshot.companies.filter(
+      (c) => (!q || searchKey(c.name + " " + (c.industry ?? "")).includes(q)) && (!city || searchKey((c.city ?? "") + " " + (c.country ?? "")).includes(city)) && (!industry || c.industry === industry) && (!p.get("added") || !!c.addedAt)
+    );
+    rows2.sort(
+      (a, b) => p.get("sort") === "name" ? searchKey(a.name).localeCompare(searchKey(b.name)) : (b.addedAt ?? "").localeCompare(a.addedAt ?? "") || searchKey(a.name).localeCompare(searchKey(b.name))
+    );
+    return {
+      rows: rows2.slice(offset, offset + n),
+      total: rows2.length,
+      ...metadata
+    };
+  }
+  if (action === "counts")
+    return { companies: snapshot.companies.length, ...metadata };
+  if (action === "company_facets")
+    return {
+      total: snapshot.companies.length,
+      added: snapshot.companies.filter((c) => c.addedAt).length,
+      industries: [
+        ...new Set(snapshot.companies.map((c) => c.industry).filter(Boolean))
+      ].sort(),
+      locations: [
+        ...new Set(
+          snapshot.companies.flatMap((c) => [c.city, c.country]).filter(Boolean)
+        )
+      ].sort(),
+      ...metadata
+    };
+  if (action === "facets") {
+    const groups = /* @__PURE__ */ new Map();
+    for (const j of current) {
+      const c = groups.get(j.company_id) ?? {
+        id: j.company_id,
+        name: j.company_name,
+        count: 0,
+        location: j.location,
+        logoUrl: j.company_logo_url
+      };
+      c.count++;
+      groups.set(j.company_id, c);
+    }
+    const rows2 = [...groups.values()];
+    return {
+      companies: rows2.sort((a, b) => a.name.localeCompare(b.name)).map((c) => [c.name, c.count]),
+      featured: [...rows2].sort((a, b) => b.count - a.count).slice(0, 3),
+      total: current.length,
+      locations: [...new Set(current.map((j) => j.location).filter(Boolean))],
+      ...metadata
+    };
+  }
+  if (action !== "jobs") throw Error("FALLBACK_ACTION_UNAVAILABLE");
+  const query = normaliseJobSearchAliases(text("query")), terms = query.match(/[\p{L}\p{N}]+/gu) ?? [];
+  const match = (j) => {
+    const hay = normaliseJobSearchAliases(
+      searchKey(
+        [j.title, j.company_name, j.location, ...j.skills ?? []].join(" ")
+      )
+    );
+    return terms.every(
+      (t) => hay.split(/[^\p{L}\p{N}]+/u).some((w) => w.startsWith(t))
+    ) && (!text("company") || searchKey(j.company_name).includes(text("company"))) && (!p.get("companyId") || j.company_id === p.get("companyId")) && (!p.get("exclude") || j.id !== p.get("exclude")) && (!text("location") || searchKey(j.location ?? "").includes(text("location"))) && (!p.get("workMode") || j.work_mode === p.get("workMode")) && (!p.get("experience") || (p.get("experience") === "internship" ? /intern/i.test(j.title + " " + j.employment_type) : j.accepts_freshers === 1));
+  };
+  const matched = current.filter(match);
+  const postedCounts = { "": matched.length };
+  for (const day of [1, 7, 30])
+    postedCounts[day] = matched.filter(
+      (j) => j.published_at && Date.parse(j.published_at) >= now.getTime() - day * 864e5 && Date.parse(j.published_at) <= now.getTime()
+    ).length;
+  const rows = matched.filter(
+    (j) => !p.get("posted") || j.published_at && Date.parse(j.published_at) >= now.getTime() - Number(p.get("posted")) * 864e5 && Date.parse(j.published_at) <= now.getTime()
+  );
+  rows.sort(
+    (a, b) => p.get("sort") === "company" ? searchKey(a.company_name).localeCompare(searchKey(b.company_name)) || a.title.localeCompare(b.title) : p.get("sort") === "posted" ? (b.published_at ?? "").localeCompare(a.published_at ?? "") || a.id.localeCompare(b.id) : b.last_checked_at.localeCompare(a.last_checked_at) || a.id.localeCompare(b.id)
+  );
+  return {
+    rows: rows.slice(offset, offset + n).map(({ description, ...j }) => ({ ...j, description: null })),
+    total: rows.length,
+    postedCounts,
+    remoteTotal: matched.filter((j) => j.work_mode === "Remote").length,
+    ...metadata
+  };
+}
+let memo, flight;
+async function publicSnapshotFallback(url) {
+  const location = process.env.CATALOGUE_FALLBACK_URL;
+  if (!location) throw Error("NO_FALLBACK_CONFIGURED");
+  const parsed = new URL(location);
+  if (parsed.protocol !== "https:" || !parsed.hostname.endsWith(".private.blob.vercel-storage.com"))
+    throw Error("PRIVATE_SNAPSHOT_REQUIRED");
+  let data = (memo == null ? void 0 : memo.url) === location && Date.now() - memo.at < 6e4 ? memo.data : void 0;
+  if (!data) {
+    flight ?? (flight = (async () => {
+      const result = await get(location, { access: "private" });
+      if (!result || result.statusCode !== 200)
+        throw Error("SNAPSHOT_UNAVAILABLE");
+      const bytes = new Uint8Array(
+        await new Response(result.stream).arrayBuffer()
+      );
+      if (bytes.length > 1e7) throw Error("SNAPSHOT_TOO_LARGE");
+      const value = JSON.parse(
+        gunzipSync(bytes, { maxOutputLength: 5e7 }).toString("utf8")
+      );
+      if (value.version !== 1 || !Array.isArray(value.jobs) || !Array.isArray(value.companies))
+        throw Error("INVALID_SNAPSHOT");
+      memo = { url: location, data: value, at: Date.now() };
+      return value;
+    })().finally(() => {
+      flight = void 0;
+    }));
+    data = await flight;
+  }
+  return snapshotRead(data, url);
+}
 function publicCatalogueView(value, { alreadyPublic = false } = {}) {
   const scrubText = (s) => s.replace(/https?:\/\/[^\s<>"']+/gi, "").replace(/(?:mailto:)?[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "").replace(/href\s*=\s*["'][^"']*["']/gi, "");
   const walk = (v, key = "") => {
@@ -150,8 +296,9 @@ function publicCatalogueView(value, { alreadyPublic = false } = {}) {
   return walk(value);
 }
 const unavailable = "The jobs and companies catalogue is temporarily unavailable. Please try again later.";
-function createCatalogueProxy() {
-  const cache = new PublicCatalogueCache();
+function createCatalogueProxy(options = {}) {
+  const fetcher = options.fetcher ?? ((...args) => fetch(...args)), fallback = options.fallback ?? publicSnapshotFallback;
+  const cache = new PublicCatalogueCache(8 * 1024 * 1024, 256);
   const flights = new PublicCatalogueFlights();
   let blockedUntil = 0;
   return async function handler(req, res) {
@@ -172,10 +319,20 @@ function createCatalogueProxy() {
     const guarded = shortJobSearchResult(url);
     if (guarded) {
       res.setHeader("Vercel-CDN-Cache-Control", "public, s-maxage=30");
+      res.setHeader("X-Catalogue-Rows-Read", "0");
       res.end(JSON.stringify(guarded));
       return;
     }
-    const send = (result) => {
+    const send = (result, hit = false) => {
+      res.setHeader(
+        "X-Catalogue-Rows-Read",
+        String(hit || result.reported ? 0 : result.rowsRead ?? "unknown")
+      );
+      res.setHeader(
+        "X-Catalogue-Cache",
+        result.fallback ? "FALLBACK" : hit ? "HIT" : "MISS"
+      );
+      result.reported = true;
       res.statusCode = result.status;
       const seconds = Math.floor((result.expires - Date.now()) / 1e3);
       if (result.status === 200 && seconds > 0)
@@ -194,10 +351,23 @@ function createCatalogueProxy() {
       const key = publicCatalogueCacheKey(upstream);
       const hit = cache.getEntry(key);
       if (hit) {
-        send({ ...hit, status: 200 });
+        send({ ...hit, status: 200 }, true);
         return;
       }
       if (Date.now() < blockedUntil) {
+        try {
+          const text = JSON.stringify(await fallback(url));
+          cache.set(key, text, 3e4);
+          send({
+            status: 200,
+            text,
+            expires: Date.now() + 3e4,
+            fallback: true,
+            rowsRead: 0
+          });
+          return;
+        } catch {
+        }
         send({
           status: 503,
           expires: 0,
@@ -210,19 +380,23 @@ function createCatalogueProxy() {
         return;
       }
       const result = await flights.run(key, async () => {
-        const response = await fetch(upstream, {
+        var _a, _b;
+        const response = await fetcher(upstream, {
           headers: { accept: "application/json" },
           signal: AbortSignal.timeout(2e4)
         });
         if (!response.ok) {
-          let blocked = false;
+          let blocked = response.status === 429;
           try {
-            blocked = (await response.json()).code === "CATALOGUE_READS_BLOCKED";
+            blocked || (blocked = (await response.json()).code === "CATALOGUE_READS_BLOCKED");
           } catch {
           }
           if (blocked) blockedUntil = Date.now() + 3e4;
           return {
             status: response.status === 400 ? 400 : 503,
+            rowsRead: Number(
+              ((_a = response.headers) == null ? void 0 : _a.get("x-catalogue-rows-read")) ?? NaN
+            ),
             expires: 0,
             ...blocked ? { retryAfter: "300" } : {},
             text: JSON.stringify({
@@ -242,10 +416,45 @@ function createCatalogueProxy() {
           now
         );
         cache.set(key, text, age, now);
-        return { status: 200, text, expires: now + age };
+        return {
+          status: 200,
+          text,
+          expires: now + age,
+          rowsRead: Number(
+            ((_b = response.headers) == null ? void 0 : _b.get("x-catalogue-rows-read")) ?? NaN
+          )
+        };
       });
+      if (result.status >= 500) {
+        try {
+          const value = await fallback(url);
+          const text = JSON.stringify(value);
+          cache.set(key, text, 3e4);
+          send({
+            status: 200,
+            text,
+            expires: Date.now() + 3e4,
+            fallback: true,
+            rowsRead: result.rowsRead
+          });
+          return;
+        } catch {
+        }
+      }
       send(result);
     } catch (error) {
+      try {
+        const text = JSON.stringify(await fallback(url));
+        send({
+          status: 200,
+          text,
+          expires: Date.now() + 3e4,
+          fallback: true,
+          rowsRead: 0
+        });
+        return;
+      } catch {
+      }
       send({
         status: 503,
         expires: 0,

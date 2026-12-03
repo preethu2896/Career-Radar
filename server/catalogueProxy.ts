@@ -1,3 +1,4 @@
+import { publicSnapshotFallback } from "./catalogueFallback.ts";
 import { shortJobSearchResult } from "../supabase/functions/_shared/catalogueSearch.ts";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import {
@@ -14,6 +15,9 @@ type PublicResult = {
   expires: number;
   status: number;
   retryAfter?: string;
+  rowsRead?: number | undefined;
+  reported?: boolean;
+  fallback?: boolean;
 };
 const unavailable =
   "The jobs and companies catalogue is temporarily unavailable. Please try again later.";
@@ -21,8 +25,17 @@ const unavailable =
 /** Only public catalogue responses enter these caches. No account credentials
  * are forwarded. Each process has bounded local reuse in addition to the CDN.
  */
-export function createCatalogueProxy() {
-  const cache = new PublicCatalogueCache();
+export function createCatalogueProxy(
+  options: {
+    fetcher?: typeof fetch;
+    fallback?: (url: URL) => Promise<any>;
+  } = {},
+) {
+  const fetcher =
+      options.fetcher ??
+      ((...args: Parameters<typeof fetch>) => fetch(...args)),
+    fallback = options.fallback ?? publicSnapshotFallback;
+  const cache = new PublicCatalogueCache(8 * 1024 * 1024, 256);
   const flights = new PublicCatalogueFlights<PublicResult>();
   let blockedUntil = 0;
   return async function handler(req: IncomingMessage, res: ServerResponse) {
@@ -43,10 +56,20 @@ export function createCatalogueProxy() {
     const guarded = shortJobSearchResult(url);
     if (guarded) {
       res.setHeader("Vercel-CDN-Cache-Control", "public, s-maxage=30");
+      res.setHeader("X-Catalogue-Rows-Read", "0");
       res.end(JSON.stringify(guarded));
       return;
     }
-    const send = (result: PublicResult) => {
+    const send = (result: PublicResult, hit = false) => {
+      res.setHeader(
+        "X-Catalogue-Rows-Read",
+        String(hit || result.reported ? 0 : (result.rowsRead ?? "unknown")),
+      );
+      res.setHeader(
+        "X-Catalogue-Cache",
+        result.fallback ? "FALLBACK" : hit ? "HIT" : "MISS",
+      );
+      result.reported = true;
       res.statusCode = result.status;
       const seconds = Math.floor((result.expires - Date.now()) / 1000);
       // Reusing a local response must not reset its CDN lifetime.
@@ -70,10 +93,22 @@ export function createCatalogueProxy() {
       const key = publicCatalogueCacheKey(upstream);
       const hit = cache.getEntry(key);
       if (hit) {
-        send({ ...hit, status: 200 });
+        send({ ...hit, status: 200 }, true);
         return;
       }
       if (Date.now() < blockedUntil) {
+        try {
+          const text = JSON.stringify(await fallback(url));
+          cache.set(key, text, 30000);
+          send({
+            status: 200,
+            text,
+            expires: Date.now() + 30000,
+            fallback: true,
+            rowsRead: 0,
+          });
+          return;
+        } catch {}
         send({
           status: 503,
           expires: 0,
@@ -86,19 +121,22 @@ export function createCatalogueProxy() {
         return;
       }
       const result = await flights.run(key, async () => {
-        const response = await fetch(upstream, {
+        const response = await fetcher(upstream, {
           headers: { accept: "application/json" },
           signal: AbortSignal.timeout(20000),
         });
         if (!response.ok) {
-          let blocked = false;
+          let blocked = response.status === 429;
           try {
-            blocked =
+            blocked ||=
               (await response.json()).code === "CATALOGUE_READS_BLOCKED";
           } catch {}
           if (blocked) blockedUntil = Date.now() + 30000;
           return {
             status: response.status === 400 ? 400 : 503,
+            rowsRead: Number(
+              response.headers?.get("x-catalogue-rows-read") ?? NaN,
+            ),
             expires: 0,
             ...(blocked ? { retryAfter: "300" } : {}),
             text: JSON.stringify({
@@ -121,10 +159,43 @@ export function createCatalogueProxy() {
           now,
         );
         cache.set(key, text, age, now);
-        return { status: 200, text, expires: now + age };
+        return {
+          status: 200,
+          text,
+          expires: now + age,
+          rowsRead: Number(
+            response.headers?.get("x-catalogue-rows-read") ?? NaN,
+          ),
+        };
       });
+      if (result.status >= 500) {
+        try {
+          const value = await fallback(url);
+          const text = JSON.stringify(value);
+          cache.set(key, text, 30000);
+          send({
+            status: 200,
+            text,
+            expires: Date.now() + 30000,
+            fallback: true,
+            rowsRead: result.rowsRead,
+          });
+          return;
+        } catch {}
+      }
       send(result);
     } catch (error) {
+      try {
+        const text = JSON.stringify(await fallback(url));
+        send({
+          status: 200,
+          text,
+          expires: Date.now() + 30000,
+          fallback: true,
+          rowsRead: 0,
+        });
+        return;
+      } catch {}
       send({
         status: 503,
         expires: 0,

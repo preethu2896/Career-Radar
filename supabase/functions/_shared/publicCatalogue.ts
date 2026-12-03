@@ -102,8 +102,8 @@ export async function catalogueRead(
       role = text("role");
     const condition = id ? "j.id=?" : "j.company_slug=? AND j.role_slug=?";
     const r = await db.execute({
-      sql: `SELECT ${columns},j.description FROM catalogue_jobs j JOIN catalogue_sources s ON s.id=j.source_id JOIN catalogue_companies c ON c.id=j.company_id WHERE ${condition} LIMIT 1`,
-      args: id ? [id] : [company, role],
+      sql: `SELECT ${columns},j.description FROM catalogue_jobs j JOIN catalogue_sources s ON s.id=j.source_id JOIN catalogue_companies c ON c.id=j.company_id WHERE ${condition} AND ${recent} LIMIT 1`,
+      args: id ? [id,fresh] : [company, role,fresh],
     });
     if (
       r.rows[0] &&
