@@ -80,8 +80,9 @@ Deno.serve(async (request) => {
       { status: 503, headers: { ...headers, "retry-after": "30" } },
     );
   const load = async () => {
+    let db: ReturnType<typeof meteredCatalogueReader> | undefined;
     try {
-      const db = meteredCatalogueReader(dbUrl, token);
+      db = meteredCatalogueReader(dbUrl, token);
       const state = await db.execute(
         "SELECT key,value FROM catalogue_meta WHERE key IN ('import_state','read_model','filter_counts','search_aliases')",
       );
@@ -149,6 +150,26 @@ Deno.serve(async (request) => {
         headers: { ...headers, "x-catalogue-rows-read": String(db.rowsRead) },
       });
     } catch (error) {
+      const message = error instanceof Error ? error.message : "UNKNOWN";
+      const code =
+        /^(?:CATALOGUE_[A-Z0-9_]+|ROWS_READ_UNAVAILABLE|READ_ONLY_TRANSPORT)$/.test(
+          message,
+        )
+          ? message
+          : "PUBLIC_READ_FAILED";
+      console.error(
+        JSON.stringify({
+          event: "catalogue_read_error",
+          code,
+          knownRowsRead: db?.rowsRead ?? 0,
+        }),
+      );
+      const failureHeaders = {
+        ...headers,
+        "x-catalogue-error-code": code,
+        "x-catalogue-rows-read": String(db?.rowsRead ?? 0),
+        "x-catalogue-read-measurement": "partial",
+      };
       const blocked =
         typeof error === "object" &&
         error !== null &&
@@ -172,7 +193,9 @@ Deno.serve(async (request) => {
         }),
         {
           status: known ? 400 : 503,
-          headers: blocked ? { ...headers, "retry-after": "300" } : headers,
+          headers: blocked
+            ? { ...failureHeaders, "retry-after": "300" }
+            : failureHeaders,
         },
       );
     }

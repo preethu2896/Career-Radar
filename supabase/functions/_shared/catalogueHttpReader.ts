@@ -15,7 +15,8 @@ export function meteredCatalogueReader(
     get statements() {
       return statements;
     },
-    async execute(s: { sql: string; args?: any[] }) {
+    async execute(statement: string | { sql: string; args?: any[] }) {
+      const s = typeof statement === "string" ? { sql: statement } : statement;
       if (!/^\s*(SELECT|WITH|EXPLAIN)\b/i.test(s.sql))
         throw Error("READ_ONLY_TRANSPORT");
       const arg = (v: any) =>

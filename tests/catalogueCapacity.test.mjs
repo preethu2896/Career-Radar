@@ -1,3 +1,5 @@
+import { meteredCatalogueReader } from "../supabase/functions/_shared/catalogueHttpReader.ts";
+import { jobTableScans } from "../supabase/functions/_shared/catalogueQueryPlans.ts";
 import { it, expect, vi, afterEach } from "vitest";
 import {
   planCrawl,
@@ -177,4 +179,59 @@ it("retains the newest seven complete archives and ignores all other object path
       .reverse()
       .map((b) => b.pathname),
   );
+});
+
+it("fails base job scans, including candidate aliases, without flagging a UNION result", () => {
+  expect(
+    jobTableScans("SELECT * FROM catalogue_jobs j", [
+      { id: 2, parent: 0, detail: "SCAN j" },
+    ]),
+  ).toEqual(["SCAN j"]);
+  expect(
+    jobTableScans("SELECT * FROM catalogue_jobs candidate", [
+      { id: 2, parent: 0, detail: "SCAN candidate USING INDEX old" },
+    ]),
+  ).toHaveLength(1);
+  const rows = [
+    { id: 2, parent: 0, detail: "CO-ROUTINE j" },
+    { id: 4, parent: 2, detail: "SCAN j" },
+    { id: 9, parent: 0, detail: "SCAN j" },
+  ];
+  expect(
+    jobTableScans("SELECT * FROM (SELECT * FROM catalogue_jobs j) j", rows),
+  ).toEqual(["SCAN j"]);
+});
+
+it("meters SDK-compatible SQL strings and objects, and rejects mutations before fetch", async () => {
+  const fetcher = vi.fn(async () =>
+    Response.json({
+      results: [
+        {
+          type: "ok",
+          response: {
+            result: {
+              cols: [{ name: "one" }],
+              rows: [[{ type: "integer", value: "1" }]],
+              rows_read: 0,
+            },
+          },
+        },
+      ],
+    }),
+  );
+  const reader = meteredCatalogueReader(
+    "http://localhost:1234",
+    "local-test",
+    fetcher,
+  );
+  expect((await reader.execute("SELECT 1 AS one")).rows).toEqual([{ one: 1 }]);
+  expect((await reader.execute({ sql: "SELECT 1 AS one" })).rows).toEqual([
+    { one: 1 },
+  ]);
+  expect(reader.rowsRead).toBe(0);
+  expect(fetcher).toHaveBeenCalledTimes(2);
+  await expect(
+    reader.execute("UPDATE catalogue_jobs SET status='CLOSED'"),
+  ).rejects.toThrow("READ_ONLY_TRANSPORT");
+  expect(fetcher).toHaveBeenCalledTimes(2);
 });

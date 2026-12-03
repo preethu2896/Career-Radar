@@ -1,0 +1,121 @@
+{
+  "scenarioClock": "2026-12-03T05:47:20.536Z",
+  "mix": {
+    "listFilter": 60,
+    "search": 25,
+    "job": 10,
+    "company": 5
+  },
+  "requests": 93896,
+  "connections": 20,
+  "received": 93916,
+  "actualMix": {
+    "listFilter": 56352,
+    "search": 23479,
+    "job": 9390,
+    "company": 4695
+  },
+  "cacheHits": 93843,
+  "p95Ms": 7.694353,
+  "errors": 0,
+  "timeouts": 0,
+  "non2xx": 0,
+  "originRequests": 20,
+  "cacheHitRatio": 0.9992227096554368,
+  "rowsRead": 4335820,
+  "rowsReadPerRequest": 46.17683394393797,
+  "uncachedRowsReadPerOrigin": 216791,
+  "unknownQueries": 0,
+  "monthlyRequests": 300000,
+  "measuredShortRunMonthlyReads": 13853050.183181392,
+  "hourlyWorkingSetRefreshMonthlyReads": 3121790400,
+  "projectedMonthlyReads": 3121790400,
+  "projectedMonthlyLowerBound": 3121790400,
+  "monthlyCap": 500000000,
+  "passBudget": false,
+  "passCache": true,
+  "passReliability": true,
+  "projectionCaveat": "Conservative hourly refresh of this exact 20-route shared working set. More unique searches or profiles can cost more. Short-run warm hits alone do not prove a monthly budget.",
+  "origin": [
+    {
+      "query": "action=job&id=07412ab1-2a0c-55c7-afa8-7611d6cac4b3",
+      "rowsRead": 12
+    },
+    {
+      "query": "action=job&id=02ad7f83-7eb3-5fbb-a333-0cdf22fa19ef",
+      "rowsRead": 12
+    },
+    {
+      "query": "action=company&id=company-ff9d77b6c4d7c122372e5cf8",
+      "rowsRead": 10
+    },
+    {
+      "query": "action=jobs&experience=freshers",
+      "rowsRead": 39003
+    },
+    {
+      "query": "action=jobs&location=Bengaluru",
+      "rowsRead": 61522
+    },
+    {
+      "query": "action=jobs&sort=posted",
+      "rowsRead": 133524
+    },
+    {
+      "query": "action=jobs&sort=company",
+      "rowsRead": 133671
+    },
+    {
+      "query": "action=jobs&location=India",
+      "rowsRead": 85879
+    },
+    {
+      "query": "action=jobs&experience=internship",
+      "rowsRead": 221050
+    },
+    {
+      "query": "action=jobs&location=India&workMode=Remote",
+      "rowsRead": 63550
+    },
+    {
+      "query": "action=jobs&workMode=Remote",
+      "rowsRead": 287302
+    },
+    {
+      "query": "action=jobs&workMode=Onsite",
+      "rowsRead": 275071
+    },
+    {
+      "query": "action=jobs&workMode=Hybrid",
+      "rowsRead": 250852
+    },
+    {
+      "query": "action=jobs&location=London",
+      "rowsRead": 129060
+    },
+    {
+      "query": "action=jobs&query=software",
+      "rowsRead": 200081
+    },
+    {
+      "query": "action=jobs&query=python",
+      "rowsRead": 429285
+    },
+    {
+      "query": "action=jobs&query=intern",
+      "rowsRead": 102306
+    },
+    {
+      "query": "action=jobs",
+      "rowsRead": 712516
+    },
+    {
+      "query": "action=jobs&query=engineer",
+      "rowsRead": 692033
+    },
+    {
+      "query": "action=jobs&query=manager",
+      "rowsRead": 519081
+    }
+  ]
+}

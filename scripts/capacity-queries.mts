@@ -1,3 +1,4 @@
+import { jobTableScans } from "../supabase/functions/_shared/catalogueQueryPlans.ts";
 import { shortJobSearchResult } from "../supabase/functions/_shared/catalogueSearch.ts";
 import { meteredCatalogueReader } from "../supabase/functions/_shared/catalogueHttpReader.ts";
 import { catalogueRead } from "../supabase/functions/_shared/publicCatalogue.ts";
@@ -114,6 +115,7 @@ for (const [name, query] of queries) {
   const raw = meteredCatalogueReader(endpoint, "local"),
     plans: any[] = [];
   let actualReads = 0;
+  const baseScans: string[] = [];
   const adapter = {
     dailyCounts: true,
     filterCounts: true,
@@ -124,6 +126,7 @@ for (const [name, query] of queries) {
         args: s.args,
       });
       plans.push(...plan.rows.map((r: any) => r.detail));
+      baseScans.push(...jobTableScans(s.sql, plan.rows));
       const result = await raw.execute(s);
       actualReads += result.rowsRead;
       return result;
@@ -144,9 +147,7 @@ for (const [name, query] of queries) {
       new URL("https://local.invalid/?" + query),
       now,
     );
-    const scans = plans.filter((p) =>
-      /\bSCAN (?:j|catalogue_jobs)(?:\s|$)/i.test(p),
-    );
+    const scans = baseScans;
     const result = {
       name,
       query,

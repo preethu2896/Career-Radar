@@ -1,0 +1,126 @@
+{
+  "scenarioClock": "2026-12-03T05:47:20.536Z",
+  "mix": {
+    "listFilter": 60,
+    "search": 25,
+    "job": 10,
+    "company": 5
+  },
+  "requests": 31127,
+  "connections": 20,
+  "received": 31150,
+  "actualMix": {
+    "listFilter": 18694,
+    "search": 7785,
+    "job": 3114,
+    "company": 1557
+  },
+  "cacheHits": 31035,
+  "p95Ms": 8.538723,
+  "errors": 23,
+  "timeouts": 23,
+  "non2xx": 19,
+  "originRequests": 21,
+  "cacheHitRatio": 0.9963081861958266,
+  "rowsRead": 1920865,
+  "rowsReadPerRequest": 61.71057281459826,
+  "uncachedRowsReadPerOrigin": 91469.76190476191,
+  "unknownQueries": 1,
+  "monthlyRequests": 300000,
+  "measuredShortRunMonthlyReads": 18513171.844379477,
+  "hourlyWorkingSetRefreshMonthlyReads": 1383022800,
+  "projectedMonthlyReads": null,
+  "projectedMonthlyLowerBound": 1383022800,
+  "monthlyCap": 500000000,
+  "passBudget": false,
+  "passCache": true,
+  "passReliability": false,
+  "projectionCaveat": "Conservative hourly refresh of this exact 20-route shared working set. More unique searches or profiles can cost more. Short-run warm hits alone do not prove a monthly budget.",
+  "origin": [
+    {
+      "query": "action=jobs&workMode=Onsite",
+      "rowsRead": 16
+    },
+    {
+      "query": "action=jobs&experience=internship",
+      "rowsRead": 19
+    },
+    {
+      "query": "action=jobs&workMode=Hybrid",
+      "rowsRead": 16
+    },
+    {
+      "query": "action=company&id=company-ff9d77b6c4d7c122372e5cf8",
+      "rowsRead": 10
+    },
+    {
+      "query": "action=job&id=07412ab1-2a0c-55c7-afa8-7611d6cac4b3",
+      "rowsRead": 12
+    },
+    {
+      "query": "action=job&id=02ad7f83-7eb3-5fbb-a333-0cdf22fa19ef",
+      "rowsRead": 12
+    },
+    {
+      "query": "action=jobs&experience=freshers",
+      "rowsRead": 16
+    },
+    {
+      "query": "action=jobs&location=India",
+      "rowsRead": 62
+    },
+    {
+      "query": "action=jobs&location=Bengaluru",
+      "rowsRead": 62
+    },
+    {
+      "query": "action=jobs&location=London",
+      "rowsRead": 62
+    },
+    {
+      "query": "action=jobs&location=India&workMode=Remote",
+      "rowsRead": 62
+    },
+    {
+      "query": "action=jobs&workMode=Remote",
+      "rowsRead": 9472
+    },
+    {
+      "query": "action=jobs&query=intern",
+      "rowsRead": 104
+    },
+    {
+      "query": "action=jobs&query=software",
+      "rowsRead": 104
+    },
+    {
+      "query": "action=jobs",
+      "rowsRead": 71185
+    },
+    {
+      "query": "action=jobs&query=python",
+      "rowsRead": 185
+    },
+    {
+      "query": "action=jobs&query=manager",
+      "rowsRead": 104
+    },
+    {
+      "query": "action=jobs&query=engineer",
+      "rowsRead": 129
+    },
+    {
+      "query": "action=jobs&sort=company",
+      "rowsRead": 937122
+    },
+    {
+      "query": "action=jobs&sort=posted",
+      "rowsRead": 70926,
+      "error": "The operation was aborted due to timeout"
+    },
+    {
+      "query": "action=jobs&sort=posted",
+      "rowsRead": 831185
+    }
+  ]
+}

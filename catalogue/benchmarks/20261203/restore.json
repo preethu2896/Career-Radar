@@ -1,0 +1,11 @@
+{
+  "restoreMs": 240902,
+  "restored": true,
+  "rows": {
+    "catalogue_companies": 20513,
+    "catalogue_sources": 15142,
+    "catalogue_meta": 6,
+    "catalogue_jobs": 272227
+  },
+  "foreignKeys": true
+}
