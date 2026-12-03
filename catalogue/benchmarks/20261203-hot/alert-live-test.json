@@ -1,0 +1,9 @@
+{
+  "testRequested": true,
+  "status": 503,
+  "channelConfigured": false,
+  "response": {
+    "error": "ALERT_CHANNELS_NOT_CONFIGURED"
+  },
+  "productionDatabaseReads": 0
+}

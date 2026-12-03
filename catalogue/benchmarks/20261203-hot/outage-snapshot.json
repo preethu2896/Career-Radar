@@ -1,0 +1,23 @@
+{
+  "realPrivateBlobUsed": true,
+  "localFailureSimulation": true,
+  "results": [
+    {
+      "simulatedOriginStatus": 429,
+      "responseStatus": 200,
+      "rows": 21,
+      "fallback": true,
+      "originCalls": 1,
+      "productionDatabaseReads": 0
+    },
+    {
+      "simulatedOriginStatus": 503,
+      "responseStatus": 200,
+      "rows": 21,
+      "fallback": true,
+      "originCalls": 1,
+      "productionDatabaseReads": 0
+    }
+  ],
+  "productionDatabaseRequests": 0
+}

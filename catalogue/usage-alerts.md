@@ -12,7 +12,7 @@ Set variables in a gitignored `.env.alerts.local`, and Vercel Project Settings /
 - TURSO_MONTHLY_READ_CAP=500000000.
 - Hosted sender: CATALOGUE_ALERT_ENDPOINT=https://<site>/api/catalogue-alerts and CATALOGUE_ALERT_SECRET (a private random secret). Existing BLOB_READ_WRITE_TOKEN stores durable claims. Redeploy after setting Vercel variables.
 
-The requested notification credentials are currently absent. No real message has been sent.
+Protected endpoint/purge secrets are configured privately. The Telegram/Resend credentials are currently absent: the hosted test returned 503 / ALERT_CHANNELS_NOT_CONFIGURED. No real message has been sent.
 
 ```powershell
 node --env-file=.env.alerts.local --import tsx scripts/catalogue-usage-alerts.mts --test

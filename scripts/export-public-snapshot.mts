@@ -1,3 +1,4 @@
+import { publicCatalogueView } from "../supabase/functions/_shared/catalogueVisibility.ts";
 import { DatabaseSync } from "node:sqlite";
 import { writeFile } from "node:fs/promises";
 import { gzipSync } from "node:zlib";
@@ -33,7 +34,10 @@ try {
     if (live)
       companies.push({ ...JSON.parse(r.record_json), liveJobCount: live });
   }
-  const snapshot = { version: 1, createdAt, jobs, companies };
+  const snapshot = publicCatalogueView(
+    { version: 1, createdAt, jobs, companies },
+    { alreadyPublic: true },
+  );
   const bytes = gzipSync(JSON.stringify(snapshot));
   if (bytes.length > 10 * 1024 * 1024)
     throw Error("FALLBACK_SNAPSHOT_NEEDS_SHARDING_OVER_10MB");

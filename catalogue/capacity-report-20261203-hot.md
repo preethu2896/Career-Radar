@@ -144,7 +144,7 @@ An earlier 20k run had client timeouts during concurrent manifest decoding. Shar
 
 - Unchanged 50k hot rebuild measured **573,155 reads / 65,731 writes**. Sixty cycles would consume 34,389,300 reads and 3,943,860 writes. Full hot export measured 278,106 reads; sixty backups add 16,686,360. Combined with the conservative 30M serving allowance: **81,075,660 reads**.
 
-- **Not certified:** raw ATS ingestion, a changed-membership whole-queue cycle, remote cache purge delivery and usage-feed completeness. An initial 50k bootstrap cost 1,648,003 reads including description/hash setup. Repeating that bootstrap 60 times plus backups and 30M serving would exceed 125M; bootstrap must not become the twice-daily refresh. `CATALOGUE_UPDATE_BUDGET_CERTIFIED` remains false/unset.
+- **Not certified:** raw ATS ingestion, a changed-membership whole-queue cycle, usage-feed completeness and large fallback shards. An initial 50k bootstrap cost 1,648,003 reads including description/hash setup. Repeating that bootstrap 60 times plus backups and 30M serving would exceed 125M; bootstrap must not become the twice-daily refresh. `CATALOGUE_UPDATE_BUDGET_CERTIFIED` remains false/unset.
 
 The model uses compressed membership sets prepared from FTS5 on eligible rows only. This keeps billed row reads small, but one fully cold 50k list receives around **1.84 MB of SQL response JSON** and decodes a ~4.15 MB index. Cold local request latency can be seconds; warm load p95 above is not cold latency. Shared generation caching reduces repeated decode work. Before substantially larger catalogues, shard indexes and measure transfer/CPU limits as well as row reads.
 
@@ -162,17 +162,29 @@ Public data endpoints use 12-hour Vercel shared-cache headers, capped by source 
 
 Generation-bound signed cursors prevent mixing publications. Refresh publishes hot rows/counts/facets in one transaction. Expired rows are hidden on every hot read, even before explicit physical expiry maintenance. Original jobs remain archived, not exposed. A metadata-only generation cache coalesces cold decoding.
 
-A successful explicit cycle finalize purges the public tag. Purge is authenticated; mock checks pass. No durable retry outbox exists yet, so an unsuccessful purge must be retried manually. No cron or automatic finalize dispatcher has been installed. The last verified public snapshot remains the 429/outage fallback; stale/ineligible records cannot be revived. The exporter now reads only hot tables. **At 50k, full-description snapshots can exceed the existing 10 MB compressed fallback limit; sharded fallback snapshots still need implementation/testing before publishing that volume.**
+A successful explicit cycle finalize purges the public tag. Purge is authenticated; both mock checks and a real hosted purge returned success. No durable retry outbox exists yet, so an unsuccessful purge must be retried manually. No cron or automatic finalize dispatcher has been installed. The last verified public snapshot remains the 429/outage fallback; stale/ineligible records cannot be revived. The exporter now reads only hot tables. **At 50k, full-description snapshots can exceed the existing 10 MB compressed fallback limit; sharded fallback snapshots still need implementation/testing before publishing that volume.**
 
 ## Usage alerts
 
 Telegram primary and Resend fallback are implemented at 50%, 80% and 95%, including billing month, used rows/cap/percentage and the top three endpoints by reads. A durable claim prevents automatic duplicate delivery per month/threshold. Failed or interrupted claims need manual review; a test does not consume thresholds. Mock delivery, fallback, authorization, month reset and duplicate suppression pass.
 
-**Live delivery not configured:** the requested credentials were absent in local and Vercel environment metadata. No secret was printed and no external alert was sent. A complete rowsRead ledger must be fed to the runner; no logging/alert schedule was enabled. See `usage-alerts.md`. Unknown/partial provider measurements fail closed; cached origin headers must never be counted again as new reads.
+**Live delivery not configured:** the requested credentials were absent in local and Vercel environment metadata. No secret was printed and no external alert was sent. The authenticated hosted --test request returned 503 / ALERT_CHANNELS_NOT_CONFIGURED, with zero Turso reads. A complete rowsRead ledger must be fed to the runner; no logging/alert schedule was enabled. See `usage-alerts.md`. Unknown/partial provider measurements fail closed; cached origin headers must never be counted again as new reads.
 
 ## Production checks and deployment
 
-See `production-hot.json` and `production-checks.json` for the bounded publication/check ledger. Only derived public tables and public metadata may be changed; original jobs/sources/companies are blocked by the publisher mutation guard. No production load test, historical purge, automatic update or cron is permitted.
+The production hot model now contains **21 eligible jobs / 1 hiring company**. Its 43,664-byte private off-Turso backup passed restore in 628 ms. Seven current-sized copies need 305,648 bytes. The new sanitized hot-only outage snapshot contains the same 21 jobs / 1 company, occupies 21,975 bytes, and is configured privately for the next deployment. Local simulation against that actual private object returned all 21 jobs for both 429 and 503, with zero production DB requests.
+
+| Hosted path              | Cold reads | Repeat cache | New repeat reads | Cold latency ms | Repeat ms |
+| ------------------------ | ---------: | ------------ | ---------------: | --------------: | --------: |
+| Jobs list                |         47 | Vercel HIT   |                0 |           2,851 |       299 |
+| Company detail           |          5 | Vercel HIT   |                0 |             789 |        39 |
+| Job detail + description |          6 | Vercel HIT   |                0 |           2,471 |        51 |
+
+Actual public apply links remained hidden. Real authenticated tag purge returned HTTP 200 / purged=true. Origin responses use a 12-hour shared TTL capped by remaining eligibility; Vercel consumes the private CDN header and the browser still receives no-store. The six checks prove repeat HITs, not a production >90% traffic-wide hit ratio; that ratio is measured only in local load tests.
+
+**Total production reads from this work: 539** = 481 derived-table setup + 58 light checks. Unknown costs: zero. Nine bounded setup HTTP requests plus six website checks, one purge and one alert configuration check = **17 data/control requests**. The read transport's upper bound is also 17 provider HTTP requests (nine setup + eight indexed SELECTs). No production load test was run.
+
+See `production-hot.json`, `production-checks.json`, `outage-snapshot.json` and `alert-live-test.json` for the bounded ledger. Only derived public tables and public metadata may be changed; original jobs/sources/companies are blocked by the publisher mutation guard. No production load test, historical purge, automatic update or cron is permitted.
 
 ## Remaining launch gates
 
@@ -182,4 +194,4 @@ See `production-hot.json` and `production-checks.json` for the bounded publicati
 
 3. Provide enough private backup storage and shard the outage snapshot before publishing 50k live eligible jobs.
 
-4. Verify hosted CDN HIT, real purge and fallback delivery after deploying these changes. Local shared-cache measurements alone do not certify the hosted CDN.
+4. Hosted CDN repeat HIT and real purge are verified. Keep monitoring cache diversity and cold transfer/latency; local load results do not prove a production-wide hit ratio.
