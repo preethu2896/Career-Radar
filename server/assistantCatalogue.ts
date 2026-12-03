@@ -1,4 +1,4 @@
-import { createClient } from "@libsql/client/web";
+import { publicAssistantCatalogue } from "./publicAssistantCatalogue.js";
 import { AssistantCatalogue, AssistantError } from "../src/mcp/catalogue.js";
 import type { CatalogueTools } from "../src/mcp/server.js";
 import type { CatalogueDatabase } from "../supabase/functions/_shared/publicCatalogue.js";
@@ -118,23 +118,9 @@ export function productionCatalogue(
       !["", "/"].includes(target.pathname)
     )
       return remoteCatalogue(undefined);
-    let client: ReturnType<typeof createClient> | undefined;
-    return remoteCatalogue({
-      async execute(statement) {
-        client ??= createClient({
-          url,
-          authToken,
-          fetch: (input: RequestInfo | URL, init?: RequestInit) =>
-            fetch(input, {
-              ...init,
-              signal: init?.signal
-                ? AbortSignal.any([init.signal, AbortSignal.timeout(8000)])
-                : AbortSignal.timeout(8000),
-            }),
-        });
-        return client.execute(statement);
-      },
-    });
+    return publicAssistantCatalogue(
+      env.CAREERRADAR_MCP_ORIGIN ?? "https://career-radar-eta.vercel.app",
+    );
   } catch {
     return remoteCatalogue(undefined);
   }

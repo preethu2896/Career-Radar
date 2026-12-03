@@ -9,10 +9,14 @@ import { publicCatalogueView } from "../supabase/functions/_shared/catalogueVisi
 const [endpoint, clock, snapshotFile, output] = process.argv.slice(2);
 if (!endpoint || new URL(endpoint).hostname !== "127.0.0.1")
   throw Error("LOCALHOST_ONLY");
-const snapshot = JSON.parse(
-    gunzipSync(await readFile(snapshotFile!)).toString(),
-  ),
-  now = new Date(clock!);
+const now = new Date(clock!),
+  setup = meteredCatalogueReader(endpoint, "local");
+const liveIds = (
+  await setup.execute({
+    sql: "SELECT id,company_id FROM public_jobs ORDER BY rowid LIMIT 2",
+  })
+).rows;
+if (liveIds.length !== 2) throw Error("AT_LEAST_TWO_ELIGIBLE_JOBS_REQUIRED");
 const list = [
   "",
   "workMode=Remote",
@@ -32,10 +36,8 @@ const paths = [
   ...["python", "engineer", "software", "manager", "intern"].map(
     (q) => "/api/catalogue?action=jobs&query=" + q,
   ),
-  ...snapshot.jobs
-    .slice(0, 2)
-    .map((j: any) => "/api/catalogue?action=job&id=" + j.id),
-  "/api/catalogue?action=company&id=" + snapshot.jobs[0]?.company_id,
+  ...liveIds.map((j: any) => "/api/catalogue?action=job&id=" + j.id),
+  "/api/catalogue?action=company&id=" + liveIds[0]?.company_id,
 ];
 let received = 0,
   cacheHits = 0,
@@ -49,6 +51,7 @@ const origin: any[] = [],
 process.env.VITE_PUBLIC_CATALOGUE_URL =
   "https://local-load.supabase.co/functions/v1/catalogue";
 const handler = createCatalogueProxy({
+  localCache: true,
   fallback: async () => {
     throw Error("FALLBACK_DISABLED_FOR_LOAD_MEASUREMENT");
   },
@@ -59,13 +62,16 @@ const handler = createCatalogueProxy({
       db = meteredCatalogueReader(endpoint, "local");
     let failure;
     try {
-      await db.execute({
-        sql: "SELECT key,value FROM catalogue_meta WHERE key IN ('import_state','read_model','filter_counts','search_aliases')",
+      const metadata = await db.execute({
+        sql: "SELECT key,value FROM catalogue_meta WHERE key IN ('public_model','public_generation')",
       });
       const value = await catalogueRead(
         {
           execute: (s: any) => db.execute(s),
           cacheScope: scope,
+          publicGeneration: metadata.rows.find(
+            (r) => r.key === "public_generation",
+          )?.value,
           dailyCounts: true,
           filterCounts: true,
           searchAliases: true,
@@ -152,10 +158,11 @@ timings.sort((a, b) => a - b);
 const requests = stats.requests.total,
   hitRatio = cacheHits / received,
   measuredMonthly = (sqlReads / requests) * 300000;
-const hourlyRefreshMonthly = sqlReads * 24 * 30;
+const hourlyRefreshMonthly = sqlReads * 2 * 30;
 const projection = Math.max(measuredMonthly, hourlyRefreshMonthly);
 const report = {
   scenarioClock: clock,
+  setupRowsRead: setup.rowsRead,
   mix: { listFilter: 60, search: 25, job: 10, company: 5 },
   requests,
   connections: 20,
@@ -174,7 +181,7 @@ const report = {
   unknownQueries: unknown,
   monthlyRequests: 300000,
   measuredShortRunMonthlyReads: measuredMonthly,
-  hourlyWorkingSetRefreshMonthlyReads: hourlyRefreshMonthly,
+  twelveHourWorkingSetRefreshMonthlyReads: hourlyRefreshMonthly,
   projectedMonthlyReads: unknown ? null : projection,
   projectedMonthlyLowerBound: projection,
   monthlyCap: 500000000,
@@ -182,7 +189,7 @@ const report = {
   passCache: hitRatio > 0.9,
   passReliability: !stats.errors && !stats.non2xx && !unknown,
   projectionCaveat:
-    "Conservative hourly refresh of this exact 20-route shared working set. More unique searches or profiles can cost more. Short-run warm hits alone do not prove a monthly budget.",
+    "Conservative 12-hour refresh of this exact 20-route shared working set. More unique searches or profiles can cost more. Short-run warm hits alone do not prove a monthly budget.",
   origin,
 };
 await writeFile(output!, JSON.stringify(report, null, 2));

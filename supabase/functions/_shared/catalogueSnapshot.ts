@@ -1,3 +1,5 @@
+import { keysetPage } from "./hotCursor.ts";
+const fallbackCursorSecret = crypto.randomUUID() + crypto.randomUUID();
 import { searchKey } from "./publicCatalogue.ts";
 import {
   normaliseJobSearchAliases,
@@ -10,11 +12,11 @@ export type PublicSnapshot = {
   companies: any[];
 };
 /** Public, sanitized catalogue only. Never used for access checks or paid destinations. */
-export function snapshotRead(
+export async function snapshotRead(
   snapshot: PublicSnapshot,
   url: URL,
   now = new Date(),
-): any {
+): Promise<any> {
   const p = url.searchParams,
     action = p.get("action") ?? "jobs",
     cutoff = new Date(now.getTime() - 72 * 3600000).toISOString();
@@ -25,10 +27,35 @@ export function snapshotRead(
       j.source_enabled !== 0 &&
       j.last_checked_at >= cutoff,
   );
-  const n = Math.min(100, Math.max(1, Number(p.get("limit")) || 24)),
-    offset = Number(p.get("offset") ?? 0);
-  if (!Number.isSafeInteger(offset) || offset < 0 || offset > 1000000)
+  const companies = snapshot.companies.filter((c) =>
+    current.some((j) => j.company_id === c.id),
+  );
+  const offset = Number(p.get("offset") ?? 0);
+  if (!Number.isSafeInteger(offset) || offset !== 0)
     throw Error("INVALID_QUERY");
+  const paginate = async (rows: any[]) => {
+    try {
+      return await keysetPage(
+        rows.map((r) => r.id),
+        p,
+        snapshot.createdAt,
+        fallbackCursorSecret,
+      );
+    } catch (e) {
+      if (!p.has("cursor")) throw e;
+      const first = new URLSearchParams(p);
+      first.delete("cursor");
+      return {
+        ...(await keysetPage(
+          rows.map((r) => r.id),
+          first,
+          snapshot.createdAt,
+          fallbackCursorSecret,
+        )),
+        cursorReset: true,
+      };
+    }
+  };
   const text = (k: string) => searchKey(p.get(k) ?? "");
   const guarded = shortJobSearchResult(url);
   if (guarded) return { ...guarded, ...metadata };
@@ -43,7 +70,7 @@ export function snapshotRead(
   if (action === "company")
     return {
       company:
-        snapshot.companies.find((c) =>
+        companies.find((c) =>
           p.has("id") ? c.id === p.get("id") : c.profilePath === p.get("path"),
         ) ?? null,
       ...metadata,
@@ -52,7 +79,7 @@ export function snapshotRead(
     const q = text("query"),
       city = text("city"),
       industry = p.get("industry");
-    const rows = snapshot.companies.filter(
+    const rows = companies.filter(
       (c) =>
         (!q || searchKey(c.name + " " + (c.industry ?? "")).includes(q)) &&
         (!city ||
@@ -66,20 +93,22 @@ export function snapshotRead(
         : (b.addedAt ?? "").localeCompare(a.addedAt ?? "") ||
           searchKey(a.name).localeCompare(searchKey(b.name)),
     );
+    const page = await paginate(rows),
+      selected = new Set(page.ids);
     return {
-      rows: rows.slice(offset, offset + n),
+      nextCursor: page.nextCursor,
+      rows: rows.filter((r) => selected.has(r.id)),
       total: rows.length,
       ...metadata,
     };
   }
-  if (action === "counts")
-    return { companies: snapshot.companies.length, ...metadata };
+  if (action === "counts") return { companies: companies.length, ...metadata };
   if (action === "company_facets")
     return {
-      total: snapshot.companies.length,
-      added: snapshot.companies.filter((c) => c.addedAt).length,
+      total: companies.length,
+      added: companies.filter((c) => c.addedAt).length,
       industries: [
-        ...new Set(snapshot.companies.map((c) => c.industry).filter(Boolean)),
+        ...new Set(companies.map((c) => c.industry).filter(Boolean)),
       ].sort(),
       locations: [
         ...new Set(
@@ -132,7 +161,11 @@ export function snapshotRead(
       (!p.get("companyId") || j.company_id === p.get("companyId")) &&
       (!p.get("exclude") || j.id !== p.get("exclude")) &&
       (!text("location") ||
-        searchKey(j.location ?? "").includes(text("location"))) &&
+        (text("location") === "india"
+          ? searchKey(j.location ?? "")
+              .split(/[^\p{L}\p{N}]+/u)
+              .includes("india")
+          : searchKey(j.location ?? "").includes(text("location")))) &&
       (!p.get("workMode") || j.work_mode === p.get("workMode")) &&
       (!p.get("experience") ||
         (p.get("experience") === "internship"
@@ -167,9 +200,12 @@ export function snapshotRead(
         : b.last_checked_at.localeCompare(a.last_checked_at) ||
           a.id.localeCompare(b.id),
   );
+  const page = await paginate(rows),
+    selected = new Set(page.ids);
   return {
+    nextCursor: page.nextCursor,
     rows: rows
-      .slice(offset, offset + n)
+      .filter((r) => selected.has(r.id))
       .map(({ description, ...j }) => ({ ...j, description: null })),
     total: rows.length,
     postedCounts,

@@ -199,7 +199,7 @@ function Jobs({
     [revision, setRevision] = useState(0);
   const [remote, setRemote] = useState<PublicJobPage | null>(null),
     [facets, setFacets] = useState<PublicFacets | null>(null),
-    [offset, setOffset] = useState(0),
+    [cursor, setCursor] = useState<string | null>(null),
     [loadingMore, setLoadingMore] = useState(false);
   useEffect(() => {
     if (catalogueEnabled)
@@ -219,7 +219,7 @@ function Jobs({
   useEffect(() => {
     let active = true;
     const controller = new AbortController();
-    if (!catalogueEnabled || offset === 0) setLoading(true);
+    if (!catalogueEnabled || cursor === null) setLoading(true);
     else setLoadingMore(true);
     setError("");
     const requestTimer = setTimeout(
@@ -228,7 +228,7 @@ function Jobs({
           path.startsWith("/jobs/")
             ? loadOpportunityByPath(path).then((row) => (row ? [row] : []))
             : catalogueEnabled
-              ? catalogueJobs(filters, offset, controller.signal).then(
+              ? catalogueJobs(filters, cursor, controller.signal).then(
                   (page) => {
                     if (active) setRemote(page);
                     return page.rows;
@@ -239,7 +239,7 @@ function Jobs({
           .then((rows) => {
             if (active)
               setJobs((current) =>
-                catalogueEnabled && offset > 0
+                catalogueEnabled && cursor !== null
                   ? [
                       ...current,
                       ...rows.filter(
@@ -250,7 +250,11 @@ function Jobs({
               );
           })
           .catch((err) => {
-            if (active) setError(err.message);
+            if (active && err.message === "CATALOGUE_CURSOR_EXPIRED") {
+              setCursor(null);
+              setJobs([]);
+              setRemote(null);
+            } else if (active) setError(err.message);
           })
           .finally(() => {
             if (active) {
@@ -266,7 +270,7 @@ function Jobs({
       controller.abort();
       clearTimeout(requestTimer);
     };
-  }, [revision, path, ...(catalogueEnabled ? [filters, offset] : [])]);
+  }, [revision, path, ...(catalogueEnabled ? [filters, cursor] : [])]);
   useEffect(() => {
     const route = parseJobPath(path);
     const selected = jobs[0];
@@ -286,7 +290,7 @@ function Jobs({
   }, [path, jobs]);
   useEffect(() => {
     const restore = () => {
-      setOffset(0);
+      setCursor(null);
       setFilters({
         ...EMPTY_JOB_FILTERS,
         ...Object.fromEntries(
@@ -309,7 +313,7 @@ function Jobs({
       [key]: value,
       ...(key === "company" ? { companyId: "" } : {}),
     };
-    setOffset(0);
+    setCursor(null);
     setFilters(next);
 
     const query = new URLSearchParams(
@@ -321,7 +325,7 @@ function Jobs({
     window.history.replaceState({}, "", path + (query.size ? "?" + query : ""));
   };
   const reset = () => {
-    setOffset(0);
+    setCursor(null);
     setFilters({ ...EMPTY_JOB_FILTERS });
 
     window.history.replaceState({}, "", path);
@@ -369,7 +373,10 @@ function Jobs({
               companies: facets?.companies ?? [],
               locations: facets?.locations ?? [],
               loadingMore,
-              onMore: () => setOffset(jobs.length),
+              hasMore: Boolean(remote.nextCursor),
+              onMore: () => {
+                if (remote.nextCursor) setCursor(remote.nextCursor);
+              },
             }
           : undefined
       }

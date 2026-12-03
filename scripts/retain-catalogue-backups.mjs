@@ -2,7 +2,9 @@ import { list, del, head } from "@vercel/blob";
 export function retentionPlan(blobs, keep = 7) {
   if (!Number.isSafeInteger(keep) || keep < 1) throw Error("INVALID_RETENTION");
   const backups = blobs.filter((b) =>
-    /^catalogue-backups\/[a-z0-9-]+\/catalogue\.jsonl\.gz$/i.test(b.pathname),
+    /^catalogue-hot-backups\/[a-z0-9-]+\/catalogue\.jsonl\.gz$/i.test(
+      b.pathname,
+    ),
   );
   const sorted = [...backups].sort(
     (a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt),
@@ -23,7 +25,7 @@ if (
   const blobs = [];
   do {
     const page = await list({
-      prefix: "catalogue-backups/",
+      prefix: "catalogue-hot-backups/",
       limit: 1000,
       cursor,
     });

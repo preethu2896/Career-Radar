@@ -28,3 +28,6 @@ supabase/.temp/
 
 mcp-dist/
 .vercel
+
+# Private durable alert receipts (not application data)
+.careerradar-alert-state.json*

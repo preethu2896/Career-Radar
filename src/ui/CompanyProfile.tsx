@@ -88,6 +88,7 @@ export function CompanyProfile({ path }: { path: string }) {
     jobsError: boolean;
     jobsLoading?: boolean;
     total?: number;
+    nextCursor?: string | null;
     remote?: number;
   } | null>(null);
   const [error, setError] = useState(false),
@@ -142,6 +143,7 @@ export function CompanyProfile({ path }: { path: string }) {
                     ...old,
                     jobs: page.rows,
                     total: page.total,
+                    nextCursor: page.nextCursor ?? null,
                     ...(page.remoteTotal === undefined
                       ? {}
                       : { remote: page.remoteTotal }),
@@ -547,7 +549,8 @@ export function CompanyProfile({ path }: { path: string }) {
                     <span>
                       Showing {Math.min(limit, total)} of {total}
                     </span>
-                    {limit < total ? (
+                    {limit < total &&
+                    (!catalogueEnabled || data?.nextCursor) ? (
                       <button
                         className="auth-secondary"
                         disabled={moreLoading}
@@ -563,7 +566,7 @@ export function CompanyProfile({ path }: { path: string }) {
                             void catalogueRequest<PublicJobPage>("jobs", {
                               companyId: company.id,
                               sort: "posted",
-                              offset: jobs.length,
+                              cursor: data?.nextCursor ?? undefined,
                               limit: 15,
                             })
                               .then((page) => {
@@ -571,6 +574,7 @@ export function CompanyProfile({ path }: { path: string }) {
                                   old
                                     ? {
                                         ...old,
+                                        nextCursor: page.nextCursor ?? null,
                                         jobs: [
                                           ...old.jobs,
                                           ...page.rows.filter(
@@ -585,10 +589,12 @@ export function CompanyProfile({ path }: { path: string }) {
                                 );
                                 setLimit((n) => n + 15);
                               })
-                              .catch(() =>
-                                setMoreError(
-                                  "More roles could not be loaded. Please retry.",
-                                ),
+                              .catch((e) =>
+                                e.message === "CATALOGUE_CURSOR_EXPIRED"
+                                  ? setRevision((n) => n + 1)
+                                  : setMoreError(
+                                      "More roles could not be loaded. Please retry.",
+                                    ),
                               )
                               .finally(() => setMoreLoading(false));
                           } else setLimit((n) => n + 15);

@@ -30,6 +30,7 @@
     "@modelcontextprotocol/server": "2.4.0",
     "@supabase/supabase-js": "^2.117.3",
     "@vercel/blob": "^2.9.0",
+    "@vercel/functions": "^3.12.1",
     "csv-parse": "^7.0.3",
     "jose": "^6.2.18",
     "lucide-react": "^0.468.0",

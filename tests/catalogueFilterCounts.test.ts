@@ -1,7 +1,7 @@
 import { afterEach, expect, it } from "vitest";
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
-import { catalogueRead } from "../supabase/functions/_shared/publicCatalogue.js";
+import { legacyCatalogueRead as catalogueRead } from "./helpers/legacyCatalogue.js";
 import { readPreparedFilterCounts } from "../supabase/functions/_shared/catalogueFilterCounts.js";
 import { writeCatalogueSnapshot } from "../supabase/functions/_shared/catalogueWriter.js";
 

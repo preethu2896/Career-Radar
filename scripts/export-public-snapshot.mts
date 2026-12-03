@@ -1,10 +1,55 @@
-import{DatabaseSync}from'node:sqlite';import{writeFile}from'node:fs/promises';import{gzipSync}from'node:zlib';
-import{expandDescription}from'../supabase/functions/_shared/descriptionCodec.ts';import{publicCatalogueView}from'../supabase/functions/_shared/catalogueVisibility.ts';
-const [database,output]=process.argv.slice(2);if(!database||!output||/^(https?|libsql):/i.test(database))throw Error('LOCAL_SQLITE_AND_OUTPUT_REQUIRED');
-const db=new DatabaseSync(database,{readOnly:true}),createdAt=new Date().toISOString(),fresh=new Date(Date.parse(createdAt)-72*3600000).toISOString();
-try{
- const companies=db.prepare('SELECT id,name,country,city,industry,profile_path,record_json FROM catalogue_companies').all().map((row:any)=>{const c=JSON.parse(row.record_json);return publicCatalogueView({id:row.id,name:row.name,country:row.country,city:row.city,industry:row.industry,profilePath:row.profile_path,identityKey:c.identityKey??row.id,website:c.website,logoUrl:c.logoUrl,addedAt:c.addedAt,hasCareerPortal:!!(c.hasCareerPortal||c.careerUrls?.length),headquarters:[row.city,row.country].filter(Boolean).join(', '),careerUrls:[],verificationStatuses:c.verificationStatuses??[],cityAssociations:[],sourceRows:[],roles:[],openingCounts:[],identityReviewStatuses:[]});});
- const rows:any[]=db.prepare("SELECT j.*,c.name AS company_name,c.profile_path,s.enabled AS source_enabled,s.last_success_at AS last_checked_at FROM catalogue_sources s INDEXED BY catalogue_sources_checked CROSS JOIN catalogue_jobs j INDEXED BY catalogue_job_source_order ON j.source_id=s.id JOIN catalogue_companies c ON c.id=j.company_id WHERE j.status='OPEN' AND s.enabled=1 AND s.last_success_at>=?").all(fresh);
- const jobs=[];for(const r of rows){const record:any={};for(const k of ['id','company_id','company_name','company_slug','role_slug','source_id','title','location','work_mode','employment_type','experience_requirement','status','published_at','first_seen_at','last_checked_at','source_enabled','accepts_freshers'])record[k]=r[k];record.company_profile_path=r.profile_path;record.skills=JSON.parse(r.skills);record.description=await expandDescription(r.description);record.has_verified_source=true;record.source_kind='OFFICIAL';record.publication_state='PUBLISHED';record.application_url=null;record.source_url=null;jobs.push(publicCatalogueView(record,{alreadyPublic:true}));}
- const snapshot={version:1,createdAt,jobs,companies};const bytes=gzipSync(JSON.stringify(snapshot));await writeFile(output,bytes,{mode:0o600});console.log(JSON.stringify({publicSnapshot:true,jobs:jobs.length,companies:companies.length,bytes:bytes.length,createdAt,contacts:false,applyLinks:false,productionWrites:0}));
-}finally{db.close();}
+import { DatabaseSync } from "node:sqlite";
+import { writeFile } from "node:fs/promises";
+import { gzipSync } from "node:zlib";
+import { expandDescription } from "../supabase/functions/_shared/descriptionCodec.ts";
+import { expandPublicIndex } from "../supabase/functions/_shared/publicIndexCodec.ts";
+const [database, output] = process.argv.slice(2);
+if (!database || !output || /^(https?|libsql):/i.test(database))
+  throw Error("LOCAL_SQLITE_AND_OUTPUT_REQUIRED");
+const db = new DatabaseSync(database, { readOnly: true }),
+  createdAt = new Date().toISOString();
+try {
+  const ready = db
+    .prepare("SELECT value FROM catalogue_meta WHERE key='public_model'")
+    .get();
+  if (ready?.value !== "eligible-public-v1") throw Error("HOT_MODEL_REQUIRED");
+  const jobs = [];
+  for (const r of db
+    .prepare(
+      "SELECT j.record_json,d.description FROM public_jobs j JOIN public_job_details d ON d.id=j.id WHERE j.expires_at>?",
+    )
+    .all(createdAt) as any[])
+    jobs.push({
+      ...JSON.parse(r.record_json),
+      description: await expandDescription(r.description),
+    });
+  const companies = [];
+  for (const r of db
+    .prepare("SELECT record_json,eligibility_json FROM public_companies")
+    .all() as any[]) {
+    const live = JSON.parse(await expandPublicIndex(r.eligibility_json)).filter(
+      (t: number) => t > Date.parse(createdAt),
+    ).length;
+    if (live)
+      companies.push({ ...JSON.parse(r.record_json), liveJobCount: live });
+  }
+  const snapshot = { version: 1, createdAt, jobs, companies };
+  const bytes = gzipSync(JSON.stringify(snapshot));
+  if (bytes.length > 10 * 1024 * 1024)
+    throw Error("FALLBACK_SNAPSHOT_NEEDS_SHARDING_OVER_10MB");
+  await writeFile(output, bytes, { mode: 0o600 });
+  console.log(
+    JSON.stringify({
+      publicSnapshot: true,
+      jobs: jobs.length,
+      companies: companies.length,
+      bytes: bytes.length,
+      createdAt,
+      contacts: false,
+      applyLinks: false,
+      productionWrites: 0,
+    }),
+  );
+} finally {
+  db.close();
+}

@@ -10,11 +10,21 @@ const parameters: Record<string, readonly string[]> = {
     "sort",
     "posted",
     "offset",
+    "cursor",
     "limit",
   ],
   job: ["id", "company", "role"],
   company: ["id", "path"],
-  companies: ["query", "city", "industry", "added", "sort", "offset", "limit"],
+  companies: [
+    "query",
+    "city",
+    "industry",
+    "added",
+    "sort",
+    "offset",
+    "cursor",
+    "limit",
+  ],
   facets: [],
   company_facets: [],
   counts: [],
@@ -27,7 +37,19 @@ export function publicCatalogueCacheKey(url: URL): string | null {
   for (const [key] of url.searchParams)
     if (key !== "action" && !allowed.includes(key)) return null;
   const params = new URLSearchParams(url.searchParams);
-  for(const key of ["query","location","company","city"])if(params.has(key))params.set(key,params.get(key)!.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\bbangalore\b/g,"bengaluru").replace(/\s+/g," ").trim());
+  for (const key of ["query", "location", "company", "city"])
+    if (params.has(key))
+      params.set(
+        key,
+        params
+          .get(key)!
+          .normalize("NFKD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .toLowerCase()
+          .replace(/\bbangalore\b/g, "bengaluru")
+          .replace(/\s+/g, " ")
+          .trim(),
+      );
   params.set("action", action);
   params.sort();
   return url.origin + url.pathname + "?" + params.toString();
@@ -38,8 +60,8 @@ export function publicCatalogueCacheAge(
   now = Date.now(),
 ): number {
   let age = ["facets", "company_facets", "counts", "companies"].includes(action)
-    ? 3600000
-    : 3600000;
+    ? 43200000
+    : 43200000;
   const jobs =
     action === "job" ? [value?.job] : action === "jobs" ? value?.rows : [];
   for (const job of jobs ?? []) {
@@ -49,6 +71,8 @@ export function publicCatalogueCacheAge(
       age = Math.min(age, checked + 72 * 3600000 - now);
     }
   }
+  if (value?.validUntil)
+    age = Math.min(age, Date.parse(value.validUntil) - now);
   return Math.max(0, age);
 }
 export class PublicCatalogueCache {

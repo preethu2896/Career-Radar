@@ -3,7 +3,7 @@ import { shortJobSearchResult } from "../supabase/functions/_shared/catalogueSea
 import { meteredCatalogueReader } from "../supabase/functions/_shared/catalogueHttpReader.ts";
 import { catalogueRead } from "../supabase/functions/_shared/publicCatalogue.ts";
 import { writeFile } from "node:fs/promises";
-const [endpoint, clock, output] = process.argv.slice(2);
+const [endpoint, clock, output, expected] = process.argv.slice(2);
 if (
   !endpoint ||
   !["127.0.0.1", "localhost"].includes(new URL(endpoint).hostname)
@@ -11,22 +11,38 @@ if (
   throw Error("LOCALHOST_ONLY");
 const now = new Date(clock ?? Date.now()),
   setup = meteredCatalogueReader(endpoint, "local");
+const observedCount = Number(
+  (await setup.execute({ sql: "SELECT count(*) AS n FROM public_jobs" }))
+    .rows[0].n,
+);
+if (expected && observedCount !== Number(expected))
+  throw Error("SCENARIO_COUNT_MISMATCH");
 const ids = (
   await setup.execute({
-    sql: "SELECT j.id,j.company_id,j.company_slug,j.role_slug,c.profile_path,s.last_success_at FROM catalogue_sources s INDEXED BY catalogue_sources_checked CROSS JOIN catalogue_jobs j INDEXED BY catalogue_job_source_order ON j.source_id=s.id JOIN catalogue_companies c ON c.id=j.company_id WHERE s.enabled=1 AND j.status='OPEN' AND s.last_success_at IS NOT NULL ORDER BY s.last_success_at DESC LIMIT 24",
+    sql: "SELECT j.id,j.company_id,j.company_slug,j.role_slug,c.profile_path FROM public_jobs j JOIN public_companies c ON c.id=j.company_id LIMIT 24",
   })
 ).rows;
 const stale = (
   await setup.execute({
-    sql: "SELECT j.id FROM catalogue_jobs j JOIN catalogue_sources s ON s.id=j.source_id WHERE s.last_success_at<? LIMIT 1",
-    args: [new Date(now.getTime() - 72 * 3600000).toISOString()],
+    sql: "SELECT id FROM catalogue_jobs WHERE rowid>100000 LIMIT 1",
   })
 ).rows[0];
+const first = await catalogueRead(
+  setup,
+  new URL("https://local.invalid/?action=jobs&limit=3"),
+  now,
+);
 const queries = [
   ["list checked", "action=jobs"],
   ["list posted", "action=jobs&sort=posted"],
   ["list company sort", "action=jobs&sort=company"],
-  ["page 2", "action=jobs&offset=24"],
+  [
+    "page 2",
+    "action=jobs&limit=3" +
+      (first.nextCursor
+        ? "&cursor=" + encodeURIComponent(first.nextCursor)
+        : ""),
+  ],
   ["deep 10000", "action=jobs&offset=10000"],
   ["deep 1000000", "action=jobs&offset=1000000"],
   ...["Remote", "Onsite", "Hybrid"].map((w) => [
@@ -114,9 +130,11 @@ for (const [name, query] of queries) {
   console.log(JSON.stringify({ starting: name }));
   const raw = meteredCatalogueReader(endpoint, "local"),
     plans: any[] = [];
-  let actualReads = 0;
+  let actualReads = 0,
+    readBytes = 0;
   const baseScans: string[] = [];
   const adapter = {
+    publicGeneration: undefined as string | undefined,
     dailyCounts: true,
     filterCounts: true,
     searchAliases: true,
@@ -126,8 +144,15 @@ for (const [name, query] of queries) {
         args: s.args,
       });
       plans.push(...plan.rows.map((r: any) => r.detail));
-      baseScans.push(...jobTableScans(s.sql, plan.rows));
+      baseScans.push(
+        ...jobTableScans(s.sql, plan.rows),
+        ...plan.rows
+          .map((r: any) => String(r.detail))
+          .filter((d) => /^SCAN public_jobs(?:\s|$)/i.test(d)),
+      );
+      const beforeBytes = raw.responseBytes;
       const result = await raw.execute(s);
+      readBytes += raw.responseBytes - beforeBytes;
       actualReads += result.rowsRead;
       return result;
     },
@@ -139,9 +164,12 @@ for (const [name, query] of queries) {
     )
       ? { rowsRead: 0 }
       : await raw.execute({
-          sql: "SELECT key,value FROM catalogue_meta WHERE key IN ('import_state','read_model','filter_counts','search_aliases')",
+          sql: "SELECT key,value FROM catalogue_meta WHERE key IN ('public_model','public_generation')",
         });
     actualReads += metadata.rowsRead;
+    adapter.publicGeneration = (metadata as any).rows?.find(
+      (r: any) => r.key === "public_generation",
+    )?.value;
     const value: any = await catalogueRead(
       adapter,
       new URL("https://local.invalid/?" + query),
@@ -152,6 +180,7 @@ for (const [name, query] of queries) {
       name,
       query,
       rowsRead: actualReads,
+      readBytes,
       ms: Math.round(performance.now() - start),
       rows: value.rows?.length ?? (value.job || value.company ? 1 : 0),
       total: value.total ?? null,
@@ -167,7 +196,12 @@ for (const [name, query] of queries) {
       name,
       query,
       rowsRead: actualReads,
-      pass: false,
+      readBytes,
+      pass:
+        ["deep 10000", "deep 1000000", "companies deep"].includes(name) &&
+        e.message === "INVALID_QUERY" &&
+        actualReads <= 100,
+      rejected: e.message === "INVALID_QUERY",
       error: e.message,
       plans,
     });
@@ -178,6 +212,7 @@ await writeFile(
   JSON.stringify(
     {
       endpoint,
+      eligibleJobs: observedCount,
       clock: now.toISOString(),
       metric:
         "libSQL HTTP rows_read, including request readiness metadata; EXPLAIN counters excluded",

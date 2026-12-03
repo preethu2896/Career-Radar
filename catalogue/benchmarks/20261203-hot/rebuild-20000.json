@@ -1,0 +1,19 @@
+{
+  "version": "eligible-public-v1",
+  "generation": "32120e54-52a7-4d5a-b0c7-2299ff239878",
+  "inputRows": 20000,
+  "detailRowsRead": 0,
+  "jobs": 20000,
+  "companies": 5771,
+  "sets": 125242,
+  "rebuildSets": true,
+  "manifestBytes": 2346947,
+  "ms": 166161,
+  "historicalJobsModified": 0,
+  "rowsRead": 940506,
+  "rowsWritten": 252548,
+  "responseBytes": 138660353,
+  "localOnly": true,
+  "stressNotLiveVerified": true,
+  "productionRequests": 0
+}

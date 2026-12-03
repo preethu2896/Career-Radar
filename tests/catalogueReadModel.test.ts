@@ -2,9 +2,9 @@ import { afterEach, expect, it, vi } from "vitest";
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
 import {
-  catalogueRead,
+  legacyCatalogueRead as catalogueRead,
   invalidateCatalogueReadCache,
-} from "../supabase/functions/_shared/publicCatalogue.js";
+} from "./helpers/legacyCatalogue.js";
 import { writeCatalogueSnapshot } from "../supabase/functions/_shared/catalogueWriter.js";
 import { createCatalogueProxy } from "../server/catalogueProxy.js";
 const databases: DatabaseSync[] = [];

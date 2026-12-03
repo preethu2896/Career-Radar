@@ -29,7 +29,7 @@ export function planCrawl(prior: any[], jobs: any[], successful = true) {
 export function usageAlerts(reads: number, cap = 500000000) {
   if (!Number.isFinite(reads) || reads < 0 || !Number.isFinite(cap) || cap <= 0)
     throw Error("INVALID_USAGE");
-  return [50, 80]
+  return [50, 80, 95]
     .filter((level) => reads >= (cap * level) / 100)
     .map((level) => ({
       event: "TURSO_READ_BUDGET",

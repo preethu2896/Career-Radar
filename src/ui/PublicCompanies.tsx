@@ -17,7 +17,7 @@ export function PublicCompanies() {
       setIndustry(next.get("industry") ?? "");
       setAddedOnly(next.get("added") === "1");
       setSort(next.get("sort") ?? "recent");
-      setOffset(0);
+      setCursor(null);
     };
     window.addEventListener("popstate", restore);
     return () => window.removeEventListener("popstate", restore);
@@ -37,7 +37,8 @@ export function PublicCompanies() {
   }, [query, city, industry, addedOnly, sort]);
   const [rows, setRows] = useState<LocalCompanyRecord[]>([]),
     [total, setTotal] = useState(0),
-    [offset, setOffset] = useState(0),
+    [cursor, setCursor] = useState<string | null>(null),
+    [nextCursor, setNextCursor] = useState<string | null>(null),
     [loading, setLoading] = useState(true),
     [error, setError] = useState(""),
     [revision, setRevision] = useState(0);
@@ -57,15 +58,19 @@ export function PublicCompanies() {
       .catch(() => {});
   }, [revision]);
   useEffect(() => {
-    setOffset(0);
+    setCursor(null);
   }, [query, city, industry, addedOnly, sort]);
   useEffect(() => {
     let active = true;
     const controller = new AbortController();
-    setLoading(offset === 0);
+    setLoading(cursor === null);
     setError("");
     const timeout = setTimeout(() => {
-      void catalogueRequest<{ rows: LocalCompanyRecord[]; total: number }>(
+      void catalogueRequest<{
+        rows: LocalCompanyRecord[];
+        total: number;
+        nextCursor?: string | null;
+      }>(
         "companies",
         {
           query,
@@ -73,7 +78,7 @@ export function PublicCompanies() {
           industry,
           added: addedOnly ? "1" : "",
           sort,
-          offset,
+          cursor: cursor ?? undefined,
           limit: 24,
         },
         controller.signal,
@@ -81,7 +86,7 @@ export function PublicCompanies() {
         .then((page) => {
           if (active) {
             setRows((old) =>
-              offset
+              cursor
                 ? [
                     ...old,
                     ...page.rows.filter(
@@ -91,10 +96,14 @@ export function PublicCompanies() {
                 : page.rows,
             );
             setTotal(page.total);
+            setNextCursor(page.nextCursor ?? null);
           }
         })
         .catch((e) => {
-          if (active) setError(e.message);
+          if (active && e.message === "CATALOGUE_CURSOR_EXPIRED") {
+            setCursor(null);
+            setRows([]);
+          } else if (active) setError(e.message);
         })
         .finally(() => {
           if (active) setLoading(false);
@@ -105,7 +114,7 @@ export function PublicCompanies() {
       controller.abort();
       clearTimeout(timeout);
     };
-  }, [query, city, industry, addedOnly, sort, offset, revision]);
+  }, [query, city, industry, addedOnly, sort, cursor, revision]);
   return (
     <CompaniesBoard
       rows={rows}
@@ -122,9 +131,12 @@ export function PublicCompanies() {
       setCity={setCity}
       setIndustry={setIndustry}
       setAddedOnly={setAddedOnly}
-      more={() => setOffset(rows.length)}
+      more={() => {
+        if (nextCursor) setCursor(nextCursor);
+      }}
       retry={() => setRevision((v) => v + 1)}
       server={{
+        hasMore: Boolean(nextCursor),
         countsReady: facetsReady,
         total,
         all: facets.total,

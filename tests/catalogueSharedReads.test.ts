@@ -80,9 +80,11 @@ it("expires local responses and sends only their remaining lifetime to the CDN",
   vi.advanceTimersByTime(10000);
   const hit = response();
   await handler(req(), hit as any);
-  expect(hit.headers["Vercel-CDN-Cache-Control"]).toBe("public, s-maxage=3590");
+  expect(hit.headers["Vercel-CDN-Cache-Control"]).toBe(
+    "public, s-maxage=43190",
+  );
   expect(fetcher).toHaveBeenCalledTimes(1);
-  vi.advanceTimersByTime(3591000);
+  vi.advanceTimersByTime(43191000);
   await handler(req(), response() as any);
   expect(fetcher).toHaveBeenCalledTimes(2);
 });

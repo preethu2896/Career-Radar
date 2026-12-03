@@ -18,6 +18,7 @@ type PublicResult = {
   rowsRead?: number | undefined;
   reported?: boolean;
   fallback?: boolean;
+  statements?: number;
 };
 const unavailable =
   "The jobs and companies catalogue is temporarily unavailable. Please try again later.";
@@ -28,6 +29,7 @@ const unavailable =
 export function createCatalogueProxy(
   options: {
     fetcher?: typeof fetch;
+    localCache?: boolean;
     fallback?: (url: URL) => Promise<any>;
   } = {},
 ) {
@@ -41,6 +43,7 @@ export function createCatalogueProxy(
   return async function handler(req: IncomingMessage, res: ServerResponse) {
     res.setHeader("Cache-Control", "no-store");
     res.setHeader("Content-Type", "application/json");
+    res.setHeader("Vercel-Cache-Tag", "careerradar-public-catalogue");
     const url = new URL(req.url ?? "/", "https://catalogue.local");
     if (req.method !== "GET") {
       res.statusCode = 405;
@@ -60,11 +63,23 @@ export function createCatalogueProxy(
       res.end(JSON.stringify(guarded));
       return;
     }
+    let upstreamAttempted = false;
     const send = (result: PublicResult, hit = false) => {
       res.setHeader(
         "X-Catalogue-Rows-Read",
-        String(hit || result.reported ? 0 : (result.rowsRead ?? "unknown")),
+        String(
+          hit || result.reported
+            ? 0
+            : Number.isFinite(result.rowsRead)
+              ? result.rowsRead
+              : "unknown",
+        ),
       );
+      if (result.statements !== undefined)
+        res.setHeader(
+          "X-Catalogue-Statements",
+          String(hit || result.reported ? 0 : result.statements),
+        );
       res.setHeader(
         "X-Catalogue-Cache",
         result.fallback ? "FALLBACK" : hit ? "HIT" : "MISS",
@@ -91,7 +106,10 @@ export function createCatalogueProxy(
         throw Error("NOT_CONFIGURED");
       upstream.search = url.search;
       const key = publicCatalogueCacheKey(upstream);
-      const hit = cache.getEntry(key);
+      const hit =
+        (options.localCache ?? process.env.NODE_ENV === "test")
+          ? cache.getEntry(key)
+          : null;
       if (hit) {
         send({ ...hit, status: 200 }, true);
         return;
@@ -121,6 +139,7 @@ export function createCatalogueProxy(
         return;
       }
       const result = await flights.run(key, async () => {
+        upstreamAttempted = true;
         const response = await fetcher(upstream, {
           headers: { accept: "application/json" },
           signal: AbortSignal.timeout(20000),
@@ -166,6 +185,9 @@ export function createCatalogueProxy(
           rowsRead: Number(
             response.headers?.get("x-catalogue-rows-read") ?? NaN,
           ),
+          statements: Number(
+            response.headers?.get("x-catalogue-statements") ?? NaN,
+          ),
         };
       });
       if (result.status >= 500) {
@@ -192,7 +214,7 @@ export function createCatalogueProxy(
           text,
           expires: Date.now() + 30000,
           fallback: true,
-          rowsRead: 0,
+          rowsRead: upstreamAttempted ? undefined : 0,
         });
         return;
       } catch {}

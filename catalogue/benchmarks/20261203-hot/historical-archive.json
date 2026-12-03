@@ -1,0 +1,20 @@
+{
+  "kind": "immutable-historical-archive",
+  "sha256": "9112b9e2f3b1b67f99b4fdc6af8d776614b1d0d052a63b88189fbc69022adc47",
+  "localBytes": 685817808,
+  "offTurso": true,
+  "privateCloudObjectVerified": true,
+  "uploadedAgain": false,
+  "retention": "indefinite; excluded from hot rolling retention",
+  "restoreTest": {
+    "restoreMs": 240902,
+    "restored": true,
+    "rows": {
+      "catalogue_companies": 20513,
+      "catalogue_sources": 15142,
+      "catalogue_meta": 6,
+      "catalogue_jobs": 272227
+    },
+    "foreignKeys": true
+  }
+}

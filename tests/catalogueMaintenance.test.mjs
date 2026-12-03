@@ -16,7 +16,7 @@ import {
   appendJobSearchAliases,
   normaliseJobSearchAliases,
 } from "../supabase/functions/_shared/catalogueSearch.ts";
-import { catalogueRead } from "../supabase/functions/_shared/publicCatalogue.ts";
+import { legacyCatalogueRead as catalogueRead } from "./helpers/legacyCatalogue.ts";
 const stmt = (read = 0, written = 0) => ({
   cols: [],
   rows: [],

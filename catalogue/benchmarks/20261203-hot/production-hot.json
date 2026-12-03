@@ -1,0 +1,88 @@
+{
+  "version": "eligible-public-v1",
+  "inputRows": 21,
+  "detailRowsRead": 21,
+  "jobs": 21,
+  "companies": 1,
+  "sets": 490,
+  "rebuildSets": true,
+  "manifestBytes": 889,
+  "ms": 1696,
+  "historicalJobsModified": 0,
+  "sqliteVersion": "3.47.0",
+  "production": true,
+  "requests": 9,
+  "maxRequests": 15,
+  "rowsRead": 481,
+  "rowsWritten": 689,
+  "originalJobWrites": 0,
+  "sourceWrites": 0,
+  "updatesEnabled": false,
+  "backupBytes": 43664,
+  "backupChecksum": "24926e465cd1bbe45d3e7dd1669665f75a1475802053caca8336e095fc79b18f",
+  "ledger": [
+    {
+      "number": 1,
+      "statements": 3,
+      "rowsRead": 58,
+      "rowsWritten": 0,
+      "status": 200
+    },
+    {
+      "number": 2,
+      "statements": 17,
+      "rowsRead": 14,
+      "rowsWritten": 30,
+      "status": 200
+    },
+    {
+      "number": 3,
+      "statements": 15,
+      "rowsRead": 9,
+      "rowsWritten": 6,
+      "status": 200
+    },
+    {
+      "number": 4,
+      "statements": 1,
+      "rowsRead": 43,
+      "rowsWritten": 0,
+      "status": 200
+    },
+    {
+      "number": 5,
+      "statements": 1,
+      "rowsRead": 42,
+      "rowsWritten": 0,
+      "status": 200
+    },
+    {
+      "number": 6,
+      "statements": 45,
+      "rowsRead": 105,
+      "rowsWritten": 147,
+      "status": 200
+    },
+    {
+      "number": 7,
+      "statements": 3,
+      "rowsRead": 205,
+      "rowsWritten": 4,
+      "status": 200
+    },
+    {
+      "number": 8,
+      "statements": 1,
+      "rowsRead": 3,
+      "rowsWritten": 0,
+      "status": 200
+    },
+    {
+      "number": 9,
+      "statements": 498,
+      "rowsRead": 2,
+      "rowsWritten": 502,
+      "status": 200
+    }
+  ]
+}

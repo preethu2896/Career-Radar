@@ -77,36 +77,44 @@ const snapshot = {
     },
   ],
 };
-it("uses the snapshot for filters and details but never revives stale or closed roles", () => {
+it("uses the snapshot for filters and details but never revives stale or closed roles", async () => {
   expect(
-    snapshotRead(
-      snapshot,
-      new URL("https://test/?action=jobs&query=c%2B%2B"),
-      now,
+    (
+      await snapshotRead(
+        snapshot,
+        new URL("https://test/?action=jobs&query=c%2B%2B"),
+        now,
+      )
     ).rows,
   ).toHaveLength(1);
   expect(
-    snapshotRead(
-      snapshot,
-      new URL("https://test/?action=jobs&location=Bangalore&workMode=Remote"),
-      now,
+    (
+      await snapshotRead(
+        snapshot,
+        new URL("https://test/?action=jobs&location=Bangalore&workMode=Remote"),
+        now,
+      )
     ).rows,
   ).toHaveLength(1);
   expect(
-    snapshotRead(
-      snapshot,
-      new URL("https://test/?action=job&id=j"),
-      new Date(now.getTime() + 73 * 3600000),
+    (
+      await snapshotRead(
+        snapshot,
+        new URL("https://test/?action=job&id=j"),
+        new Date(now.getTime() + 73 * 3600000),
+      )
     ).job,
   ).toBeNull();
   expect(
-    snapshotRead(
-      {
-        ...snapshot,
-        jobs: snapshot.jobs.map((j) => ({ ...j, status: "CLOSED" })),
-      },
-      new URL("https://test/?action=jobs"),
-      now,
+    (
+      await snapshotRead(
+        {
+          ...snapshot,
+          jobs: snapshot.jobs.map((j) => ({ ...j, status: "CLOSED" })),
+        },
+        new URL("https://test/?action=jobs"),
+        now,
+      )
     ).rows,
   ).toEqual([]);
 });
@@ -160,13 +168,17 @@ it.each([429, 503])(
     expect(fallback).toHaveBeenCalledTimes(1);
   },
 );
-it("retains the newest seven complete archives and ignores all other object paths", () => {
+it("retains the newest seven hot backups and ignores all other object paths", () => {
   const blobs = Array.from({ length: 10 }, (_, i) => ({
-    pathname: `catalogue-backups/run-${i}/catalogue.jsonl.gz`,
+    pathname: `catalogue-hot-backups/run-${i}/catalogue.jsonl.gz`,
     uploadedAt: new Date(2026, 0, i + 1),
   }));
   const plan = retentionPlan([
     ...blobs,
+    {
+      pathname: "catalogue-backups/historical/catalogue.jsonl.gz",
+      uploadedAt: new Date(),
+    },
     {
       pathname: "catalogue-public-snapshots/latest.json.gz",
       uploadedAt: new Date(),

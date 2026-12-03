@@ -3,6 +3,7 @@ import {
   planCrawl,
   usageAlerts,
 } from "../_shared/catalogueCrawlPlan.ts";
+import { rebuildPublicCatalogue } from "../_shared/publicHotBuilder.ts";
 import { createClient } from "npm:@libsql/client@0.18.0/web";
 import { collectFeed, type FeedBoard } from "../_shared/jobFeeds.ts";
 import { writeCatalogueSnapshot } from "../_shared/catalogueWriter.ts";
@@ -13,6 +14,23 @@ Deno.serve(async (request) => {
   if (!dryRun && !updatesAllowed(Deno.env))
     return Response.json(
       { disabled: true, reason: "Automatic updates are disabled" },
+      { status: 423 },
+    );
+  if (
+    !dryRun &&
+    (!Deno.env.get("CATALOGUE_CACHE_PURGE_URL") ||
+      !Deno.env.get("CATALOGUE_CACHE_PURGE_SECRET"))
+  )
+    return Response.json(
+      { disabled: true, reason: "Cache purge is not configured" },
+      { status: 423 },
+    );
+  if (!dryRun && Deno.env.get("CATALOGUE_UPDATE_BUDGET_CERTIFIED") !== "true")
+    return Response.json(
+      {
+        disabled: true,
+        reason: "The complete update-cycle budget is not certified",
+      },
       { status: 423 },
     );
   const observed = Deno.env.get("TURSO_MONTHLY_ROWS_READ");
@@ -40,6 +58,33 @@ Deno.serve(async (request) => {
     }),
     now = new Date().toISOString(),
     lease = crypto.randomUUID();
+  // A future dispatcher must ingest the WHOLE cycle, then explicitly finalize
+  // once. Never rescan/rewrite the hot model after each two-source worker claim.
+  if (new URL(request.url).searchParams.get("finalize") === "1") {
+    if (dryRun)
+      return Response.json({
+        dryRun: true,
+        wouldPublish: true,
+        databaseWrites: 0,
+      });
+    await rebuildPublicCatalogue(db, {
+      publicationOrigin: "production",
+      purge: async () => {
+        const target = new URL(Deno.env.get("CATALOGUE_CACHE_PURGE_URL")!);
+        if (target.protocol !== "https:") throw Error("PURGE_HTTPS_REQUIRED");
+        const response = await fetch(target, {
+          method: "POST",
+          headers: {
+            authorization:
+              "Bearer " + Deno.env.get("CATALOGUE_CACHE_PURGE_SECRET"),
+          },
+          signal: AbortSignal.timeout(10000),
+        });
+        if (!response.ok) throw Error("CDN_PURGE_FAILED");
+      },
+    });
+    return Response.json({ finalized: true, scheduleEnabled: false });
+  }
   const claim = await db.execute(
     dryRun
       ? {
@@ -102,7 +147,7 @@ Deno.serve(async (request) => {
             ),
           );
           const prior = await db.execute({
-            sql: "SELECT source_job_id,status,missing_checks FROM catalogue_jobs WHERE source_id=?",
+            sql: "SELECT id,company_id,source_job_id,content_hash,company_slug,role_slug,first_seen_at,published_at,status,missing_checks FROM catalogue_jobs WHERE source_id=?",
             args: [source.id],
           });
           const plan = planCrawl(prior.rows, jobs);
@@ -120,6 +165,7 @@ Deno.serve(async (request) => {
             source,
             jobs,
             new Date().toISOString(),
+            { deferHotRefresh: true, priorRows: prior.rows },
           );
           outcomes.push({ id: row.id, ...result });
         } catch (error) {
@@ -140,7 +186,7 @@ Deno.serve(async (request) => {
       }
     }),
   );
-  if (!dryRun)
+  if (!dryRun) {
     await db.execute({
       sql: "INSERT INTO catalogue_meta(key,value) VALUES('worker_last_run',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
       args: [
@@ -151,9 +197,11 @@ Deno.serve(async (request) => {
         }),
       ],
     });
+  }
   return Response.json({
     dryRun,
     outcomes: dryRun ? outcomes : undefined,
+    publicationPending: !dryRun,
     checked: outcomes.length,
     failed: outcomes.filter((x) => x.error).length,
   });

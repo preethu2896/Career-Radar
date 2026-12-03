@@ -1,29 +1,42 @@
-# Capacity checks and disabled update preparation
+# Capacity and disabled update operations
 
-No production job records may be changed by these tools. `capacity-queries.mts` and `capacity-load.mts` reject non-localhost endpoints and use a dummy local token. The caller must supply a real restored backup, its derived schema/indexes, and an explicit scenario clock. Do not load production environment files for these commands.
+See [measured report](capacity-report-20261203-hot.md) and its 200-path JSON artifacts. Production browsing uses eligible-only hot tables. Historical descriptions never enter list/FTS queries.
 
-- `node --import tsx scripts/capacity-queries.mts http://127.0.0.1:18080 <ISO-clock> <output.json>` records provider `rows_read` and EXPLAIN plans for each path. Each request gets a cold count-cache scope. It exits nonzero if any jobs-table SCAN, read count above 100, or execution failure occurs. Readiness metadata is included; guarded short/symbol searches bypass it. A timed-out query has only a known partial read count and fails.
-- `node --import tsx scripts/capacity-load.mts http://127.0.0.1:18080 <ISO-clock> <public-snapshot.json.gz> <output.json>` runs autocannon for 30 seconds at 20 connections with a rotating 60/25/10/5 mix. The actual received mix and true cache-HIT headers are counted. Client response-time samples supply p95. Pending SQL is allowed to drain; unknown query charges prevent a budget pass.
-- The monthly target is 1,000 daily users × 10 requests × 30 days = 300,000 requests. A pass requires less than 125,000,000 reads, 25% of a 500,000,000 allowance. The report includes both short-run scaling and hourly reloading of its shared working set; cached burst numbers alone are not a monthly proof. It is not a guarantee for more unique query keys or a production latency result.
+## Local checks and rebuild
 
-The public fallback snapshot is separate from the raw private backup. Export it from a local copy using `export-public-snapshot.mts`. The exporter uses a field allowlist, excludes employer destinations and contacts, and includes only current OPEN jobs. Job freshness is checked again when the snapshot is served. `CATALOGUE_FALLBACK_URL` is server-only and points to private Blob storage. Never point it at the raw backup. Paid access checks are never cached or served from a snapshot.
+Use a local libSQL server restored from the real archive. Never load production credentials for these commands. The scripts reject remote endpoints.
 
-Public API results use one-hour shared caching, capped by each job's remaining 72-hour eligibility. HTML routes are static SPA shells, not ISR pages. Repeat data requests can reuse the CDN/worker response without Turso. `X-Catalogue-Rows-Read` reports exact successful origin reads; `X-Catalogue-Cache` distinguishes worker HIT/MISS/FALLBACK. A Vercel CDN HIT has zero new origin reads even if the cached response still contains the original origin-read header. Missing/error measurements must be reported as unknown, not zero.
+```powershell
+node --import tsx scripts/rebuild-public-catalogue.mts --endpoint http://127.0.0.1:18080 --output rebuild.json
+node --import tsx scripts/capacity-queries.mts http://127.0.0.1:18080 <ISO-clock> queries.json 21
+node --import tsx scripts/capacity-load.mts http://127.0.0.1:18080 <ISO-clock> load.json
+```
 
-## Backup retention
+Rebuild is one-command, transactional and idempotent. --clock fixes time. --local-scenario 5000 (also 20000/50000) explicitly simulates freshness of real archive rows locally; never publish stress scenarios. Query checks measure provider rows_read, bytes and EXPLAIN plans. Failure: >100 reads or historical job scans. Signed cursor depth is 20; nonzero offsets are rejected.
 
-`node --env-file=.env.backup.local scripts/retain-catalogue-backups.mjs` previews keep-last-seven retention. `--apply` prunes only older matching `catalogue-backups/<id>/catalogue.jsonl.gz` objects after checking the newest retained object. It never touches jobs, probes or public snapshots. Run it after a newly verified backup; no retention cron is installed. Seven current-sized copies need 4,800,724,656 bytes. The current 1 GB free Blob allowance cannot hold that set, so a larger off-Turso backup store is a readiness requirement. No upgrade or deletion was performed.
+Shared public cache TTL is 12h, capped by expiry, with authenticated tag purge after explicit whole-cycle finalization. Browser reuse is at most 30s. HTML is a static SPA, not ISR. Snapshot fallback handles 429/outage. The exporter is hot-only and rejects >10 MB compressed output; large fallback snapshots still need sharding.
 
-## Updates remain disabled
+## Backups
 
-`catalogue/update-plan.json` describes 00:00 and 12:00 UTC targets, not an installed schedule. Both `CATALOGUE_UPDATES_ENABLED=false` and `CATALOGUE_UPDATES_KILL_SWITCH=true` are set in the hosted worker. No cron/workflow schedule was added.
+The historical archive remains private off Turso indefinitely. Do not re-upload or purge it. Rolling backups contain only hot jobs/details/companies, membership sets/state/sequence and public metadata.
 
-For a real employer feed dry run, use:
+```powershell
+node --import tsx scripts/backup-hot-catalogue.mts --endpoint http://127.0.0.1:18080 --output C:/private/hot.jsonl.gz
+node --import tsx scripts/restore-hot-backup.mts C:/private/hot.jsonl.gz
+node --env-file=.env.backup.local --import tsx scripts/store-hot-backup.mts C:/private/hot.jsonl.gz
+node --env-file=.env.backup.local scripts/retain-catalogue-backups.mjs
+```
 
-`node --import tsx scripts/catalogue-crawl-dry-run.mts --dry-run --db <local.sqlite> --source <source-id>`
+Restore creates a new scratch SQLite file, verifies checksum/integrity/counts and writes the report required by uploader. Initial bounded publication also captures a complete SQL-replay hot backup without a second scan. Retention previews by default; --apply prunes only older catalogue-hot-backups/<id>/catalogue.jsonl.gz objects, keeping seven. Historical catalogue-backups/ is excluded. Seven 50k backups plus history exceed the current free 1 GB storage. No upgrade or charge was enabled.
 
-The database opens read-only. It fetches a complete ATS feed, checks plausibility and compares hashes/IDs, printing would-add, would-close, would-update, unchanged and first-missing counts. Remote worker `dryRun=1` also bypasses leases, throttle metadata, error updates, writer calls and worker metadata writes. Never invoke the normal production update path during a capacity audit.
+## Updates remain off
 
-Zero results, failed crawls, duplicate IDs or a drop greater than 50% require review. Missing jobs close only after two successful missing checks. Source refresh targets are 12 hours, but the worker claims only two sources at a time: whole-queue coverage/runtime must be tested before any twice-daily dispatcher is armed.
+Keep CATALOGUE_UPDATES_ENABLED=false, CATALOGUE_UPDATES_KILL_SWITCH=true and CATALOGUE_UPDATE_BUDGET_CERTIFIED=false/unset. update-plan.json is preparation, not a schedule. Ingest defers hot publication until explicit ?finalize=1, which rebuilds once at cycle end and purges the tag. Do not invoke a normal/finalize production crawl during an audit.
 
-Usage thresholds are tested at 250 million (50%) and 400 million (80%). `catalogue-usage-alerts.mts --rows-read <provider-observed-total>` emits structured alerts; the worker can log thresholds using `TURSO_MONTHLY_ROWS_READ`. A current provider usage feed/monitor still needs wiring before enabling updates. These are not live email alerts, and no notification schedule was created.
+```powershell
+node --import tsx scripts/catalogue-crawl-dry-run.mts --dry-run --db C:/private/restored.sqlite --source <source-id>
+```
+
+Dry run opens the DB read-only, fetches/diffs and prints would-add/update/close/unchanged. Failed or zero feeds, duplicate IDs and >50% drops require review. Closure requires two successful missing checks. Source expiry hides jobs immediately on reads; explicit maintenance prunes HOT rows only, retaining historical jobs. Disabled updates can eventually leave no fresh jobs; snapshots must not revive stale ones.
+
+Before arming: measure full changed-source queue/read/write costs, provide sufficient private storage and large snapshot shards, verify hosted purge, and configure a complete usage ledger plus real alert delivery. See [usage-alerts.md](usage-alerts.md). No schedule was installed.

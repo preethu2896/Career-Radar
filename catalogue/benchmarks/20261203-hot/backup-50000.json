@@ -1,0 +1,19 @@
+{
+  "kind": "eligible-hot-only",
+  "counts": {
+    "public_jobs": 50000,
+    "public_job_details": 50000,
+    "public_companies": 7861,
+    "public_sets": 170222,
+    "public_catalogue_state": 1,
+    "public_rowid_sequence": 1,
+    "catalogue_meta": 5
+  },
+  "bytes": 127132629,
+  "checksum": "9967abdc80ceeb6dd772520d4096b7a027c3e0256f99b7ae7cff977001a6283f",
+  "rowsRead": 278106,
+  "rowsWritten": 0,
+  "sevenCopies": 889928403,
+  "productionRequests": 0,
+  "exportOnly": true
+}

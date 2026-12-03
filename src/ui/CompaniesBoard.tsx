@@ -20,6 +20,7 @@ type Props = {
   server?:
     | {
         countsReady?: boolean;
+        hasMore?: boolean;
         total: number;
         all: number;
         added: number;
@@ -467,7 +468,9 @@ export function CompaniesBoard(p: Props) {
                 ))}
               </div>
               {(
-                p.server ? total > p.rows.length : filtered.length > p.limit
+                p.server
+                  ? total > p.rows.length && p.server.hasMore !== false
+                  : filtered.length > p.limit
               ) ? (
                 <button
                   className="auth-secondary sf-load-more"

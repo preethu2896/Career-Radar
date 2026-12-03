@@ -1,3 +1,4 @@
+import { rebuildPublicCatalogue } from "./publicHotBuilder.ts";
 import { appendJobSearchAliases } from "./catalogueSearch.ts";
 import { compressDescription } from "./descriptionCodec.ts";
 import type { FeedJob } from "./jobFeeds.ts";
@@ -36,13 +37,16 @@ export async function writeCatalogueSnapshot(
   source: CatalogueSource,
   jobs: FeedJob[],
   checkedAt: string,
+  options: { deferHotRefresh?: boolean; priorRows?: any[] } = {},
 ) {
   const ids = new Set(jobs.map((j) => j.source_job_id));
   if (ids.size !== jobs.length) throw Error("DUPLICATE_SOURCE_ID");
-  const prior = await db.execute({
-    sql: "SELECT id,company_id,source_job_id,content_hash,company_slug,role_slug,first_seen_at,published_at,status FROM catalogue_jobs WHERE source_id=?",
-    args: [source.id],
-  });
+  const prior = options.priorRows
+    ? { rows: options.priorRows }
+    : await db.execute({
+        sql: "SELECT id,company_id,source_job_id,content_hash,company_slug,role_slug,first_seen_at,published_at,status FROM catalogue_jobs WHERE source_id=?",
+        args: [source.id],
+      });
   const known = new Map(
     prior.rows.map((r: any) => [String(r.source_job_id), r]),
   );
@@ -164,10 +168,7 @@ export async function writeCatalogueSnapshot(
     sql: "UPDATE catalogue_sources SET last_success_at=?,last_error=NULL,next_due_at=?,lease_owner=NULL,lease_expires_at=NULL,snapshot_count=?,posted_1d=?,posted_7d=?,posted_30d=?,sample_location=? WHERE id=?",
     args: [
       checkedAt,
-      new Date(
-        Date.parse(checkedAt) +
-          43200000,
-      ).toISOString(),
+      new Date(Date.parse(checkedAt) + 43200000).toISOString(),
       jobs.length,
       posted(1),
       posted(7),
@@ -205,6 +206,14 @@ export async function writeCatalogueSnapshot(
     }
     await tx.commit();
     invalidateCatalogueReadCache(db);
+    const hot = await db.execute({
+      sql: "SELECT value FROM catalogue_meta WHERE key='public_model'",
+    });
+    if (!options.deferHotRefresh && hot.rows[0]?.value === "eligible-public-v1")
+      await rebuildPublicCatalogue(db, {
+        sourceId: source.id,
+        now: new Date(checkedAt),
+      });
   } catch (error) {
     await tx.rollback();
     throw error;

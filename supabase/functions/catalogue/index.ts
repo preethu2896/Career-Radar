@@ -9,8 +9,6 @@ import {
 import { catalogueCorsHeaders } from "../_shared/catalogueCors.ts";
 import { publicCatalogueView } from "../_shared/catalogueVisibility.ts";
 import { catalogueAccess } from "../_shared/catalogueAccess.ts";
-import { enrichGreenhouseRole } from "../_shared/roleSourceDetails.ts";
-import { createClient } from "npm:@libsql/client@0.18.0/web";
 import { catalogueRead } from "../_shared/publicCatalogue.ts";
 const headers = {
   ...catalogueCorsHeaders,
@@ -65,7 +63,7 @@ Deno.serve(async (request) => {
     });
   const cacheKey =
     request.method === "GET" ? publicCatalogueCacheKey(url) : null;
-  const cached = cache.get(cacheKey);
+  const cached = null; // Shared CDN owns caching; no cross-worker stale LRU after tag purge.
   if (cached)
     return new Response(cached, {
       headers: { ...headers, "x-catalogue-rows-read": "0" },
@@ -84,10 +82,11 @@ Deno.serve(async (request) => {
     try {
       db = meteredCatalogueReader(dbUrl, token);
       const state = await db.execute(
-        "SELECT key,value FROM catalogue_meta WHERE key IN ('import_state','read_model','filter_counts','search_aliases')",
+        "SELECT key,value FROM catalogue_meta WHERE key IN ('public_model','public_generation')",
       );
       const ready = state.rows.some(
-        (row) => row.key === "import_state" && row.value === "ready",
+        (row) =>
+          row.key === "public_model" && row.value === "eligible-public-v1",
       );
       if (!ready)
         return new Response(
@@ -101,12 +100,27 @@ Deno.serve(async (request) => {
             headers,
           },
         );
-      if (url.searchParams.get("action") === "access")
-        return await catalogueAccess(request, db, url);
+      if (url.searchParams.get("action") === "access") {
+        const response = await catalogueAccess(request, db, url);
+        console.log(
+          JSON.stringify({
+            event: "catalogue_read_usage",
+            at: new Date().toISOString(),
+            requestId: crypto.randomUUID(),
+            action: "access",
+            rowsRead: db.rowsRead,
+            statements: db.statements,
+          }),
+        );
+        return response;
+      }
       const data: any = await catalogueRead(
         {
           execute: (statement) => db.execute(statement),
           cacheScope: sharedReadScope,
+          publicGeneration: state.rows.find(
+            (row) => row.key === "public_generation",
+          )?.value as string | undefined,
           searchAliases: state.rows.some(
             (row) =>
               row.key === "search_aliases" && row.value === "skill-aliases-v1",
@@ -121,17 +135,6 @@ Deno.serve(async (request) => {
         },
         url,
       );
-      if (data.job && data.job.status === "OPEN" && !data.job.description) {
-        const source = await db.execute({
-          sql: "SELECT s.provider,s.board_slug,j.source_job_id FROM catalogue_jobs j JOIN catalogue_sources s ON s.id=j.source_id WHERE j.id=?",
-          args: [data.job.id],
-        });
-        if (source.rows[0])
-          data.job = await enrichGreenhouseRole(
-            data.job,
-            source.rows[0] as any,
-          );
-      }
       const text = JSON.stringify(publicCatalogueView(data));
       cache.set(
         cacheKey,
@@ -141,13 +144,19 @@ Deno.serve(async (request) => {
       console.log(
         JSON.stringify({
           event: "catalogue_read_usage",
+          at: new Date().toISOString(),
+          requestId: crypto.randomUUID(),
           action: url.searchParams.get("action") ?? "jobs",
           rowsRead: db.rowsRead,
           statements: db.statements,
         }),
       );
       return new Response(text, {
-        headers: { ...headers, "x-catalogue-rows-read": String(db.rowsRead) },
+        headers: {
+          ...headers,
+          "x-catalogue-rows-read": String(db.rowsRead),
+          "x-catalogue-statements": String(db.statements),
+        },
       });
     } catch (error) {
       const message = error instanceof Error ? error.message : "UNKNOWN";
@@ -162,6 +171,8 @@ Deno.serve(async (request) => {
           event: "catalogue_read_error",
           code,
           knownRowsRead: db?.rowsRead ?? 0,
+          measurement: "partial",
+          at: new Date().toISOString(),
         }),
       );
       const failureHeaders = {
@@ -181,9 +192,12 @@ Deno.serve(async (request) => {
       }
       const known =
         error instanceof Error &&
-        ["INVALID_QUERY", "UNKNOWN_ACTION"].includes(error.message);
+        ["INVALID_QUERY", "UNKNOWN_ACTION", "CURSOR_EXPIRED"].includes(
+          error.message,
+        );
       return new Response(
         JSON.stringify({
+          ...(message === "CURSOR_EXPIRED" ? { code: "CURSOR_EXPIRED" } : {}),
           ...(blocked ? { code: "CATALOGUE_READS_BLOCKED" } : {}),
           error: blocked
             ? "The jobs and companies catalogue is temporarily unavailable. Please try again later."

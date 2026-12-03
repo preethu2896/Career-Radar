@@ -7,10 +7,14 @@ export function meteredCatalogueReader(
   const endpoint = new URL(url.replace(/^libsql:/, "https:"));
   endpoint.pathname = "/v2/pipeline";
   let reads = 0,
-    statements = 0;
+    statements = 0,
+    bytes = 0;
   return {
     get rowsRead() {
       return reads;
+    },
+    get responseBytes() {
+      return bytes;
     },
     get statements() {
       return statements;
@@ -53,7 +57,9 @@ export function meteredCatalogueReader(
         throw Object.assign(Error("CATALOGUE_HTTP_" + r.status), {
           code: r.status === 429 ? "BLOCKED" : "UPSTREAM",
         });
-      const body = await r.json(),
+      const rawBody = await r.text();
+      bytes += new TextEncoder().encode(rawBody).length;
+      const body = JSON.parse(rawBody),
         response = body.results?.[0];
       if (response?.type !== "ok")
         throw Object.assign(Error("CATALOGUE_SQL_FAILED"), {

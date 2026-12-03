@@ -10,6 +10,15 @@
   "rejectZeroResults": true,
   "rejectDropOverPercent": 50,
   "missingSuccessfulChecksBeforeClose": 2,
-  "readAlertsPercent": [50, 80],
-  "requiresBeforeArming": ["all query budgets pass", "monthly projection below 125000000", "usage feed configured", "source queue coverage/time test", "backup storage fits seven copies"]
+  "readAlertsPercent": [50, 80, 95],
+  "requiresBeforeArming": [
+    "all query budgets pass",
+    "monthly projection below 125000000",
+    "usage feed configured",
+    "source queue coverage/time test",
+    "backup storage fits seven copies",
+    "full changed-source ingest/finalize cycle measured",
+    "private large snapshot shards tested"
+  ],
+  "budgetCertified": false
 }

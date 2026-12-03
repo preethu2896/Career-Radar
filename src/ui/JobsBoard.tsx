@@ -49,6 +49,7 @@ type Props = {
         locations: string[];
         loadingMore: boolean;
         onMore: () => void;
+        hasMore?: boolean;
       }
     | undefined;
   dashboard?: boolean;
@@ -704,7 +705,11 @@ export function JobsBoard({
                   />
                 ))}
               </div>
-              {(server ? total > visible.length : visible.length > limit) ? (
+              {(
+                server
+                  ? total > visible.length && server.hasMore !== false
+                  : visible.length > limit
+              ) ? (
                 <button
                   className="auth-secondary sf-load-more"
                   disabled={server?.loadingMore}

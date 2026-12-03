@@ -28,3 +28,33 @@ await build({
     },
   },
 });
+
+await build({
+  configFile: false,
+  publicDir: false,
+  build: {
+    target: "node24",
+    ssr: "server/catalogueCachePurge.ts",
+    outDir: "api",
+    emptyOutDir: false,
+    minify: false,
+    rollupOptions: {
+      output: { entryFileNames: "catalogue-purge.mjs", format: "es" },
+    },
+  },
+});
+
+await build({
+  configFile: false,
+  publicDir: false,
+  build: {
+    target: "node24",
+    ssr: "server/catalogueAlertEndpoint.ts",
+    outDir: "api",
+    emptyOutDir: false,
+    minify: false,
+    rollupOptions: {
+      output: { entryFileNames: "catalogue-alerts.mjs", format: "es" },
+    },
+  },
+});

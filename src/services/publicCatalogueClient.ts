@@ -53,6 +53,8 @@ export async function catalogueRequest<T>(
         : { signal: requestSignal, headers: { accept: "application/json" } },
     );
     if (!response.ok) {
+      if (response.status === 400 && values.cursor)
+        throw Error("CATALOGUE_CURSOR_EXPIRED");
       let blocked = false;
       try {
         blocked = (await response.json()).code === "CATALOGUE_READS_BLOCKED";
@@ -67,7 +69,7 @@ export async function catalogueRequest<T>(
     responseCache.set(
       cacheKey,
       JSON.stringify(value),
-      publicCatalogueCacheAge(action, value),
+      Math.min(30000, publicCatalogueCacheAge(action, value)),
     );
     return value;
   } catch (error) {
@@ -81,6 +83,7 @@ export type PublicJobPage = {
   total: number;
   postedCounts: Record<string, number>;
   remoteTotal?: number;
+  nextCursor?: string | null;
   searchNotice?: string;
 };
 export type PublicFacets = {
@@ -112,12 +115,12 @@ export function catalogueFacets() {
 }
 export const catalogueJobs = (
   filters: JobFilters,
-  offset = 0,
+  cursor: string | null = null,
   signal?: AbortSignal,
 ) =>
   catalogueRequest<PublicJobPage>(
     "jobs",
-    { ...filters, offset, limit: 24 },
+    { ...filters, cursor: cursor ?? undefined, limit: 24 },
     signal,
   );
 export const catalogueCompany = (path: string) =>

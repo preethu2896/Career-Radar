@@ -1,0 +1,9 @@
+{
+  "kind": "eligible-hot-only",
+  "restorePassed": true,
+  "restoreMs": 160140,
+  "restoredBytes": 461139968,
+  "bytes": 127132629,
+  "sha256": "9967abdc80ceeb6dd772520d4096b7a027c3e0256f99b7ae7cff977001a6283f",
+  "productionRequests": 0
+}
