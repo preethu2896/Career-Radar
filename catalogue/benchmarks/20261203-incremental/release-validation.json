@@ -1,0 +1,26 @@
+{
+  "tests": 625,
+  "testFiles": 83,
+  "testsPassed": true,
+  "backendBuildPassed": true,
+  "frontendBuildPassed": true,
+  "frontendChanged": false,
+  "stagedSecretScanPassed": true,
+  "frontendSecretScanPassed": true,
+  "hostedTelegramTest": {
+    "delivered": true,
+    "channel": "telegram",
+    "monthlyClaimsChanged": false
+  },
+  "hostedCatalogueRequests": 8,
+  "disabledWorkerChecks": 1,
+  "zeroReadHostedLedgerChecks": 3,
+  "hostedTelegramChecks": 1,
+  "totalHostedFunctionChecks": 13,
+  "productionTursoReads": 67,
+  "productionJobsChanged": 0,
+  "automaticUpdatesEnabled": false,
+  "cronInstalled": false,
+  "archiveMoved": false,
+  "archiveBlockedReason": "Private R2/B2 storage configuration not supplied"
+}

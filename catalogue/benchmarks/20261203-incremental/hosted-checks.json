@@ -1,0 +1,164 @@
+{
+  "at": "2026-12-03T16:06:44.284Z",
+  "commit": "0ca761d3454c2570585a7a77b8686bdd4479cce2",
+  "deploymentState": "READY",
+  "configuredRegions": [
+    "bom1"
+  ],
+  "requests": [
+    {
+      "name": "list",
+      "status": 200,
+      "ms": 3808,
+      "cache": "MISS",
+      "catalogueCache": "MISS",
+      "rowsReadHeader": "48",
+      "chargedRowsRead": 48,
+      "statements": "3",
+      "execution": "bom1::bom1::bnjsm-1796313944280-27f1bd5ca05d",
+      "supabaseRegion": null,
+      "cacheControl": "no-store",
+      "cdnControl": null,
+      "keys": [
+        "rows",
+        "total",
+        "postedCounts",
+        "nextCursor",
+        "maxPages",
+        "modelVersion",
+        "generation",
+        "validUntil"
+      ]
+    },
+    {
+      "name": "list repeat",
+      "status": 200,
+      "ms": 278,
+      "cache": "HIT",
+      "catalogueCache": "MISS",
+      "rowsReadHeader": "48",
+      "chargedRowsRead": 0,
+      "statements": "3",
+      "execution": "bom1::bom1::lhpng-1796313948029-3a40424db17a",
+      "supabaseRegion": null,
+      "cacheControl": "no-store",
+      "cdnControl": null,
+      "keys": [
+        "rows",
+        "total",
+        "postedCounts",
+        "nextCursor",
+        "maxPages",
+        "modelVersion",
+        "generation",
+        "validUntil"
+      ]
+    },
+    {
+      "name": "direct region check",
+      "status": 200,
+      "ms": 304,
+      "cache": null,
+      "catalogueCache": null,
+      "rowsReadHeader": "6",
+      "chargedRowsRead": 6,
+      "statements": "2",
+      "execution": null,
+      "supabaseRegion": "ap-south-1",
+      "cacheControl": "no-store",
+      "cdnControl": null,
+      "keys": [
+        "rows",
+        "total",
+        "postedCounts",
+        "nextCursor",
+        "maxPages",
+        "modelVersion",
+        "generation",
+        "validUntil"
+      ]
+    },
+    {
+      "name": "list cached for point IDs",
+      "status": 200,
+      "ms": 232,
+      "cache": "HIT",
+      "rowsReadHeader": "48",
+      "chargedRowsRead": 0,
+      "execution": "bom1::bom1::22bvp-1796314001045-2338b129e39b",
+      "keys": [
+        "rows",
+        "total",
+        "postedCounts",
+        "nextCursor",
+        "maxPages",
+        "modelVersion",
+        "generation",
+        "validUntil"
+      ]
+    },
+    {
+      "name": "job",
+      "status": 200,
+      "ms": 616,
+      "cache": "MISS",
+      "rowsReadHeader": "7",
+      "chargedRowsRead": 7,
+      "execution": "bom1::bom1::22bvp-1796314001124-b4664580e2d2",
+      "keys": [
+        "job",
+        "validUntil"
+      ]
+    },
+    {
+      "name": "job repeat",
+      "status": 200,
+      "ms": 59,
+      "cache": "HIT",
+      "rowsReadHeader": "7",
+      "chargedRowsRead": 0,
+      "execution": "bom1::bom1::grrk7-1796314001752-9e5423d7426d",
+      "keys": [
+        "job",
+        "validUntil"
+      ]
+    },
+    {
+      "name": "company",
+      "status": 200,
+      "ms": 103,
+      "cache": "MISS",
+      "rowsReadHeader": "6",
+      "chargedRowsRead": 6,
+      "execution": "bom1::bom1::j8r42-1796314001798-a34a2a1cd2cd",
+      "keys": [
+        "company",
+        "validUntil"
+      ]
+    },
+    {
+      "name": "company repeat",
+      "status": 200,
+      "ms": 228,
+      "cache": "HIT",
+      "rowsReadHeader": "6",
+      "chargedRowsRead": 0,
+      "execution": "bom1::bom1::l7sm8-1796314001969-07dcce70227a",
+      "keys": [
+        "company",
+        "validUntil"
+      ]
+    }
+  ],
+  "productionBrowseRequests": 8,
+  "productionTursoReads": 67,
+  "measurementKnown": true,
+  "ledgerBefore": 8040000,
+  "ledgerAfter": 8040067,
+  "ledgerDelta": 67,
+  "ledgerIncomplete": false,
+  "updatesDisabled": true,
+  "updateCheckStatus": 423,
+  "updateCheckTursoReads": 0,
+  "productionJobsChanged": 0
+}

@@ -4,7 +4,7 @@
 
 Production updates remain OFF. Kill switch remains ON. Budget certification remains false. No cron/automatic dispatcher was installed and no production job/company/source content was changed. Jobs and companies stay in Turso; only small operational usage counters were added privately in Supabase.
 
-**R2 archive move is not complete:** credentials/bucket setup are still missing. The verified historical copy remains in private Blob and was not deleted. Do not enable the ramp until the archive move and remaining hosted checks pass.
+**R2 archive move is not complete:** credentials/bucket setup are still missing. The verified historical copy remains in private Blob and was not deleted. Do not enable the ramp until the archive move passes.
 
 ## Incremental hot model and backup costs
 
@@ -102,18 +102,18 @@ One-time initial bootstrap/setup is extra; it must not repeat per cycle. These p
 
 ## Region and cold latency
 
-Vercel project metadata confirmed **iad1 (Virginia)**; Turso is **aws-ap-south-1 (Mumbai)**. vercel.json now selects **bom1 (Mumbai)**. Hosted verification is recorded separately after deployment. The local 5k read test has no shared decoded-index cache and includes readiness metadata. Five samples/path:
+Vercel project metadata confirmed **iad1 (Virginia)**; Turso is **aws-ap-south-1 (Mumbai)**. vercel.json now selects **bom1 (Mumbai)**. The deployed Vercel metadata and execution headers confirmed bom1; the direct Supabase response confirmed ap-south-1. See hosted-checks.json. The local 5k read test has no shared decoded-index cache and includes readiness metadata. Five samples/path:
 
 | Path | p95 ms (five samples) | Max reads | <1.5s |
 |---|---:|---:|---|
-| list | 620 | 59 | PASS |
-| company-sorted list | 853 | 59 | PASS |
-| filter | 402 | 60 | PASS |
-| search | 507 | 60 | PASS |
-| job | 67 | 12 | PASS |
-| company | 48 | 11 | PASS |
+| list | 551 | 59 | PASS |
+| company-sorted list | 382 | 59 | PASS |
+| filter | 342 | 60 | PASS |
+| search | 337 | 60 | PASS |
+| job | 63 | 12 | PASS |
+| company | 47 | 11 | PASS |
 
-Packing shared source clocks reduced a cold list response from about 776 KB to 502 KB. Scoped job/company freshness reads avoid downloading the entire clock map. An earlier uncompressed run had 2.7s/2.1s list outliers; those are retained in the evidence rather than hidden. The final local default-list p95 was 620 ms; this is not a production 5k load test. The full 50-path cold query suite passed with maximum 61 reads and no historical job scans.
+Packing shared source clocks reduced a cold list response from about 776 KB to 502 KB. Scoped job/company freshness reads avoid downloading the entire clock map. An earlier uncompressed run had 2.7s/2.1s list outliers; those are retained in the evidence rather than hidden. The final local default-list p95 was 551 ms; this is not a production 5k load test. The full 50-path cold query suite passed with maximum 61 reads and no historical job scans.
 
 ## Backups and remaining storage step
 
@@ -129,4 +129,18 @@ Telegram credentials were saved only to gitignored .env.local and encrypted Verc
 
 The purge outbox is committed with publication. Failures are retained with backoff and an alert; success alone removes the work. An explicit admin retry command works with update gates OFF. No retry cron was installed.
 
-**Do not arm updates yet.** Finish the R2 archive move, verify hosted region/live-ledger evidence, review the final commit and execute the owner-controlled 3-source / 3-day ramp in ramp-plan.md. Then 10, then 50, each after clean measured cycles. No automatic enabling is performed by this change.
+**Do not arm updates yet.** Finish the R2 archive move, investigate the hosted first-cold latency failure, review the final commit and execute the owner-controlled 3-source / 3-day ramp in ramp-plan.md. Then 10, then 50, each after clean measured cycles. No automatic enabling is performed by this change.
+
+## Final hosted checks and remaining failure
+
+Vercel and both Supabase functions deployed successfully. Eight light browse requests plus one disabled-worker check, three zero-read hosted-ledger checks and one Telegram test totalled 13 hosted function requests. **Production Turso reads: 67**, exactly matched by the live ledger increase from 8,040,000 to 8,040,067. No production job changes and no production load test. The worker returned 423 / disabled before any SQL.
+
+| Hosted path | First measured ms | Reads | Repeat ms | Repeat reads | Status |
+|---|---:|---:|---:|---:|---|
+| list | 3808 | 48 | 278 | 0 | First hosted cold request FAILS <1.5s |
+| job | 616 | 7 | 59 | 0 | PASS for these samples |
+| company | 103 | 6 | 228 | 0 | PASS for these samples |
+
+All three repeated paths were CDN HITs. Vercel consumes its CDN-specific cache header, so its absence on the browser response is not a missing-cache failure; actual HIT behaviour and zero additional origin reads were checked. This tiny sample does not prove a >90% production cache hit ratio or hosted p95. Current production has 21 eligible jobs, not the isolated 5k stress fixture. The regional mismatch is fixed, but the 3.8s first request means a fully cold hosted request is **not certified**. Proposed next fix: trace the first origin hop and startup time, then measure a prepublished, freshness-bounded public snapshot for default browse to avoid serial function/database startup. Do not claim that proposal fixed until measured.
+
+625 tests in 83 files passed; TypeScript/API and frontend production builds passed. Secret scans of staged source and frontend output passed. Hosted Telegram --test delivered; Resend remains unconfigured by choice. Private R2 archive migration and its remote restore proof remain blocked on storage setup. The owner-controlled ramp has not started.
