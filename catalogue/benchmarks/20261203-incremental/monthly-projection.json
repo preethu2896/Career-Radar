@@ -1,0 +1,116 @@
+{
+  "monthlyRuns": 60,
+  "dailyBackups": 30,
+  "eligibleCap": 5000,
+  "models": [
+    {
+      "sources": 10,
+      "changedJobsPerCycle": 0,
+      "projectedReadsPerCycle": 206,
+      "projectedDailyBackupReads": 26,
+      "projectedMaintenanceMonthly": 13140,
+      "monthlyServingAllowance": 30000000,
+      "conservativeExistingBaseline": 8040000,
+      "projectedTotalReads": 38053140,
+      "ceiling": 125000000,
+      "pass": true
+    },
+    {
+      "sources": 10,
+      "changedJobsPerCycle": 50,
+      "projectedReadsPerCycle": 6462,
+      "projectedDailyBackupReads": 63,
+      "projectedMaintenanceMonthly": 389610,
+      "monthlyServingAllowance": 30000000,
+      "conservativeExistingBaseline": 8040000,
+      "projectedTotalReads": 38429610,
+      "ceiling": 125000000,
+      "pass": true
+    },
+    {
+      "sources": 10,
+      "changedJobsPerCycle": 500,
+      "projectedReadsPerCycle": 62334,
+      "projectedDailyBackupReads": 63,
+      "projectedMaintenanceMonthly": 3741930,
+      "monthlyServingAllowance": 30000000,
+      "conservativeExistingBaseline": 8040000,
+      "projectedTotalReads": 41781930,
+      "ceiling": 125000000,
+      "pass": true
+    },
+    {
+      "sources": 50,
+      "changedJobsPerCycle": 0,
+      "projectedReadsPerCycle": 986,
+      "projectedDailyBackupReads": 106,
+      "projectedMaintenanceMonthly": 62340,
+      "monthlyServingAllowance": 30000000,
+      "conservativeExistingBaseline": 8040000,
+      "projectedTotalReads": 38102340,
+      "ceiling": 125000000,
+      "pass": true
+    },
+    {
+      "sources": 50,
+      "changedJobsPerCycle": 50,
+      "projectedReadsPerCycle": 11242,
+      "projectedDailyBackupReads": 144,
+      "projectedMaintenanceMonthly": 678840,
+      "monthlyServingAllowance": 30000000,
+      "conservativeExistingBaseline": 8040000,
+      "projectedTotalReads": 38718840,
+      "ceiling": 125000000,
+      "pass": true
+    },
+    {
+      "sources": 50,
+      "changedJobsPerCycle": 500,
+      "projectedReadsPerCycle": 103114,
+      "projectedDailyBackupReads": 144,
+      "projectedMaintenanceMonthly": 6191160,
+      "monthlyServingAllowance": 30000000,
+      "conservativeExistingBaseline": 8040000,
+      "projectedTotalReads": 44231160,
+      "ceiling": 125000000,
+      "pass": true
+    },
+    {
+      "sources": 200,
+      "changedJobsPerCycle": 0,
+      "projectedReadsPerCycle": 3911,
+      "projectedDailyBackupReads": 406,
+      "projectedMaintenanceMonthly": 246840,
+      "monthlyServingAllowance": 30000000,
+      "conservativeExistingBaseline": 8040000,
+      "projectedTotalReads": 38286840,
+      "ceiling": 125000000,
+      "pass": true
+    },
+    {
+      "sources": 200,
+      "changedJobsPerCycle": 50,
+      "projectedReadsPerCycle": 29167,
+      "projectedDailyBackupReads": 450,
+      "projectedMaintenanceMonthly": 1763520,
+      "monthlyServingAllowance": 30000000,
+      "conservativeExistingBaseline": 8040000,
+      "projectedTotalReads": 39803520,
+      "ceiling": 125000000,
+      "pass": true
+    },
+    {
+      "sources": 200,
+      "changedJobsPerCycle": 500,
+      "projectedReadsPerCycle": 256039,
+      "projectedDailyBackupReads": 450,
+      "projectedMaintenanceMonthly": 15375840,
+      "monthlyServingAllowance": 30000000,
+      "conservativeExistingBaseline": 8040000,
+      "projectedTotalReads": 53415840,
+      "ceiling": 125000000,
+      "pass": true
+    }
+  ],
+  "notA200SourceLiveCrawl": true
+}

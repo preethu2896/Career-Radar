@@ -133,3 +133,45 @@ export async function runReadAlerts(
     }
   return delivered;
 }
+
+export async function deliverOperationalAlert(
+  message: string,
+  env: Record<string, string | undefined>,
+  fetcher: typeof fetch = fetch,
+) {
+  const text = message.slice(0, 1200);
+  if (env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) {
+    try {
+      const r = await fetcher(
+        `https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`,
+        {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID, text }),
+          signal: AbortSignal.timeout(10000),
+        },
+      );
+      if (r.ok && (await r.json()).ok) return "telegram";
+    } catch {}
+  }
+  if (env.RESEND_API_KEY && env.ALERT_EMAIL_TO) {
+    try {
+      const r = await fetcher("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          authorization: "Bearer " + env.RESEND_API_KEY,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({
+          from: env.ALERT_EMAIL_FROM || "CareerRadar <onboarding@resend.dev>",
+          to: [env.ALERT_EMAIL_TO],
+          subject: "CareerRadar operational alert",
+          text,
+        }),
+        signal: AbortSignal.timeout(10000),
+      });
+      if (r.ok) return "resend";
+    } catch {}
+  }
+  throw Error("OPERATIONAL_ALERT_DELIVERY_FAILED");
+}

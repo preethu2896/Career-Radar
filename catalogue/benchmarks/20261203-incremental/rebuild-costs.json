@@ -1,0 +1,235 @@
+{
+  "localOnly": true,
+  "productionReads": 0,
+  "stages": [
+    {
+      "name": "backup replica bootstrap",
+      "rowsRead": 79012,
+      "rowsWritten": 0,
+      "ms": 33193,
+      "result": {
+        "bootstrap": true,
+        "seq": 60,
+        "scheduled": false
+      }
+    },
+    {
+      "name": "daily backup baseline",
+      "rowsRead": 3,
+      "rowsWritten": 0,
+      "ms": 4684,
+      "result": {
+        "day": "2026-12-07",
+        "patches": 0,
+        "seq": 60,
+        "bytes": 13800295,
+        "checksum": "cc6f464aee1956ee19b70788d024a3d83ee119d66e5717c76ad10708a65b9ff5",
+        "counts": {
+          "public_jobs": 5000,
+          "public_job_details": 5000,
+          "public_companies": 2729,
+          "public_sets": 66062,
+          "public_catalogue_state": 1,
+          "public_rowid_sequence": 1,
+          "catalogue_meta": 6,
+          "public_incremental_state": 1,
+          "public_incremental_runtime": 1,
+          "public_source_checkpoints": 200
+        },
+        "hotOnly": true,
+        "sourceFullScan": false
+      }
+    },
+    {
+      "name": "recovery/initial drain (not unchanged)",
+      "rowsRead": 2,
+      "rowsWritten": 0,
+      "ms": 126,
+      "result": {
+        "changed": 0,
+        "writes": 0,
+        "bootstrap": false
+      }
+    },
+    {
+      "name": "steady unchanged finalize",
+      "rowsRead": 2,
+      "rowsWritten": 0,
+      "ms": 75,
+      "result": {
+        "changed": 0,
+        "writes": 0,
+        "bootstrap": false
+      }
+    },
+    {
+      "name": "1% queue",
+      "rowsRead": 0,
+      "rowsWritten": 100,
+      "ms": 726,
+      "result": {
+        "changedExistingJobs": 50,
+        "noNewJobs": true
+      }
+    },
+    {
+      "name": "1% finalize",
+      "rowsRead": 163,
+      "rowsWritten": 250,
+      "ms": 14566,
+      "result": {
+        "changed": 50,
+        "changedSets": 31,
+        "eligibleJobs": 5000,
+        "bootstrap": false
+      }
+    },
+    {
+      "name": "1% purge",
+      "rowsRead": 3,
+      "rowsWritten": 1,
+      "ms": 45,
+      "result": {
+        "sent": 1,
+        "failed": 0,
+        "pending": 0
+      }
+    },
+    {
+      "name": "1% daily incremental backup",
+      "rowsRead": 8,
+      "rowsWritten": 0,
+      "ms": 13388,
+      "result": {
+        "day": "2026-12-08",
+        "patches": 6,
+        "seq": 66,
+        "bytes": 13800655,
+        "checksum": "c5644ab711cbe8557f1175103c0d4b7b71988ce52b0cd55cc1e1d0f245e500c7",
+        "counts": {
+          "public_jobs": 5000,
+          "public_job_details": 5000,
+          "public_companies": 2729,
+          "public_sets": 66062,
+          "public_catalogue_state": 1,
+          "public_rowid_sequence": 1,
+          "catalogue_meta": 6,
+          "public_incremental_state": 1,
+          "public_incremental_runtime": 1,
+          "public_source_checkpoints": 200
+        },
+        "hotOnly": true,
+        "sourceFullScan": false
+      }
+    },
+    {
+      "name": "10% queue",
+      "rowsRead": 0,
+      "rowsWritten": 1000,
+      "ms": 7948,
+      "result": {
+        "changedExistingJobs": 500,
+        "noNewJobs": true
+      }
+    },
+    {
+      "name": "10% finalize",
+      "rowsRead": 1522,
+      "rowsWritten": 2068,
+      "ms": 22377,
+      "result": {
+        "changed": 500,
+        "changedSets": 31,
+        "eligibleJobs": 5000,
+        "bootstrap": false
+      }
+    },
+    {
+      "name": "10% purge",
+      "rowsRead": 3,
+      "rowsWritten": 1,
+      "ms": 25,
+      "result": {
+        "sent": 1,
+        "failed": 0,
+        "pending": 0
+      }
+    },
+    {
+      "name": "10% daily incremental backup",
+      "rowsRead": 17,
+      "rowsWritten": 0,
+      "ms": 16355,
+      "result": {
+        "day": "2026-12-09",
+        "patches": 15,
+        "seq": 81,
+        "bytes": 13800619,
+        "checksum": "f4bcc31594265c67b34a5ee83c5d01c9ac021ff442f59c191c8b73497307a48c",
+        "counts": {
+          "public_jobs": 5000,
+          "public_job_details": 5000,
+          "public_companies": 2729,
+          "public_sets": 66062,
+          "public_catalogue_state": 1,
+          "public_rowid_sequence": 1,
+          "catalogue_meta": 6,
+          "public_incremental_state": 1,
+          "public_incremental_runtime": 1,
+          "public_source_checkpoints": 200
+        },
+        "hotOnly": true,
+        "sourceFullScan": false
+      }
+    },
+    {
+      "name": "unchanged finalize after changes",
+      "rowsRead": 2,
+      "rowsWritten": 0,
+      "ms": 144,
+      "result": {
+        "changed": 0,
+        "writes": 0,
+        "bootstrap": false
+      }
+    },
+    {
+      "name": "next-day unchanged backup",
+      "rowsRead": 3,
+      "rowsWritten": 0,
+      "ms": 4808,
+      "result": {
+        "day": "2026-12-10",
+        "patches": 0,
+        "seq": 81,
+        "bytes": 13800616,
+        "checksum": "2ec6e9b4afa00a6548795c8455de065aaeab5af4412eb72cbfaf6805cdf0dcc2",
+        "counts": {
+          "public_jobs": 5000,
+          "public_job_details": 5000,
+          "public_companies": 2729,
+          "public_sets": 66062,
+          "public_catalogue_state": 1,
+          "public_rowid_sequence": 1,
+          "catalogue_meta": 6,
+          "public_incremental_state": 1,
+          "public_incremental_runtime": 1,
+          "public_source_checkpoints": 200
+        },
+        "hotOnly": true,
+        "sourceFullScan": false
+      }
+    },
+    {
+      "name": "same-day backup rerun",
+      "rowsRead": 0,
+      "rowsWritten": 0,
+      "ms": 58,
+      "result": {
+        "alreadyBackedUp": true,
+        "day": "2026-12-10",
+        "sourceQueries": 0
+      }
+    }
+  ]
+}

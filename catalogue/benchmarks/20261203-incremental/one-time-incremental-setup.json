@@ -1,0 +1,10 @@
+{
+  "explicitIncrementalBootstrap": {
+    "rowsRead": 82290,
+    "rowsWritten": 2751,
+    "jobs": 5000,
+    "ms": 59599
+  },
+  "note": "Recorded local explicit setup before cost cases. Never called by worker or scheduled backup.",
+  "productionReads": 0
+}

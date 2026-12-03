@@ -49,6 +49,45 @@ async function deliverReadAlert(summary, threshold, env, fetcher = fetch) {
   }
   throw Error("ALERT_DELIVERY_FAILED_OR_UNCONFIGURED");
 }
+async function deliverOperationalAlert(message, env, fetcher = fetch) {
+  const text = message.slice(0, 1200);
+  if (env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) {
+    try {
+      const r = await fetcher(
+        `https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`,
+        {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID, text }),
+          signal: AbortSignal.timeout(1e4)
+        }
+      );
+      if (r.ok && (await r.json()).ok) return "telegram";
+    } catch {
+    }
+  }
+  if (env.RESEND_API_KEY && env.ALERT_EMAIL_TO) {
+    try {
+      const r = await fetcher("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          authorization: "Bearer " + env.RESEND_API_KEY,
+          "content-type": "application/json"
+        },
+        body: JSON.stringify({
+          from: env.ALERT_EMAIL_FROM || "CareerRadar <onboarding@resend.dev>",
+          to: [env.ALERT_EMAIL_TO],
+          subject: "CareerRadar operational alert",
+          text
+        }),
+        signal: AbortSignal.timeout(1e4)
+      });
+      if (r.ok) return "resend";
+    } catch {
+    }
+  }
+  throw Error("OPERATIONAL_ALERT_DELIVERY_FAILED");
+}
 async function claim(month, level) {
   const path = `catalogue-alert-receipts/${month}/${level}.json`;
   try {
@@ -99,6 +138,24 @@ function createCatalogueAlertEndpoint(options = {}) {
     } catch {
       return fail(400, "INVALID_REQUEST");
     }
+    if (data.operation !== void 0) {
+      if (!["PURGE_FAILED", "LAUNCH_CAP", "USAGE_LEDGER_FAILURE"].includes(
+        data.operation
+      ) || typeof data.message !== "string" || data.message.length > 1200)
+        return fail(400, "INVALID_OPERATION_ALERT");
+      try {
+        const channel = await deliverOperationalAlert(
+          "CareerRadar " + data.operation + "\n" + data.message,
+          process.env
+        );
+        res.end(JSON.stringify({ operation: data.operation, channel }));
+        return;
+      } catch {
+        return fail(503, "OPERATION_ALERT_FAILED");
+      }
+    }
+    if (data.test !== true && !options.claim)
+      return fail(410, "USE_WIRED_USAGE_LEDGER");
     const s = data.summary, cap = Number(process.env.TURSO_MONTHLY_READ_CAP ?? 5e8);
     if (!s || !/^\d{4}-\d{2}$/.test(s.month) || s.cap !== cap || !Number.isSafeInteger(s.rowsRead) || s.rowsRead < 0 || !Array.isArray(s.topEndpoints) || s.topEndpoints.length > 3 || s.topEndpoints.some(
       (e) => !/^[a-z_/-]{1,80}$/.test(e.endpoint) || !Number.isSafeInteger(e.rowsRead) || e.rowsRead < 0

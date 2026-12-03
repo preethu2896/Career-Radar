@@ -1,0 +1,14 @@
+{
+  "projectDefaultRegion": "iad1",
+  "resourceConfig": {
+    "fluid": true,
+    "functionDefaultRegions": [
+      "iad1"
+    ],
+    "buildMachineSelection": "fixed",
+    "buildMachineType": "basic"
+  },
+  "configuredRegions": null,
+  "tursoRegion": "aws-ap-south-1 (Mumbai)",
+  "productionDatabaseReads": 0
+}

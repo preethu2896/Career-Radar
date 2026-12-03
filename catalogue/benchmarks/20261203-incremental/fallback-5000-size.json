@@ -1,0 +1,9 @@
+{
+  "eligibleJobs": 5000,
+  "compressedBytes": 8972691,
+  "decodedBytes": 33772355,
+  "compressedLimit": 10000000,
+  "decodedLimit": 50000000,
+  "pass": true,
+  "productionReads": 0
+}

@@ -1,0 +1,236 @@
+{
+  "eligibleJobs": 5000,
+  "realArchiveLocalCopy": true,
+  "fullyColdDecodedManifest": true,
+  "productionReads": 0,
+  "results": [
+    {
+      "name": "list",
+      "samples": [
+        {
+          "ms": 1778,
+          "rowsRead": 59,
+          "responseBytes": 775875,
+          "found": 5000
+        },
+        {
+          "ms": 2704,
+          "rowsRead": 59,
+          "responseBytes": 775875,
+          "found": 5000
+        },
+        {
+          "ms": 272,
+          "rowsRead": 59,
+          "responseBytes": 775872,
+          "found": 5000
+        },
+        {
+          "ms": 253,
+          "rowsRead": 59,
+          "responseBytes": 775872,
+          "found": 5000
+        },
+        {
+          "ms": 280,
+          "rowsRead": 59,
+          "responseBytes": 775872,
+          "found": 5000
+        }
+      ],
+      "p95Ms": 2704,
+      "maxRowsRead": 59,
+      "passLatency": false
+    },
+    {
+      "name": "company-sorted list",
+      "samples": [
+        {
+          "ms": 384,
+          "rowsRead": 59,
+          "responseBytes": 775480,
+          "found": 5000
+        },
+        {
+          "ms": 2111,
+          "rowsRead": 59,
+          "responseBytes": 775476,
+          "found": 5000
+        },
+        {
+          "ms": 337,
+          "rowsRead": 59,
+          "responseBytes": 775479,
+          "found": 5000
+        },
+        {
+          "ms": 656,
+          "rowsRead": 59,
+          "responseBytes": 775477,
+          "found": 5000
+        },
+        {
+          "ms": 299,
+          "rowsRead": 59,
+          "responseBytes": 775478,
+          "found": 5000
+        }
+      ],
+      "p95Ms": 2111,
+      "maxRowsRead": 59,
+      "passLatency": false
+    },
+    {
+      "name": "filter",
+      "samples": [
+        {
+          "ms": 344,
+          "rowsRead": 60,
+          "responseBytes": 778060,
+          "found": 744
+        },
+        {
+          "ms": 328,
+          "rowsRead": 60,
+          "responseBytes": 778058,
+          "found": 744
+        },
+        {
+          "ms": 572,
+          "rowsRead": 60,
+          "responseBytes": 778060,
+          "found": 744
+        },
+        {
+          "ms": 376,
+          "rowsRead": 60,
+          "responseBytes": 778059,
+          "found": 744
+        },
+        {
+          "ms": 404,
+          "rowsRead": 60,
+          "responseBytes": 778059,
+          "found": 744
+        }
+      ],
+      "p95Ms": 572,
+      "maxRowsRead": 60,
+      "passLatency": true
+    },
+    {
+      "name": "search",
+      "samples": [
+        {
+          "ms": 685,
+          "rowsRead": 60,
+          "responseBytes": 780547,
+          "found": 1134
+        },
+        {
+          "ms": 278,
+          "rowsRead": 60,
+          "responseBytes": 780544,
+          "found": 1134
+        },
+        {
+          "ms": 317,
+          "rowsRead": 60,
+          "responseBytes": 780544,
+          "found": 1134
+        },
+        {
+          "ms": 355,
+          "rowsRead": 60,
+          "responseBytes": 780543,
+          "found": 1134
+        },
+        {
+          "ms": 365,
+          "rowsRead": 60,
+          "responseBytes": 780542,
+          "found": 1134
+        }
+      ],
+      "p95Ms": 685,
+      "maxRowsRead": 60,
+      "passLatency": true
+    },
+    {
+      "name": "job",
+      "samples": [
+        {
+          "ms": 56,
+          "rowsRead": 12,
+          "responseBytes": 8733,
+          "found": 1
+        },
+        {
+          "ms": 60,
+          "rowsRead": 12,
+          "responseBytes": 8735,
+          "found": 1
+        },
+        {
+          "ms": 48,
+          "rowsRead": 12,
+          "responseBytes": 8735,
+          "found": 1
+        },
+        {
+          "ms": 63,
+          "rowsRead": 12,
+          "responseBytes": 8735,
+          "found": 1
+        },
+        {
+          "ms": 60,
+          "rowsRead": 12,
+          "responseBytes": 8735,
+          "found": 1
+        }
+      ],
+      "p95Ms": 63,
+      "maxRowsRead": 12,
+      "passLatency": true
+    },
+    {
+      "name": "company",
+      "samples": [
+        {
+          "ms": 45,
+          "rowsRead": 11,
+          "responseBytes": 2266,
+          "found": 1
+        },
+        {
+          "ms": 47,
+          "rowsRead": 11,
+          "responseBytes": 2267,
+          "found": 1
+        },
+        {
+          "ms": 32,
+          "rowsRead": 11,
+          "responseBytes": 2267,
+          "found": 1
+        },
+        {
+          "ms": 34,
+          "rowsRead": 11,
+          "responseBytes": 2267,
+          "found": 1
+        },
+        {
+          "ms": 44,
+          "rowsRead": 11,
+          "responseBytes": 2266,
+          "found": 1
+        }
+      ],
+      "p95Ms": 47,
+      "maxRowsRead": 11,
+      "passLatency": true
+    }
+  ]
+}

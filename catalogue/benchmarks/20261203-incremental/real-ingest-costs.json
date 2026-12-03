@@ -1,0 +1,378 @@
+{
+  "realOfficialFeeds": true,
+  "localOnly": true,
+  "productionReads": 0,
+  "stages": [
+    {
+      "name": "explicit empty hot bootstrap",
+      "rowsRead": 28,
+      "rowsWritten": 49,
+      "ms": 780,
+      "result": {
+        "version": "eligible-public-v1",
+        "generation": "58ebd2b2-fc02-4dc4-a4a0-73b699044926",
+        "inputRows": 0,
+        "detailRowsRead": 0,
+        "jobs": 0,
+        "companies": 0,
+        "sets": 1,
+        "rebuildSets": true,
+        "manifestBytes": 337,
+        "ms": 778,
+        "historicalJobsModified": 0
+      }
+    },
+    {
+      "name": "explicit incremental bootstrap",
+      "rowsRead": 16,
+      "rowsWritten": 22,
+      "ms": 295,
+      "result": {
+        "bootstrap": true,
+        "jobs": 0,
+        "scheduled": false
+      }
+    },
+    {
+      "name": "LEVER explicit registration",
+      "rowsRead": 6,
+      "rowsWritten": 4,
+      "ms": 138,
+      "result": {
+        "registered": "source-00e2fec24ea711a2fe44ebf7",
+        "jobs": 3
+      }
+    },
+    {
+      "name": "GREENHOUSE explicit registration",
+      "rowsRead": 6,
+      "rowsWritten": 4,
+      "ms": 135,
+      "result": {
+        "registered": "source-017cb0ee7020b8ec41c89831",
+        "jobs": 3
+      }
+    },
+    {
+      "name": "ASHBY explicit registration",
+      "rowsRead": 7,
+      "rowsWritten": 4,
+      "ms": 123,
+      "result": {
+        "registered": "56bb96fb-75b6-42d1-bf1d-4d7df136fb6f",
+        "jobs": 3
+      }
+    },
+    {
+      "name": "LEVER fetch cycle 1",
+      "rowsRead": 0,
+      "rowsWritten": 0,
+      "ms": 2122,
+      "result": {
+        "jobs": 3,
+        "provider": "LEVER",
+        "dbReads": 0
+      }
+    },
+    {
+      "name": "LEVER diff/apply cycle 1",
+      "rowsRead": 11,
+      "rowsWritten": 13,
+      "ms": 268,
+      "result": {
+        "wouldAdd": 0,
+        "wouldClose": 0,
+        "wouldMarkMissing": 0,
+        "existingPresent": 3,
+        "changed": 3,
+        "jobWrites": 0,
+        "heartbeatWrites": 2,
+        "unchanged": 0
+      }
+    },
+    {
+      "name": "GREENHOUSE fetch cycle 1",
+      "rowsRead": 0,
+      "rowsWritten": 0,
+      "ms": 391,
+      "result": {
+        "jobs": 2,
+        "provider": "GREENHOUSE",
+        "dbReads": 0
+      }
+    },
+    {
+      "name": "GREENHOUSE diff/apply cycle 1",
+      "rowsRead": 17,
+      "rowsWritten": 60,
+      "ms": 248,
+      "result": {
+        "wouldAdd": 1,
+        "wouldClose": 0,
+        "wouldMarkMissing": 2,
+        "existingPresent": 1,
+        "changed": 2,
+        "jobWrites": 3,
+        "heartbeatWrites": 2,
+        "unchanged": 0
+      }
+    },
+    {
+      "name": "ASHBY fetch cycle 1",
+      "rowsRead": 0,
+      "rowsWritten": 0,
+      "ms": 385,
+      "result": {
+        "jobs": 4,
+        "provider": "ASHBY",
+        "dbReads": 0
+      }
+    },
+    {
+      "name": "ASHBY diff/apply cycle 1",
+      "rowsRead": 19,
+      "rowsWritten": 36,
+      "ms": 283,
+      "result": {
+        "wouldAdd": 1,
+        "wouldClose": 0,
+        "wouldMarkMissing": 0,
+        "existingPresent": 3,
+        "changed": 4,
+        "jobWrites": 1,
+        "heartbeatWrites": 2,
+        "unchanged": 0
+      }
+    },
+    {
+      "name": "finalize cycle 1",
+      "rowsRead": 47,
+      "rowsWritten": 475,
+      "ms": 539,
+      "result": {
+        "changed": 9,
+        "changedSets": 382,
+        "eligibleJobs": 9,
+        "bootstrap": false
+      }
+    },
+    {
+      "name": "purge cycle 1",
+      "rowsRead": 3,
+      "rowsWritten": 1,
+      "ms": 425,
+      "result": {
+        "sent": 1,
+        "failed": 0,
+        "pending": 0
+      }
+    },
+    {
+      "name": "LEVER fetch cycle 2",
+      "rowsRead": 0,
+      "rowsWritten": 0,
+      "ms": 338,
+      "result": {
+        "jobs": 3,
+        "provider": "LEVER",
+        "dbReads": 0
+      }
+    },
+    {
+      "name": "LEVER diff/apply cycle 2",
+      "rowsRead": 6,
+      "rowsWritten": 6,
+      "ms": 206,
+      "result": {
+        "wouldAdd": 0,
+        "wouldClose": 0,
+        "wouldMarkMissing": 0,
+        "existingPresent": 3,
+        "changed": 0,
+        "jobWrites": 0,
+        "heartbeatWrites": 2,
+        "unchanged": 3
+      }
+    },
+    {
+      "name": "GREENHOUSE fetch cycle 2",
+      "rowsRead": 0,
+      "rowsWritten": 0,
+      "ms": 364,
+      "result": {
+        "jobs": 2,
+        "provider": "GREENHOUSE",
+        "dbReads": 0
+      }
+    },
+    {
+      "name": "GREENHOUSE diff/apply cycle 2",
+      "rowsRead": 13,
+      "rowsWritten": 41,
+      "ms": 187,
+      "result": {
+        "wouldAdd": 0,
+        "wouldClose": 2,
+        "wouldMarkMissing": 0,
+        "existingPresent": 2,
+        "changed": 2,
+        "jobWrites": 2,
+        "heartbeatWrites": 2,
+        "unchanged": 2
+      }
+    },
+    {
+      "name": "ASHBY fetch cycle 2",
+      "rowsRead": 0,
+      "rowsWritten": 0,
+      "ms": 74,
+      "result": {
+        "jobs": 4,
+        "provider": "ASHBY",
+        "dbReads": 0
+      }
+    },
+    {
+      "name": "ASHBY diff/apply cycle 2",
+      "rowsRead": 6,
+      "rowsWritten": 6,
+      "ms": 127,
+      "result": {
+        "wouldAdd": 0,
+        "wouldClose": 0,
+        "wouldMarkMissing": 0,
+        "existingPresent": 4,
+        "changed": 0,
+        "jobWrites": 0,
+        "heartbeatWrites": 2,
+        "unchanged": 4
+      }
+    },
+    {
+      "name": "finalize cycle 2",
+      "rowsRead": 12,
+      "rowsWritten": 11,
+      "ms": 171,
+      "result": {
+        "changed": 2,
+        "changedSets": 0,
+        "eligibleJobs": 9,
+        "bootstrap": false
+      }
+    },
+    {
+      "name": "purge cycle 2",
+      "rowsRead": 3,
+      "rowsWritten": 1,
+      "ms": 45,
+      "result": {
+        "sent": 1,
+        "failed": 0,
+        "pending": 0
+      }
+    },
+    {
+      "name": "LEVER fetch cycle 3",
+      "rowsRead": 0,
+      "rowsWritten": 0,
+      "ms": 812,
+      "result": {
+        "jobs": 3,
+        "provider": "LEVER",
+        "dbReads": 0
+      }
+    },
+    {
+      "name": "LEVER diff/apply cycle 3",
+      "rowsRead": 6,
+      "rowsWritten": 6,
+      "ms": 115,
+      "result": {
+        "wouldAdd": 0,
+        "wouldClose": 0,
+        "wouldMarkMissing": 0,
+        "existingPresent": 3,
+        "changed": 0,
+        "jobWrites": 0,
+        "heartbeatWrites": 2,
+        "unchanged": 3
+      }
+    },
+    {
+      "name": "GREENHOUSE fetch cycle 3",
+      "rowsRead": 0,
+      "rowsWritten": 0,
+      "ms": 394,
+      "result": {
+        "jobs": 2,
+        "provider": "GREENHOUSE",
+        "dbReads": 0
+      }
+    },
+    {
+      "name": "GREENHOUSE diff/apply cycle 3",
+      "rowsRead": 6,
+      "rowsWritten": 6,
+      "ms": 101,
+      "result": {
+        "wouldAdd": 0,
+        "wouldClose": 0,
+        "wouldMarkMissing": 0,
+        "existingPresent": 2,
+        "changed": 0,
+        "jobWrites": 0,
+        "heartbeatWrites": 2,
+        "unchanged": 2
+      }
+    },
+    {
+      "name": "ASHBY fetch cycle 3",
+      "rowsRead": 0,
+      "rowsWritten": 0,
+      "ms": 59,
+      "result": {
+        "jobs": 4,
+        "provider": "ASHBY",
+        "dbReads": 0
+      }
+    },
+    {
+      "name": "ASHBY diff/apply cycle 3",
+      "rowsRead": 6,
+      "rowsWritten": 6,
+      "ms": 119,
+      "result": {
+        "wouldAdd": 0,
+        "wouldClose": 0,
+        "wouldMarkMissing": 0,
+        "existingPresent": 4,
+        "changed": 0,
+        "jobWrites": 0,
+        "heartbeatWrites": 2,
+        "unchanged": 4
+      }
+    },
+    {
+      "name": "finalize cycle 3",
+      "rowsRead": 4,
+      "rowsWritten": 5,
+      "ms": 97,
+      "result": {
+        "changed": 0,
+        "heartbeatOnly": true,
+        "bootstrap": false
+      }
+    },
+    {
+      "name": "purge cycle 3",
+      "rowsRead": 3,
+      "rowsWritten": 1,
+      "ms": 42,
+      "result": {
+        "sent": 1,
+        "failed": 0,
+        "pending": 0
+      }
+    }
+  ]
+}

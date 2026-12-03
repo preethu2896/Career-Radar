@@ -1,0 +1,38 @@
+{
+  "controlledLocalMetadataMutation": true,
+  "noProductionChanges": true,
+  "results": [
+    {
+      "name": "one existing raw job changed",
+      "rowsRead": 12,
+      "rowsWritten": 26,
+      "ms": 350,
+      "result": {
+        "wouldAdd": 0,
+        "wouldClose": 0,
+        "wouldMarkMissing": 0,
+        "existingPresent": 3,
+        "changed": 1,
+        "jobWrites": 1,
+        "heartbeatWrites": 2,
+        "unchanged": 2
+      }
+    },
+    {
+      "name": "restore official feed unchanged title",
+      "rowsRead": 12,
+      "rowsWritten": 26,
+      "ms": 246,
+      "result": {
+        "wouldAdd": 0,
+        "wouldClose": 0,
+        "wouldMarkMissing": 0,
+        "existingPresent": 3,
+        "changed": 1,
+        "jobWrites": 1,
+        "heartbeatWrites": 2,
+        "unchanged": 2
+      }
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "kind": "eligible-hot-only",
+  "counts": {
+    "public_jobs": 5000,
+    "public_job_details": 5000,
+    "public_companies": 2729,
+    "public_sets": 66062,
+    "public_catalogue_state": 1,
+    "public_rowid_sequence": 1,
+    "catalogue_meta": 6,
+    "public_incremental_state": 1,
+    "public_incremental_runtime": 1,
+    "public_source_checkpoints": 200
+  },
+  "bytes": 13800278,
+  "checksum": "2d3756a57d04b8fe855d5a118a068b8e96fb3921108d448181308e616a29bb8e",
+  "restoreMs": 6431,
+  "restoredBytes": 54034432,
+  "sevenCopies": 96601946,
+  "productionRequests": 0,
+  "restorePassed": true
+}

@@ -24,6 +24,7 @@ export function tokens(s: string): string[] {
   return normaliseJobSearchAliases(key(s)).match(/[\p{L}\p{N}]+/gu) ?? [];
 }
 export type HotManifest = {
+  sourceGroups?: Array<[string, number[]]>;
   version: string;
   generation: string;
   builtAt: string;
@@ -112,16 +113,45 @@ export async function hotCatalogueRead(
       throw Error("INVALID_QUERY");
   const guard = shortJobSearchResult(url);
   if (guard) return guard;
+  let clocks: Record<string, { checked: string; expires: string }> = {};
+  const loadClocks = async (ids?: string[]) => {
+    if (!db.publicIncremental) return {};
+    if (ids && ids.length === 0) return {};
+    const scoped = ids && ids.length <= 50;
+    const sql = scoped
+      ? "SELECT json_object(" +
+        ids.map(() => "?,json_extract(clocks,?)").join(",") +
+        ") AS clocks FROM public_incremental_runtime WHERE id=1"
+      : "SELECT CASE WHEN packed_clocks='{}' THEN clocks ELSE packed_clocks END AS clocks FROM public_incremental_runtime WHERE id=1";
+    const args = scoped
+      ? ids.flatMap((id) => [id, "$." + JSON.stringify(id)])
+      : [];
+    return JSON.parse(
+      await expandPublicIndex(
+        String((await db.execute({ sql, args })).rows[0]?.clocks ?? "{}"),
+      ),
+    );
+  };
   if (action === "job") {
     const args: any[] = p.has("id")
       ? [p.get("id")!]
       : [p.get("company") ?? "", p.get("role") ?? ""];
     const r = await db.execute({
-      sql: `SELECT rowid AS rid,record_json,expires_at FROM public_jobs WHERE (${p.has("id") ? "id=?" : "company_slug=? AND role_slug=?"}) AND expires_at>? LIMIT 1`,
-      args: [...args, now.toISOString()],
+      sql: `SELECT rowid AS rid,record_json,expires_at FROM public_jobs WHERE (${p.has("id") ? "id=?" : "company_slug=? AND role_slug=?"}) ${db.publicIncremental ? "" : "AND expires_at>?"} LIMIT 1`,
+      args: db.publicIncremental ? args : [...args, now.toISOString()],
     });
     const row = r.rows[0];
     if (!row) return { job: null };
+    const record = JSON.parse(row.record_json);
+    clocks = await loadClocks([record.source_id]);
+    const clock = clocks[record.source_id];
+    if (db.publicIncremental && (!clock || clock.expires <= now.toISOString()))
+      return { job: null };
+    if (clock) {
+      record.last_checked_at = clock.checked;
+      row.expires_at = clock.expires;
+    }
+
     const d = await db.execute({
       sql: "SELECT description FROM public_job_details WHERE id=?",
       args: [p.get("id") ?? JSON.parse(row.record_json).id],
@@ -129,7 +159,7 @@ export async function hotCatalogueRead(
     if (!d.rows[0]) return { job: null };
     return {
       job: {
-        ...JSON.parse(row.record_json),
+        ...record,
         description: await expandDescription(
           String(d.rows[0]?.description ?? ""),
         ),
@@ -144,9 +174,20 @@ export async function hotCatalogueRead(
     });
     const row = r.rows[0];
     if (!row) return { company: null };
-    const expiry: number[] = JSON.parse(
+    const eligibility = JSON.parse(
       await expandPublicIndex(row.eligibility_json),
-    ).filter((at: number) => at > +now);
+    );
+    clocks = await loadClocks(
+      Array.isArray(eligibility) ? [] : Object.keys(eligibility.sources ?? {}),
+    );
+    const expiry: number[] = Array.isArray(eligibility)
+      ? eligibility.filter((at: number) => at > +now)
+      : Object.entries(eligibility.sources ?? {}).flatMap(([id, n]) => {
+          const c = clocks[id];
+          return c && c.expires > now.toISOString()
+            ? Array(Number(n)).fill(Date.parse(c.expires))
+            : [];
+        });
     return {
       company: expiry.length
         ? { ...JSON.parse(row.record_json), liveJobCount: expiry.length }
@@ -156,9 +197,20 @@ export async function hotCatalogueRead(
         : now.toISOString(),
     };
   }
-  const m = await readManifest(db, +now);
+  const [m, loadedClocks] = await Promise.all([
+    readManifest(db, +now),
+    loadClocks(),
+  ]);
+  clocks = loadedClocks;
+  const effectiveExpiry: Array<[number, number[]]> =
+    db.publicIncremental && m.sourceGroups
+      ? m.sourceGroups.map(([id, ids]) => [
+          Date.parse(clocks[id]?.expires ?? "1970-01-01"),
+          ids,
+        ])
+      : m.expiry;
   const alive = new Set<number>();
-  for (const [until, ids] of m.expiry)
+  for (const [until, ids] of effectiveExpiry)
     if (until > now.getTime()) for (const id of ids) alive.add(id);
   const liveCompanies = m.companies.filter((c) =>
       c.jobs.some((id) => alive.has(id)),
@@ -170,7 +222,7 @@ export async function hotCatalogueRead(
     validUntil: new Date(
       Math.min(
         now.getTime() + HOT_TTL,
-        ...m.expiry
+        ...effectiveExpiry
           .filter(([until]) => until > now.getTime())
           .map(([until]) => until),
       ),
@@ -203,7 +255,15 @@ export async function hotCatalogueRead(
       args: ids,
     });
     const records = new Map(
-      r.rows.map((r: any) => [Number(r.rid), JSON.parse(r.record_json)]),
+      r.rows.map((r: any) => [
+        Number(r.rid),
+        (() => {
+          const record = JSON.parse(r.record_json);
+          const clock = clocks[record.source_id];
+          if (clock) record.last_checked_at = clock.checked;
+          return record;
+        })(),
+      ]),
     );
     if (ids.some((id) => !records.has(id)))
       throw Error("CATALOGUE_GENERATION_CHANGED");
@@ -342,7 +402,16 @@ export async function hotCatalogueRead(
   const sort = p.get("sort") ?? "checked";
   if (!["checked", "posted", "company"].includes(sort))
     throw Error("INVALID_QUERY");
-  const ids = m.order[sort]!.filter((id) => candidates.has(id)),
+  let baseOrder = m.order[sort]!;
+  if (sort === "checked" && db.publicIncremental && m.sourceGroups) {
+    const checked = new Map<number, string>();
+    for (const [source, ids] of m.sourceGroups)
+      for (const id of ids) checked.set(id, clocks[source]?.checked ?? "");
+    baseOrder = [...baseOrder].sort((a, b) =>
+      (checked.get(b) ?? "").localeCompare(checked.get(a) ?? ""),
+    );
+  }
+  const ids = baseOrder.filter((id) => candidates.has(id)),
     page = await keysetPage(ids, p, m.generation, m.cursorSecret);
   const remote = p.get("companyId") ? await set("work:remote") : undefined;
   return {

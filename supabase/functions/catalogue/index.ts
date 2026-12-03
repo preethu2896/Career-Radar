@@ -1,3 +1,4 @@
+import { queueOriginUsage } from "../_shared/catalogueUsageReporter.ts";
 import { meteredCatalogueReader } from "../_shared/catalogueHttpReader.ts";
 import { shortJobSearchResult } from "../_shared/catalogueSearch.ts";
 import {
@@ -78,16 +79,27 @@ Deno.serve(async (request) => {
       { status: 503, headers: { ...headers, "retry-after": "30" } },
     );
   const load = async () => {
+    const usageRequestId = crypto.randomUUID();
     let db: ReturnType<typeof meteredCatalogueReader> | undefined;
     try {
       db = meteredCatalogueReader(dbUrl, token);
       const state = await db.execute(
-        "SELECT key,value FROM catalogue_meta WHERE key IN ('public_model','public_generation')",
+        "SELECT key,value FROM catalogue_meta WHERE key IN ('public_model','public_generation','public_incremental')",
       );
       const ready = state.rows.some(
         (row) =>
           row.key === "public_model" && row.value === "eligible-public-v1",
       );
+      if (!ready)
+        queueOriginUsage(
+          {
+            requestId: usageRequestId,
+            at: new Date().toISOString(),
+            action: url.searchParams.get("action") ?? "jobs",
+            rowsRead: db.rowsRead,
+          },
+          Deno.env,
+        );
       if (!ready)
         return new Response(
           JSON.stringify(
@@ -106,11 +118,20 @@ Deno.serve(async (request) => {
           JSON.stringify({
             event: "catalogue_read_usage",
             at: new Date().toISOString(),
-            requestId: crypto.randomUUID(),
+            requestId: usageRequestId,
             action: "access",
             rowsRead: db.rowsRead,
             statements: db.statements,
           }),
+        );
+        queueOriginUsage(
+          {
+            requestId: usageRequestId,
+            at: new Date().toISOString(),
+            action: "access",
+            rowsRead: db.rowsRead,
+          },
+          Deno.env,
         );
         return response;
       }
@@ -118,6 +139,9 @@ Deno.serve(async (request) => {
         {
           execute: (statement) => db.execute(statement),
           cacheScope: sharedReadScope,
+          publicIncremental: state.rows.some(
+            (row) => row.key === "public_incremental" && row.value === "v2",
+          ),
           publicGeneration: state.rows.find(
             (row) => row.key === "public_generation",
           )?.value as string | undefined,
@@ -145,11 +169,20 @@ Deno.serve(async (request) => {
         JSON.stringify({
           event: "catalogue_read_usage",
           at: new Date().toISOString(),
-          requestId: crypto.randomUUID(),
+          requestId: usageRequestId,
           action: url.searchParams.get("action") ?? "jobs",
           rowsRead: db.rowsRead,
           statements: db.statements,
         }),
+      );
+      queueOriginUsage(
+        {
+          requestId: usageRequestId,
+          at: new Date().toISOString(),
+          action: url.searchParams.get("action") ?? "jobs",
+          rowsRead: db.rowsRead,
+        },
+        Deno.env,
       );
       return new Response(text, {
         headers: {
@@ -159,6 +192,17 @@ Deno.serve(async (request) => {
         },
       });
     } catch (error) {
+      if (db)
+        queueOriginUsage(
+          {
+            requestId: usageRequestId,
+            at: new Date().toISOString(),
+            action: url.searchParams.get("action") ?? "jobs",
+            rowsRead: db.rowsRead,
+            measurement: db.measurementKnown ? "complete" : "partial",
+          },
+          Deno.env,
+        );
       const message = error instanceof Error ? error.message : "UNKNOWN";
       const code =
         /^(?:CATALOGUE_[A-Z0-9_]+|ROWS_READ_UNAVAILABLE|READ_ONLY_TRANSPORT)$/.test(

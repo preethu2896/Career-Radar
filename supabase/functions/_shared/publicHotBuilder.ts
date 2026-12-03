@@ -63,6 +63,7 @@ export async function publicMembershipHash(
 export async function rebuildPublicCatalogue(
   db: HotWriter,
   options: {
+    scheduled?: boolean;
     publicationOrigin?: "production" | "local";
     maxInputRows?: number;
     now?: Date;
@@ -73,6 +74,7 @@ export async function rebuildPublicCatalogue(
     purge?: (generation: string) => Promise<void>;
   } = {},
 ) {
+  if (options.scheduled) throw Error("BOOTSTRAP_FORBIDDEN_IN_SCHEDULED_PATH");
   const now = options.now ?? new Date(),
     start = Date.now(),
     fresh = new Date(+now - 72 * 3600000).toISOString();

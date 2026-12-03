@@ -1,0 +1,38 @@
+{
+  "localOnly": true,
+  "productionReads": 0,
+  "results": [
+    {
+      "registeredSources": 3,
+      "claimedSources": 3,
+      "requests": 3,
+      "rowsRead": 30,
+      "rowsWritten": 6,
+      "ms": 44
+    },
+    {
+      "registeredSources": 10,
+      "claimedSources": 10,
+      "requests": 6,
+      "rowsRead": 89,
+      "rowsWritten": 20,
+      "ms": 77
+    },
+    {
+      "registeredSources": 50,
+      "claimedSources": 50,
+      "requests": 26,
+      "rowsRead": 429,
+      "rowsWritten": 100,
+      "ms": 412
+    },
+    {
+      "registeredSources": 200,
+      "claimedSources": 200,
+      "requests": 101,
+      "rowsRead": 1704,
+      "rowsWritten": 400,
+      "ms": 1664
+    }
+  ]
+}

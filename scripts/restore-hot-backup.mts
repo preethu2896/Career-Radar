@@ -1,3 +1,4 @@
+import { INCREMENTAL_SCHEMA } from "../supabase/functions/_shared/incrementalCatalogue.ts";
 import { createHash } from "node:crypto";
 import { gunzipSync } from "node:zlib";
 import { readFile, stat, writeFile } from "node:fs/promises";
@@ -17,6 +18,9 @@ const tables = [
   "public_catalogue_state",
   "public_rowid_sequence",
   "catalogue_meta",
+  "public_incremental_state",
+  "public_incremental_runtime",
+  "public_source_checkpoints",
 ];
 const lines = gunzipSync(archive)
     .toString()
@@ -46,6 +50,7 @@ const start = Date.now(),
   db = new DatabaseSync(restored);
 try {
   db.exec(HOT_SCHEMA);
+  for (const sql of INCREMENTAL_SCHEMA) db.exec(sql);
   db.exec(
     "CREATE TABLE IF NOT EXISTS catalogue_meta(key TEXT PRIMARY KEY,value TEXT NOT NULL)",
   );

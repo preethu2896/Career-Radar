@@ -1,44 +1,31 @@
-# Read-budget alerts
+# Live usage alerts
 
-No cron/updates are enabled. Alerts use a complete measured ledger; they never query Turso.
+Telegram is configured privately and the local --test delivered successfully. The bot token and chat ID exist only in gitignored .env.local and encrypted Vercel variables. Resend backup is optional and is not configured.
 
-## Private environment setup
+## Actual origin accounting
 
-Set variables in a gitignored `.env.alerts.local`, and Vercel Project Settings / Environment Variables. Never use VITE_ prefixes, paste credentials into chat, or commit them.
+Public catalogue reads, private apply-access checks, future ingest/finalize calls and admin backup commands send exact provider rowsRead to the authenticated /api/catalogue-usage endpoint. CDN hits never invoke the origin, so they are not counted again. A persistent request ID deduplicates retries.
 
-- TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID: primary delivery.
-- RESEND_API_KEY and ALERT_EMAIL_TO: fallback on Telegram failure.
-- Optional ALERT_EMAIL_FROM: verified sender. The default onboarding@resend.dev can only reach your Resend account recipient until a sender/domain is verified.
-- TURSO_MONTHLY_READ_CAP=500000000.
-- Hosted sender: CATALOGUE_ALERT_ENDPOINT=https://<site>/api/catalogue-alerts and CATALOGUE_ALERT_SECRET (a private random secret). Existing BLOB_READ_WRITE_TOKEN stores durable claims. Redeploy after setting Vercel variables.
+The counter uses four small, RLS-protected Supabase tables. No jobs, companies, resumes, user identities or query text are copied into the ledger. Events retain only random request ID, time, action and measured reads. Only the server service role can call the atomic RPC or access these tables. Events keep the current and previous billing month; tiny aggregate totals and alert claims remain. The inspected database was 30,906,035 bytes. A conservative 600k retained events at roughly 256 bytes each would add about 154 MB; this is a storage estimate, not a production load-test measurement. Pause expansion at 400 MB of the 500 MB database allowance and check retention.
 
-Protected endpoint/purge secrets are configured privately. The Telegram/Resend credentials are currently absent: the hosted test returned 503 / ALERT_CHANNELS_NOT_CONFIGURED. No real message has been sent.
+This deliberately avoids per-request Blob writes. Blob Hobby includes only 2,000 advanced and 10,000 simple operations, so it is unsuitable as a high-volume request ledger. Jobs and company data stay in Turso.
 
-```powershell
-node --env-file=.env.alerts.local --import tsx scripts/catalogue-usage-alerts.mts --test
-```
+## Baseline and thresholds
 
-Add `--remote --test` to test the hosted sender. Tests do not consume monthly claims.
+The user supplied a rounded 8.03M monthly reads figure. The starting baseline is conservatively 8,040,000 for December 2026. Subsequent origin costs are measured. It is not an exact reconstruction of pre-ledger usage; reconcile it against the provider dashboard before arming updates and daily during the ramp. Other SQL-console/import activity must also be reported or reconciled. Never add a new provider total on top of already-counted events: a replacement baseline is provider total minus the recorded events up to that cutoff.
 
-## Ledger and thresholds
+The RPC atomically claims 50%, 80% and 95% of the configured 500M cap, once per billing month. Messages contain the total, cap, percentage and top three actions. Before-ledger reads are explicitly labelled before_ledger. Telegram is primary; Resend is tried if configured and Telegram fails. Successful delivery is acknowledged in the claim table. Failed/ambiguous sends stay claimed for manual review rather than automatically duplicating a Telegram message. A new billing month starts at zero new reads.
 
-Export complete origin catalogue_read_usage logs, private-access reads, and measured ingest/maintenance/backup reads into JSONL:
+An unknown/partial provider measurement marks the ledger incomplete and sends an operational alert. Future update calls fail closed while incomplete or at the lower of the 125M launch budget and 80% of the plan cap. No schedule is installed: checks happen on actual origin activity.
 
-```json
-{
-  "at": "2026-12-03T12:00:00Z",
-  "requestId": "unique-origin-id",
-  "action": "jobs",
-  "rowsRead": 55
-}
-```
+## Commands
 
-Include the entire billing month. Request IDs deduplicate log exports. Never count cached origin-read headers again on CDN HITs. Unknown/partial costs must be reconciled with provider usage, never entered as zero. The runner rejects partial entries. UTC calendar months match the observed reset; confirm if the provider billing cycle changes.
+Run from the repository; never paste or commit credentials.
 
 ```powershell
-node --env-file=.env.alerts.local --import tsx scripts/catalogue-usage-alerts.mts --ledger C:/private/reads.jsonl --state C:/private/alert-claims.json --month 2026-12
+node --env-file=.env.local --import tsx scripts/catalogue-usage-alerts.mts --test
+node --env-file=.env.local --env-file=.env.public-ops.local --import tsx scripts/catalogue-usage-alerts.mts --remote --test
+node --env-file=.env.local --import tsx scripts/catalogue-usage-alerts.mts --check-wired
 ```
 
-Or use `--remote` instead of local state for the protected Vercel sender and private Blob claims. Choose ONE state owner; independent local/remote stores can send duplicate alerts. Local state needs persistent storage, not Vercel /tmp.
-
-At 50%, 80% and 95%, messages include rows, cap, percentage and top three endpoints. Telegram is first; Resend is fallback. Each threshold is claimed BEFORE sending, once per month. Failed/interrupted sends stay claimed to prevent automatic duplicates. Review delivery manually before clearing a pending claim to retry. No scheduled checker or log drain was enabled. Complete usage-feed wiring and live delivery testing remain launch gates.
+Tests do not consume monthly threshold claims. Manual JSONL-total sending is retired; there is one production threshold owner. Server-only variables are TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, optional RESEND_API_KEY / ALERT_EMAIL_TO, CATALOGUE_USAGE_SUPABASE_URL / CATALOGUE_USAGE_SUPABASE_SERVICE_KEY, TURSO_READ_BASELINE_MONTH / TURSO_READ_BASELINE and CATALOGUE_ALERT_SECRET. Never use VITE_ prefixes. The hosted source worker receives only the protected endpoint URL/secret, not the Telegram or service-role credentials.

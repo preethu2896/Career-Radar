@@ -1,0 +1,8 @@
+{
+  "test": true,
+  "channel": "telegram",
+  "localEnvGitignored": true,
+  "vercelEncrypted": true,
+  "secretsPrinted": false,
+  "productionTursoReads": 0
+}

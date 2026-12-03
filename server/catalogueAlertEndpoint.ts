@@ -3,6 +3,7 @@ import { timingSafeEqual } from "node:crypto";
 import { put, head } from "@vercel/blob";
 import {
   deliverReadAlert,
+  deliverOperationalAlert,
   type ReadBudgetSummary,
 } from "../supabase/functions/_shared/catalogueAlerts.js";
 async function claim(month: string, level: number) {
@@ -63,6 +64,28 @@ export function createCatalogueAlertEndpoint(
     } catch {
       return fail(400, "INVALID_REQUEST");
     }
+    if (data.operation !== undefined) {
+      if (
+        !["PURGE_FAILED", "LAUNCH_CAP", "USAGE_LEDGER_FAILURE"].includes(
+          data.operation,
+        ) ||
+        typeof data.message !== "string" ||
+        data.message.length > 1200
+      )
+        return fail(400, "INVALID_OPERATION_ALERT");
+      try {
+        const channel = await deliverOperationalAlert(
+          "CareerRadar " + data.operation + "\n" + data.message,
+          process.env,
+        );
+        res.end(JSON.stringify({ operation: data.operation, channel }));
+        return;
+      } catch {
+        return fail(503, "OPERATION_ALERT_FAILED");
+      }
+    }
+    if (data.test !== true && !options.claim)
+      return fail(410, "USE_WIRED_USAGE_LEDGER");
     const s: ReadBudgetSummary = data.summary,
       cap = Number(process.env.TURSO_MONTHLY_READ_CAP ?? 500000000);
     if (

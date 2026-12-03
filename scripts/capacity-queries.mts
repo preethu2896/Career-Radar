@@ -135,6 +135,7 @@ for (const [name, query] of queries) {
   const baseScans: string[] = [];
   const adapter = {
     publicGeneration: undefined as string | undefined,
+    publicIncremental: false,
     dailyCounts: true,
     filterCounts: true,
     searchAliases: true,
@@ -164,12 +165,15 @@ for (const [name, query] of queries) {
     )
       ? { rowsRead: 0 }
       : await raw.execute({
-          sql: "SELECT key,value FROM catalogue_meta WHERE key IN ('public_model','public_generation')",
+          sql: "SELECT key,value FROM catalogue_meta WHERE key IN ('public_model','public_generation','public_incremental')",
         });
     actualReads += metadata.rowsRead;
     adapter.publicGeneration = (metadata as any).rows?.find(
       (r: any) => r.key === "public_generation",
     )?.value;
+    adapter.publicIncremental = !!(metadata as any).rows?.some(
+      (r: any) => r.key === "public_incremental" && r.value === "v2",
+    );
     const value: any = await catalogueRead(
       adapter,
       new URL("https://local.invalid/?" + query),

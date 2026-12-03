@@ -7,6 +7,7 @@ export type CatalogueStatement = {
   args?: Array<string | number | null>;
 };
 export type CatalogueDatabase = {
+  publicIncremental?: boolean;
   dailyCounts?: boolean;
   filterCounts?: boolean;
   searchAliases?: boolean;

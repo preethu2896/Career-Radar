@@ -58,3 +58,18 @@ await build({
     },
   },
 });
+
+await build({
+  configFile: false,
+  publicDir: false,
+  build: {
+    target: "node24",
+    ssr: "server/catalogueUsageEndpoint.ts",
+    outDir: "api",
+    emptyOutDir: false,
+    minify: false,
+    rollupOptions: {
+      output: { entryFileNames: "catalogue-usage.mjs", format: "es" },
+    },
+  },
+});

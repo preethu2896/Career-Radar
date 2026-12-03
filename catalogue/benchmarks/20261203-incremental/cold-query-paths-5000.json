@@ -1,0 +1,800 @@
+{
+  "eligibleJobs": 5000,
+  "clock": "2026-12-03T12:00:00.000Z",
+  "metric": "libSQL HTTP rows_read, including request readiness metadata; EXPLAIN counters excluded",
+  "setupRowsRead": 113,
+  "results": [
+    {
+      "name": "list checked",
+      "query": "action=jobs",
+      "rowsRead": 59,
+      "readBytes": 775244,
+      "ms": 675,
+      "rows": 24,
+      "total": 5000,
+      "scans": [],
+      "pass": true,
+      "plans": [
+        "SEARCH public_incremental_runtime USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_catalogue_state USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_jobs USING INTEGER PRIMARY KEY (rowid=?)"
+      ]
+    },
+    {
+      "name": "list posted",
+      "query": "action=jobs&sort=posted",
+      "rowsRead": 59,
+      "readBytes": 775554,
+      "ms": 625,
+      "rows": 24,
+      "total": 5000,
+      "scans": [],
+      "pass": true,
+      "plans": [
+        "SEARCH public_incremental_runtime USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_catalogue_state USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_jobs USING INTEGER PRIMARY KEY (rowid=?)"
+      ]
+    },
+    {
+      "name": "list company sort",
+      "query": "action=jobs&sort=company",
+      "rowsRead": 59,
+      "readBytes": 774851,
+      "ms": 1618,
+      "rows": 24,
+      "total": 5000,
+      "scans": [],
+      "pass": true,
+      "plans": [
+        "SEARCH public_incremental_runtime USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_catalogue_state USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_jobs USING INTEGER PRIMARY KEY (rowid=?)"
+      ]
+    },
+    {
+      "name": "page 2",
+      "query": "action=jobs&limit=3&cursor=eyJnIjoiM2YyYWFhNTMtNzg5OC00ZjQ0LTg3OGMtMjZhYTY5OTY1ZmYxIiwicSI6InAzY2V0YlR6RG5fejF3VDF0RmoyYjVvU3FVRFl5dENrQmdyMnNnQXZXZWsiLCJwIjoyLCJhIjo0OTQ1fQ.GseVGfpsNAhBdBeGqcoziIgiwUJhDjs0TJ40gY84cyA",
+      "rowsRead": 17,
+      "readBytes": 750277,
+      "ms": 899,
+      "rows": 3,
+      "total": 5000,
+      "scans": [],
+      "pass": true,
+      "plans": [
+        "SEARCH public_incremental_runtime USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_catalogue_state USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_jobs USING INTEGER PRIMARY KEY (rowid=?)"
+      ]
+    },
+    {
+      "name": "deep 10000",
+      "query": "action=jobs&offset=10000",
+      "rowsRead": 9,
+      "readBytes": 0,
+      "pass": true,
+      "rejected": true,
+      "error": "INVALID_QUERY",
+      "plans": []
+    },
+    {
+      "name": "deep 1000000",
+      "query": "action=jobs&offset=1000000",
+      "rowsRead": 9,
+      "readBytes": 0,
+      "pass": true,
+      "rejected": true,
+      "error": "INVALID_QUERY",
+      "plans": []
+    },
+    {
+      "name": "workplace Remote",
+      "query": "action=jobs&workMode=Remote",
+      "rowsRead": 60,
+      "readBytes": 777431,
+      "ms": 495,
+      "rows": 24,
+      "total": 744,
+      "scans": [],
+      "pass": true,
+      "plans": [
+        "SEARCH public_incremental_runtime USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_catalogue_state USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_sets USING PRIMARY KEY (key=?)",
+        "SEARCH public_jobs USING INTEGER PRIMARY KEY (rowid=?)"
+      ]
+    },
+    {
+      "name": "workplace Onsite",
+      "query": "action=jobs&workMode=Onsite",
+      "rowsRead": 60,
+      "readBytes": 778142,
+      "ms": 437,
+      "rows": 24,
+      "total": 1315,
+      "scans": [],
+      "pass": true,
+      "plans": [
+        "SEARCH public_incremental_runtime USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_catalogue_state USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_sets USING PRIMARY KEY (key=?)",
+        "SEARCH public_jobs USING INTEGER PRIMARY KEY (rowid=?)"
+      ]
+    },
+    {
+      "name": "workplace Hybrid",
+      "query": "action=jobs&workMode=Hybrid",
+      "rowsRead": 60,
+      "readBytes": 777687,
+      "ms": 456,
+      "rows": 24,
+      "total": 627,
+      "scans": [],
+      "pass": true,
+      "plans": [
+        "SEARCH public_incremental_runtime USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_catalogue_state USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_sets USING PRIMARY KEY (key=?)",
+        "SEARCH public_jobs USING INTEGER PRIMARY KEY (rowid=?)"
+      ]
+    },
+    {
+      "name": "experience internship",
+      "query": "action=jobs&experience=internship",
+      "rowsRead": 60,
+      "readBytes": 774163,
+      "ms": 1419,
+      "rows": 24,
+      "total": 123,
+      "scans": [],
+      "pass": true,
+      "plans": [
+        "SEARCH public_incremental_runtime USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_catalogue_state USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_sets USING PRIMARY KEY (key=?)",
+        "SEARCH public_jobs USING INTEGER PRIMARY KEY (rowid=?)"
+      ]
+    },
+    {
+      "name": "experience freshers",
+      "query": "action=jobs&experience=freshers",
+      "rowsRead": 60,
+      "readBytes": 776413,
+      "ms": 2493,
+      "rows": 24,
+      "total": 42,
+      "scans": [],
+      "pass": true,
+      "plans": [
+        "SEARCH public_incremental_runtime USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_catalogue_state USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_sets USING PRIMARY KEY (key=?)",
+        "SEARCH public_jobs USING INTEGER PRIMARY KEY (rowid=?)"
+      ]
+    },
+    {
+      "name": "location India",
+      "query": "action=jobs&location=India",
+      "rowsRead": 60,
+      "readBytes": 776247,
+      "ms": 953,
+      "rows": 24,
+      "total": 110,
+      "scans": [],
+      "pass": true,
+      "plans": [
+        "SEARCH public_incremental_runtime USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_catalogue_state USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_sets USING PRIMARY KEY (key=?)",
+        "SEARCH public_jobs USING INTEGER PRIMARY KEY (rowid=?)"
+      ]
+    },
+    {
+      "name": "location Bengaluru",
+      "query": "action=jobs&location=Bengaluru",
+      "rowsRead": 60,
+      "readBytes": 775867,
+      "ms": 366,
+      "rows": 24,
+      "total": 70,
+      "scans": [],
+      "pass": true,
+      "plans": [
+        "SEARCH public_incremental_runtime USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_catalogue_state USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_sets USING PRIMARY KEY (key=?)",
+        "SEARCH public_jobs USING INTEGER PRIMARY KEY (rowid=?)"
+      ]
+    },
+    {
+      "name": "location London",
+      "query": "action=jobs&location=London",
+      "rowsRead": 60,
+      "readBytes": 776505,
+      "ms": 345,
+      "rows": 24,
+      "total": 648,
+      "scans": [],
+      "pass": true,
+      "plans": [
+        "SEARCH public_incremental_runtime USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_catalogue_state USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_sets USING PRIMARY KEY (key=?)",
+        "SEARCH public_jobs USING INTEGER PRIMARY KEY (rowid=?)"
+      ]
+    },
+    {
+      "name": "combo",
+      "query": "action=jobs&location=India&workMode=Remote&experience=freshers",
+      "rowsRead": 14,
+      "readBytes": 750294,
+      "ms": 350,
+      "rows": 0,
+      "total": 0,
+      "scans": [],
+      "pass": true,
+      "plans": [
+        "SEARCH public_incremental_runtime USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_catalogue_state USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_sets USING PRIMARY KEY (key=?)",
+        "SEARCH public_sets USING PRIMARY KEY (key=?)",
+        "SEARCH public_sets USING PRIMARY KEY (key=?)"
+      ]
+    },
+    {
+      "name": "company filter",
+      "query": "action=jobs&company=SpaceX",
+      "rowsRead": 18,
+      "readBytes": 751068,
+      "ms": 421,
+      "rows": 3,
+      "total": 3,
+      "scans": [],
+      "pass": true,
+      "plans": [
+        "SEARCH public_incremental_runtime USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_catalogue_state USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_sets USING PRIMARY KEY (key=?)",
+        "SEARCH public_jobs USING INTEGER PRIMARY KEY (rowid=?)"
+      ]
+    },
+    {
+      "name": "company ID filter",
+      "query": "action=jobs&companyId=company-dfad2e3c7be8cc6605b0a2df",
+      "rowsRead": 14,
+      "readBytes": 750824,
+      "ms": 435,
+      "rows": 1,
+      "total": 1,
+      "scans": [],
+      "pass": true,
+      "plans": [
+        "SEARCH public_incremental_runtime USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_catalogue_state USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_sets USING PRIMARY KEY (key=?)",
+        "SEARCH public_sets USING PRIMARY KEY (key=?)",
+        "SEARCH public_jobs USING INTEGER PRIMARY KEY (rowid=?)"
+      ]
+    },
+    {
+      "name": "search python",
+      "query": "action=jobs&query=python",
+      "rowsRead": 60,
+      "readBytes": 777805,
+      "ms": 583,
+      "rows": 24,
+      "total": 751,
+      "scans": [],
+      "pass": true,
+      "plans": [
+        "SEARCH public_incremental_runtime USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_catalogue_state USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_sets USING PRIMARY KEY (key=?)",
+        "SEARCH public_jobs USING INTEGER PRIMARY KEY (rowid=?)"
+      ]
+    },
+    {
+      "name": "search engineer",
+      "query": "action=jobs&query=engineer",
+      "rowsRead": 60,
+      "readBytes": 779914,
+      "ms": 515,
+      "rows": 24,
+      "total": 1134,
+      "scans": [],
+      "pass": true,
+      "plans": [
+        "SEARCH public_incremental_runtime USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_catalogue_state USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_sets USING PRIMARY KEY (key=?)",
+        "SEARCH public_jobs USING INTEGER PRIMARY KEY (rowid=?)"
+      ]
+    },
+    {
+      "name": "search software",
+      "query": "action=jobs&query=software",
+      "rowsRead": 60,
+      "readBytes": 777130,
+      "ms": 423,
+      "rows": 24,
+      "total": 336,
+      "scans": [],
+      "pass": true,
+      "plans": [
+        "SEARCH public_incremental_runtime USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_catalogue_state USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_sets USING PRIMARY KEY (key=?)",
+        "SEARCH public_jobs USING INTEGER PRIMARY KEY (rowid=?)"
+      ]
+    },
+    {
+      "name": "search a",
+      "query": "action=jobs&query=a",
+      "rowsRead": 0,
+      "readBytes": 0,
+      "ms": 0,
+      "rows": 0,
+      "total": 0,
+      "scans": [],
+      "pass": true,
+      "plans": []
+    },
+    {
+      "name": "search c++",
+      "query": "action=jobs&query=c%2B%2B",
+      "rowsRead": 60,
+      "readBytes": 776182,
+      "ms": 886,
+      "rows": 24,
+      "total": 185,
+      "scans": [],
+      "pass": true,
+      "plans": [
+        "SEARCH public_incremental_runtime USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_catalogue_state USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_sets USING PRIMARY KEY (key=?)",
+        "SEARCH public_jobs USING INTEGER PRIMARY KEY (rowid=?)"
+      ]
+    },
+    {
+      "name": "search c#",
+      "query": "action=jobs&query=c%23",
+      "rowsRead": 60,
+      "readBytes": 777029,
+      "ms": 2281,
+      "rows": 24,
+      "total": 57,
+      "scans": [],
+      "pass": true,
+      "plans": [
+        "SEARCH public_incremental_runtime USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_catalogue_state USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_sets USING PRIMARY KEY (key=?)",
+        "SEARCH public_jobs USING INTEGER PRIMARY KEY (rowid=?)"
+      ]
+    },
+    {
+      "name": "search .net",
+      "query": "action=jobs&query=.net",
+      "rowsRead": 18,
+      "readBytes": 750808,
+      "ms": 378,
+      "rows": 3,
+      "total": 3,
+      "scans": [],
+      "pass": true,
+      "plans": [
+        "SEARCH public_incremental_runtime USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_catalogue_state USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_sets USING PRIMARY KEY (key=?)",
+        "SEARCH public_jobs USING INTEGER PRIMARY KEY (rowid=?)"
+      ]
+    },
+    {
+      "name": "search %",
+      "query": "action=jobs&query=%25",
+      "rowsRead": 0,
+      "readBytes": 0,
+      "ms": 0,
+      "rows": 0,
+      "total": 0,
+      "scans": [],
+      "pass": true,
+      "plans": []
+    },
+    {
+      "name": "search _",
+      "query": "action=jobs&query=_",
+      "rowsRead": 0,
+      "readBytes": 0,
+      "ms": 0,
+      "rows": 0,
+      "total": 0,
+      "scans": [],
+      "pass": true,
+      "plans": []
+    },
+    {
+      "name": "search empty",
+      "query": "action=jobs&query=",
+      "rowsRead": 59,
+      "readBytes": 775243,
+      "ms": 343,
+      "rows": 24,
+      "total": 5000,
+      "scans": [],
+      "pass": true,
+      "plans": [
+        "SEARCH public_incremental_runtime USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_catalogue_state USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_jobs USING INTEGER PRIMARY KEY (rowid=?)"
+      ]
+    },
+    {
+      "name": "posted 24h",
+      "query": "action=jobs&posted=1",
+      "rowsRead": 11,
+      "readBytes": 746500,
+      "ms": 274,
+      "rows": 0,
+      "total": 0,
+      "scans": [],
+      "pass": true,
+      "plans": [
+        "SEARCH public_incremental_runtime USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_catalogue_state USING INTEGER PRIMARY KEY (rowid=?)"
+      ]
+    },
+    {
+      "name": "companies recent",
+      "query": "action=companies",
+      "rowsRead": 59,
+      "readBytes": 764145,
+      "ms": 343,
+      "rows": 24,
+      "total": 2729,
+      "scans": [],
+      "pass": true,
+      "plans": [
+        "SEARCH public_incremental_runtime USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_catalogue_state USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_companies USING INTEGER PRIMARY KEY (rowid=?)"
+      ]
+    },
+    {
+      "name": "companies name",
+      "query": "action=companies&sort=name",
+      "rowsRead": 59,
+      "readBytes": 763420,
+      "ms": 385,
+      "rows": 24,
+      "total": 2729,
+      "scans": [],
+      "pass": true,
+      "plans": [
+        "SEARCH public_incremental_runtime USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_catalogue_state USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_companies USING INTEGER PRIMARY KEY (rowid=?)"
+      ]
+    },
+    {
+      "name": "companies search",
+      "query": "action=companies&query=space",
+      "rowsRead": 50,
+      "readBytes": 760772,
+      "ms": 489,
+      "rows": 19,
+      "total": 19,
+      "scans": [],
+      "pass": true,
+      "plans": [
+        "SEARCH public_incremental_runtime USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_catalogue_state USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_sets USING PRIMARY KEY (key=?)",
+        "SEARCH public_companies USING INTEGER PRIMARY KEY (rowid=?)"
+      ]
+    },
+    {
+      "name": "companies city",
+      "query": "action=companies&city=Bengaluru",
+      "rowsRead": 60,
+      "readBytes": 764635,
+      "ms": 402,
+      "rows": 24,
+      "total": 46,
+      "scans": [],
+      "pass": true,
+      "plans": [
+        "SEARCH public_incremental_runtime USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_catalogue_state USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_sets USING PRIMARY KEY (key=?)",
+        "SEARCH public_companies USING INTEGER PRIMARY KEY (rowid=?)"
+      ]
+    },
+    {
+      "name": "companies industry",
+      "query": "action=companies&industry=Software",
+      "rowsRead": 11,
+      "readBytes": 746828,
+      "ms": 350,
+      "rows": 0,
+      "total": 0,
+      "scans": [],
+      "pass": true,
+      "plans": [
+        "SEARCH public_incremental_runtime USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_catalogue_state USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_sets USING PRIMARY KEY (key=?)"
+      ]
+    },
+    {
+      "name": "companies added",
+      "query": "action=companies&added=1",
+      "rowsRead": 60,
+      "readBytes": 772035,
+      "ms": 360,
+      "rows": 24,
+      "total": 2658,
+      "scans": [],
+      "pass": true,
+      "plans": [
+        "SEARCH public_incremental_runtime USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_catalogue_state USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_sets USING PRIMARY KEY (key=?)",
+        "SEARCH public_companies USING INTEGER PRIMARY KEY (rowid=?)"
+      ]
+    },
+    {
+      "name": "companies deep",
+      "query": "action=companies&offset=10000",
+      "rowsRead": 9,
+      "readBytes": 0,
+      "pass": true,
+      "rejected": true,
+      "error": "INVALID_QUERY",
+      "plans": []
+    },
+    {
+      "name": "company detail ID",
+      "query": "action=company&id=company-dfad2e3c7be8cc6605b0a2df",
+      "rowsRead": 11,
+      "readBytes": 330725,
+      "ms": 94,
+      "rows": 1,
+      "total": null,
+      "scans": [],
+      "pass": true,
+      "plans": [
+        "SEARCH public_incremental_runtime USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_companies USING INDEX sqlite_autoindex_public_companies_1 (id=?)"
+      ]
+    },
+    {
+      "name": "company detail path",
+      "query": "action=company&path=%2Fjobs%2Funited-states%2Fnew-york-city%2Fbaselayer-ba84f1f6",
+      "rowsRead": 11,
+      "readBytes": 330724,
+      "ms": 108,
+      "rows": 1,
+      "total": null,
+      "scans": [],
+      "pass": true,
+      "plans": [
+        "SEARCH public_incremental_runtime USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_companies USING INDEX sqlite_autoindex_public_companies_2 (profile_path=?)"
+      ]
+    },
+    {
+      "name": "job detail ID",
+      "query": "action=job&id=059d8a01-82de-5ae3-a53f-9f68ea3bce2a",
+      "rowsRead": 12,
+      "readBytes": 337192,
+      "ms": 144,
+      "rows": 1,
+      "total": null,
+      "scans": [],
+      "pass": true,
+      "plans": [
+        "SEARCH public_incremental_runtime USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_jobs USING INDEX sqlite_autoindex_public_jobs_1 (id=?)",
+        "SEARCH public_job_details USING INDEX sqlite_autoindex_public_job_details_1 (id=?)"
+      ]
+    },
+    {
+      "name": "stale job detail",
+      "query": "action=job&id=undefined",
+      "rowsRead": 10,
+      "readBytes": 329968,
+      "ms": 105,
+      "rows": 0,
+      "total": null,
+      "scans": [],
+      "pass": true,
+      "staleHidden": true,
+      "plans": [
+        "SEARCH public_incremental_runtime USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_jobs USING INDEX sqlite_autoindex_public_jobs_1 (id=?)"
+      ]
+    },
+    {
+      "name": "facets",
+      "query": "action=facets",
+      "rowsRead": 11,
+      "readBytes": 746500,
+      "ms": 432,
+      "rows": 0,
+      "total": 5000,
+      "scans": [],
+      "pass": true,
+      "plans": [
+        "SEARCH public_incremental_runtime USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_catalogue_state USING INTEGER PRIMARY KEY (rowid=?)"
+      ]
+    },
+    {
+      "name": "company facets",
+      "query": "action=company_facets",
+      "rowsRead": 11,
+      "readBytes": 746499,
+      "ms": 353,
+      "rows": 0,
+      "total": 2729,
+      "scans": [],
+      "pass": true,
+      "plans": [
+        "SEARCH public_incremental_runtime USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_catalogue_state USING INTEGER PRIMARY KEY (rowid=?)"
+      ]
+    },
+    {
+      "name": "company count",
+      "query": "action=counts",
+      "rowsRead": 11,
+      "readBytes": 746499,
+      "ms": 356,
+      "rows": 0,
+      "total": null,
+      "scans": [],
+      "pass": true,
+      "plans": [
+        "SEARCH public_incremental_runtime USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_catalogue_state USING INTEGER PRIMARY KEY (rowid=?)"
+      ]
+    },
+    {
+      "name": "company activity",
+      "query": "action=company_activity&ids=%5B%22company-dfad2e3c7be8cc6605b0a2df%22%2C%22company-20403ffa43f8d08212224e6d%22%2C%22company-9f79975f559313dd89c39c31%22%2C%22company-3c5bdc1abb6da1ac44028f0d%22%2C%22company-b3038a904279d39fcfc6656c%22%2C%22company-478bd941405309b9ed6fafaf%22%2C%22company-b8de5fb4fcdb8dd495fbb08e%22%2C%22company-87b3dffb057383555af44fe8%22%2C%22company-c90724d7e6706dcc9597a050%22%2C%22company-8563bca4bf8dda6e96e78a65%22%2C%22company-a3e81164567dba3d74257a3d%22%2C%22company-d17dbe545a7c75f5abd02420%22%5D",
+      "rowsRead": 11,
+      "readBytes": 746500,
+      "ms": 357,
+      "rows": 12,
+      "total": null,
+      "scans": [],
+      "pass": true,
+      "plans": [
+        "SEARCH public_incremental_runtime USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_catalogue_state USING INTEGER PRIMARY KEY (rowid=?)"
+      ]
+    },
+    {
+      "name": "job detail slugs",
+      "query": "action=job&company=baselayer&role=account-executive-059d8a0182defae3",
+      "rowsRead": 12,
+      "readBytes": 337193,
+      "ms": 143,
+      "rows": 1,
+      "total": null,
+      "scans": [],
+      "pass": true,
+      "plans": [
+        "SEARCH public_incremental_runtime USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_jobs USING INDEX sqlite_autoindex_public_jobs_2 (company_slug=? AND role_slug=?)",
+        "SEARCH public_job_details USING INDEX sqlite_autoindex_public_job_details_1 (id=?)"
+      ]
+    },
+    {
+      "name": "internship + workplace",
+      "query": "action=jobs&experience=internship&workMode=Remote",
+      "rowsRead": 25,
+      "readBytes": 759466,
+      "ms": 426,
+      "rows": 6,
+      "total": 6,
+      "scans": [],
+      "pass": true,
+      "plans": [
+        "SEARCH public_incremental_runtime USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_catalogue_state USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_sets USING PRIMARY KEY (key=?)",
+        "SEARCH public_sets USING PRIMARY KEY (key=?)",
+        "SEARCH public_jobs USING INTEGER PRIMARY KEY (rowid=?)"
+      ]
+    },
+    {
+      "name": "fresher + workplace",
+      "query": "action=jobs&experience=freshers&workMode=Onsite",
+      "rowsRead": 31,
+      "readBytes": 762228,
+      "ms": 462,
+      "rows": 9,
+      "total": 9,
+      "scans": [],
+      "pass": true,
+      "plans": [
+        "SEARCH public_incremental_runtime USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_catalogue_state USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_sets USING PRIMARY KEY (key=?)",
+        "SEARCH public_sets USING PRIMARY KEY (key=?)",
+        "SEARCH public_jobs USING INTEGER PRIMARY KEY (rowid=?)"
+      ]
+    },
+    {
+      "name": "company + exclude",
+      "query": "action=jobs&companyId=company-dfad2e3c7be8cc6605b0a2df&exclude=059d8a01-82de-5ae3-a53f-9f68ea3bce2a",
+      "rowsRead": 14,
+      "readBytes": 749554,
+      "ms": 464,
+      "rows": 0,
+      "total": 0,
+      "scans": [],
+      "pass": true,
+      "plans": [
+        "SEARCH public_incremental_runtime USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_catalogue_state USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_sets USING PRIMARY KEY (key=?)",
+        "SEARCH public_jobs USING COVERING INDEX sqlite_autoindex_public_jobs_1 (id=?)",
+        "SEARCH public_sets USING PRIMARY KEY (key=?)"
+      ]
+    },
+    {
+      "name": "posted 7d",
+      "query": "action=jobs&posted=7",
+      "rowsRead": 11,
+      "readBytes": 746500,
+      "ms": 428,
+      "rows": 0,
+      "total": 0,
+      "scans": [],
+      "pass": true,
+      "plans": [
+        "SEARCH public_incremental_runtime USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_catalogue_state USING INTEGER PRIMARY KEY (rowid=?)"
+      ]
+    },
+    {
+      "name": "posted 30d",
+      "query": "action=jobs&posted=30",
+      "rowsRead": 59,
+      "readBytes": 775147,
+      "ms": 433,
+      "rows": 24,
+      "total": 579,
+      "scans": [],
+      "pass": true,
+      "plans": [
+        "SEARCH public_incremental_runtime USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_catalogue_state USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_jobs USING INTEGER PRIMARY KEY (rowid=?)"
+      ]
+    },
+    {
+      "name": "companies combo",
+      "query": "action=companies&query=software&city=Bengaluru&industry=Software",
+      "rowsRead": 13,
+      "readBytes": 747768,
+      "ms": 506,
+      "rows": 0,
+      "total": 0,
+      "scans": [],
+      "pass": true,
+      "plans": [
+        "SEARCH public_incremental_runtime USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_catalogue_state USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH public_sets USING PRIMARY KEY (key=?)",
+        "SEARCH public_sets USING PRIMARY KEY (key=?)",
+        "SEARCH public_sets USING PRIMARY KEY (key=?)"
+      ]
+    }
+  ]
+}

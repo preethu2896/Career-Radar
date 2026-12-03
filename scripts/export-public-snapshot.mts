@@ -14,23 +14,55 @@ try {
     .prepare("SELECT value FROM catalogue_meta WHERE key='public_model'")
     .get();
   if (ready?.value !== "eligible-public-v1") throw Error("HOT_MODEL_REQUIRED");
+  const incremental =
+    db
+      .prepare(
+        "SELECT value FROM catalogue_meta WHERE key='public_incremental'",
+      )
+      .get()?.value === "v2";
+  const clocks: Record<string, { checked: string; expires: string }> =
+    incremental
+      ? JSON.parse(
+          String(
+            db
+              .prepare(
+                "SELECT clocks FROM public_incremental_runtime WHERE id=1",
+              )
+              .get()?.clocks ?? "{}",
+          ),
+        )
+      : {};
   const jobs = [];
   for (const r of db
     .prepare(
-      "SELECT j.record_json,d.description FROM public_jobs j JOIN public_job_details d ON d.id=j.id WHERE j.expires_at>?",
+      "SELECT j.record_json,j.expires_at,d.description FROM public_jobs j JOIN public_job_details d ON d.id=j.id",
     )
-    .all(createdAt) as any[])
+    .all() as any[]) {
+    const record = JSON.parse(r.record_json),
+      clock = clocks[record.source_id];
+    if (
+      (incremental ? clock?.expires : r.expires_at) <= createdAt ||
+      (incremental && !clock)
+    )
+      continue;
     jobs.push({
-      ...JSON.parse(r.record_json),
+      ...record,
+      ...(clock ? { last_checked_at: clock.checked } : {}),
       description: await expandDescription(r.description),
     });
+  }
   const companies = [];
   for (const r of db
     .prepare("SELECT record_json,eligibility_json FROM public_companies")
     .all() as any[]) {
-    const live = JSON.parse(await expandPublicIndex(r.eligibility_json)).filter(
-      (t: number) => t > Date.parse(createdAt),
-    ).length;
+    const eligibility = JSON.parse(await expandPublicIndex(r.eligibility_json));
+    const live = Array.isArray(eligibility)
+      ? eligibility.filter((t: number) => t > Date.parse(createdAt)).length
+      : Object.entries(eligibility.sources ?? {}).reduce(
+          (n, [id, count]) =>
+            n + (clocks[id]?.expires > createdAt ? Number(count) : 0),
+          0,
+        );
     if (live)
       companies.push({ ...JSON.parse(r.record_json), liveJobCount: live });
   }
