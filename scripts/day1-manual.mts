@@ -579,7 +579,11 @@ try {
     page = await verify.json(),
     cache = verify.headers.get("x-vercel-cache"),
     read =
-      cache === "HIT" ? 0 : Number(verify.headers.get("x-catalogue-rows-read"));
+      cache === "HIT"
+        ? 0
+        : verify.headers.has("x-catalogue-rows-read")
+          ? Number(verify.headers.get("x-catalogue-rows-read"))
+          : NaN;
   if (!Number.isSafeInteger(read)) throw Error("FINAL_USAGE_UNKNOWN");
   budget.charge(read, 0);
   log.publicVerification = {
@@ -652,6 +656,8 @@ try {
   );
 } catch (error: any) {
   log.status = "aborted";
+  log.providerFailure = raw.lastFailure;
+  log.measuredTotalIsLowerBound = !raw.measurementKnown;
   log.errors.push(
     /^[A-Z0-9_]+$/.test(error.message ?? "")
       ? error.message
@@ -660,9 +666,11 @@ try {
   if (outer) {
     try {
       await critical("ROLLBACK");
-    } catch {}
+      log.rolledBack = true;
+    } catch {
+      log.rollbackNeedsVerification = true;
+    }
     outer = false;
-    log.rolledBack = true;
   }
   try {
     if (controlReady)
