@@ -7,10 +7,17 @@ export function meteredCatalogueReader(
   const endpoint = new URL(url.replace(/^libsql:/, "https:"));
   endpoint.pathname = "/v2/pipeline";
   let measurementKnown = true;
+  const statementMs: number[] = [];
   let reads = 0,
     statements = 0,
     bytes = 0;
   return {
+    get statementMs() {
+      return [...statementMs];
+    },
+    get databaseMs() {
+      return statementMs.reduce((a, b) => a + b, 0);
+    },
     get measurementKnown() {
       return measurementKnown;
     },
@@ -36,6 +43,7 @@ export function meteredCatalogueReader(
                 value: String(v),
               }
             : { type: "text", value: String(v) };
+      const started = performance.now();
       const knownBefore = measurementKnown;
       measurementKnown = false;
       const r = await fetcher(endpoint, {
@@ -75,6 +83,7 @@ export function meteredCatalogueReader(
         n = Number(result.rows_read);
       if (!Number.isSafeInteger(n) || n < 0)
         throw Error("ROWS_READ_UNAVAILABLE");
+      statementMs.push(performance.now() - started);
       reads += n;
       measurementKnown = knownBefore;
       statements++;

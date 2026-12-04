@@ -18,7 +18,7 @@ try {
           headers: {
             authorization: "Bearer " + process.env.CATALOGUE_CACHE_PURGE_SECRET,
           },
-          signal: AbortSignal.timeout(10000),
+          signal: AbortSignal.timeout(60000),
         });
         if (!r.ok) throw Error("PURGE_FAILED");
       },

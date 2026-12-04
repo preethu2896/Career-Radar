@@ -264,7 +264,7 @@ it("delivers warning/critical/95% once per month, with top endpoints and Telegra
 it("authenticates tag purge, and production assistants use only the public API", async () => {
   vi.stubEnv("CATALOGUE_CACHE_PURGE_SECRET", "test-secret");
   const purge = vi.fn(async () => {}),
-    handler = createCatalogueCachePurge(purge);
+    handler = createCatalogueCachePurge(purge, async () => ({ ready: true }));
   const res: any = { setHeader: vi.fn(), end: vi.fn() };
   await handler(
     { method: "POST", headers: { authorization: "Bearer wrong" } } as any,

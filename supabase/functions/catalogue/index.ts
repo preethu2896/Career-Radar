@@ -80,12 +80,16 @@ Deno.serve(async (request) => {
     );
   const load = async () => {
     const usageRequestId = crypto.randomUUID();
+    const started = performance.now();
+    let readinessMs = 0,
+      queryMs = 0;
     let db: ReturnType<typeof meteredCatalogueReader> | undefined;
     try {
       db = meteredCatalogueReader(dbUrl, token);
       const state = await db.execute(
         "SELECT key,value FROM catalogue_meta WHERE key IN ('public_model','public_generation','public_incremental')",
       );
+      readinessMs = performance.now() - started;
       const ready = state.rows.some(
         (row) =>
           row.key === "public_model" && row.value === "eligible-public-v1",
@@ -159,6 +163,7 @@ Deno.serve(async (request) => {
         },
         url,
       );
+      queryMs = performance.now() - started - readinessMs;
       const text = JSON.stringify(publicCatalogueView(data));
       cache.set(
         cacheKey,
@@ -189,6 +194,7 @@ Deno.serve(async (request) => {
           ...headers,
           "x-catalogue-rows-read": String(db.rowsRead),
           "x-catalogue-statements": String(db.statements),
+          "server-timing": `catalogue;dur=${(performance.now() - started).toFixed(1)}, readiness;dur=${readinessMs.toFixed(1)}, query;dur=${queryMs.toFixed(1)}, turso;dur=${db.databaseMs.toFixed(1)}, ${db.statementMs.map((ms, i) => `sql${i + 1};dur=${ms.toFixed(1)}`).join(", ")}`,
         },
       });
     } catch (error) {

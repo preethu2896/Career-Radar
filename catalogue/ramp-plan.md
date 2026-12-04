@@ -1,6 +1,16 @@
 # Manual launch ramp - updates are OFF
 
-No cron, GitHub schedule or automatic dispatcher is installed. Do not run the execution/arming steps until every prerequisite passes and the owner explicitly chooses to start. At present the R2 archive move is blocked on bucket setup.
+No cron, GitHub schedule or automatic dispatcher is installed. Do not run the execution/arming steps until every prerequisite passes and the owner explicitly chooses to start. The R2 historical copy passed download/hash/restore checks on 4 December; the Blob copy is retained. Updates remain OFF.
+
+## Plain-words checklist for the first three days
+
+1. Keep updates OFF while finishing checks. Confirm the phone alert works and both the archive and daily backup can be restored.
+2. Choose exactly three small company career feeds: one Lever, one Greenhouse and one Ashby. Check each original careers page. Register only those three after owner approval; do not launch the whole catalogue updater.
+3. When the owner explicitly approves the start, run those three feeds twice a day for three days: 05:30 and 17:30 IST. Six clean runs are required. No cron is installed by this change.
+4. After each run, check the phone alerts, read/write usage, job totals, and one real posting from each company. The purge step must finish warming jobs, companies and filters before reporting success.
+5. After the second good run each day, create the one daily hot backup. Keep seven.
+6. Stop immediately if a feed fails/returns zero, drops by more than half, a phone alert or backup fails, cache warming fails, more than 500 jobs change, cycle reads exceed 250k, or the 5,000 eligible-job cap is reached. A missing job closes only after two successful checks miss it.
+7. After three clean days, review the numbers with the owner before moving to ten companies; after another three clean days, review again before fifty. This checklist does not enable anything.
 
 ## Prerequisites
 

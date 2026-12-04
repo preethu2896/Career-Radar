@@ -19,6 +19,8 @@ type PublicResult = {
   reported?: boolean;
   fallback?: boolean;
   statements?: number;
+  originMs?: number;
+  originTiming?: string;
 };
 const unavailable =
   "The jobs and companies catalogue is temporarily unavailable. Please try again later.";
@@ -63,6 +65,7 @@ export function createCatalogueProxy(
       res.end(JSON.stringify(guarded));
       return;
     }
+    const requestStarted = performance.now();
     let upstreamAttempted = false;
     const send = (result: PublicResult, hit = false) => {
       res.setHeader(
@@ -83,6 +86,10 @@ export function createCatalogueProxy(
       res.setHeader(
         "X-Catalogue-Cache",
         result.fallback ? "FALLBACK" : hit ? "HIT" : "MISS",
+      );
+      res.setHeader(
+        "Server-Timing",
+        `proxy;dur=${(performance.now() - requestStarted).toFixed(1)}${result.originMs === undefined ? "" : `, origin;dur=${result.originMs.toFixed(1)}`}${result.originTiming ? ", " + result.originTiming : ""}`,
       );
       result.reported = true;
       res.statusCode = result.status;
@@ -140,6 +147,7 @@ export function createCatalogueProxy(
       }
       const result = await flights.run(key, async () => {
         upstreamAttempted = true;
+        const originStarted = performance.now();
         const response = await fetcher(upstream, {
           headers: { accept: "application/json" },
           signal: AbortSignal.timeout(20000),
@@ -181,6 +189,13 @@ export function createCatalogueProxy(
         return {
           status: 200,
           text,
+          originMs: performance.now() - originStarted,
+          originTiming: (response.headers?.get("server-timing") ?? "")
+            .split(",")
+            .map((v) => v.trim())
+            .filter((v) => /^[a-z0-9_]+;dur=\d+(?:\.\d+)?$/.test(v))
+            .slice(0, 16)
+            .join(", "),
           expires: now + age,
           rowsRead: Number(
             response.headers?.get("x-catalogue-rows-read") ?? NaN,

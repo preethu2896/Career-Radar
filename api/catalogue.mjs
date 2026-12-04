@@ -433,6 +433,7 @@ function createCatalogueProxy(options = {}) {
       res.end(JSON.stringify(guarded));
       return;
     }
+    const requestStarted = performance.now();
     let upstreamAttempted = false;
     const send = (result, hit = false) => {
       res.setHeader(
@@ -449,6 +450,10 @@ function createCatalogueProxy(options = {}) {
       res.setHeader(
         "X-Catalogue-Cache",
         result.fallback ? "FALLBACK" : hit ? "HIT" : "MISS"
+      );
+      res.setHeader(
+        "Server-Timing",
+        `proxy;dur=${(performance.now() - requestStarted).toFixed(1)}${result.originMs === void 0 ? "" : `, origin;dur=${result.originMs.toFixed(1)}`}${result.originTiming ? ", " + result.originTiming : ""}`
       );
       result.reported = true;
       res.statusCode = result.status;
@@ -498,8 +503,9 @@ function createCatalogueProxy(options = {}) {
         return;
       }
       const result = await flights.run(key2, async () => {
-        var _a, _b, _c;
+        var _a, _b, _c, _d;
         upstreamAttempted = true;
+        const originStarted = performance.now();
         const response = await fetcher(upstream, {
           headers: { accept: "application/json" },
           signal: AbortSignal.timeout(2e4)
@@ -538,12 +544,14 @@ function createCatalogueProxy(options = {}) {
         return {
           status: 200,
           text,
+          originMs: performance.now() - originStarted,
+          originTiming: (((_b = response.headers) == null ? void 0 : _b.get("server-timing")) ?? "").split(",").map((v) => v.trim()).filter((v) => /^[a-z0-9_]+;dur=\d+(?:\.\d+)?$/.test(v)).slice(0, 16).join(", "),
           expires: now + age,
           rowsRead: Number(
-            ((_b = response.headers) == null ? void 0 : _b.get("x-catalogue-rows-read")) ?? NaN
+            ((_c = response.headers) == null ? void 0 : _c.get("x-catalogue-rows-read")) ?? NaN
           ),
           statements: Number(
-            ((_c = response.headers) == null ? void 0 : _c.get("x-catalogue-statements")) ?? NaN
+            ((_d = response.headers) == null ? void 0 : _d.get("x-catalogue-statements")) ?? NaN
           )
         };
       });

@@ -172,7 +172,7 @@ Deno.serve(async (request) => {
               authorization:
                 "Bearer " + Deno.env.get("CATALOGUE_CACHE_PURGE_SECRET"),
             },
-            signal: AbortSignal.timeout(10000),
+            signal: AbortSignal.timeout(60000),
           });
           if (!response.ok) throw Error("CDN_PURGE_FAILED");
         },

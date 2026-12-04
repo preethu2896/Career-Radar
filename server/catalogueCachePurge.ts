@@ -1,3 +1,4 @@
+import { prewarmCatalogue } from "./cataloguePrewarm.ts";
 import { dangerouslyDeleteByTag } from "@vercel/functions";
 import { timingSafeEqual } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
@@ -11,6 +12,7 @@ export function createCatalogueCachePurge(
       throw Error("PURGE_RUNTIME_UNAVAILABLE");
     await dangerouslyDeleteByTag(CATALOGUE_CACHE_TAG);
   },
+  prewarm: () => Promise<unknown> = () => prewarmCatalogue(),
 ) {
   return async (req: IncomingMessage, res: ServerResponse) => {
     res.setHeader("Cache-Control", "no-store");
@@ -37,13 +39,27 @@ export function createCatalogueCachePurge(
       res.end("{}");
       return;
     }
+    let purged = false;
     try {
       await purge();
+      purged = true;
+      const warmed = await prewarm();
       res.statusCode = 200;
-      res.end('{"purged":true}');
-    } catch {
+      res.end(JSON.stringify({ purged: true, prewarm: warmed }));
+    } catch (error) {
+      const code =
+        error instanceof Error && /^PREWARM_[A-Z_]+$/.test(error.message)
+          ? error.message
+          : "PURGE_OR_PREWARM_FAILED";
       res.statusCode = 503;
-      res.end('{"error":"Purge failed"}');
+      res.end(
+        JSON.stringify({
+          purged,
+          prewarm: { ready: false },
+          code,
+          error: "Purge or prewarm failed; retry remains required",
+        }),
+      );
     }
   };
 }

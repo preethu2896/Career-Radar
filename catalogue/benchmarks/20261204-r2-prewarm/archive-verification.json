@@ -1,0 +1,21 @@
+{
+  "privateS3CompatibleStorage": true,
+  "immutableContentAddressedKey": true,
+  "bucketLockMustBeConfiguredSeparately": true,
+  "bytes": 685817808,
+  "sha256": "9112b9e2f3b1b67f99b4fdc6af8d776614b1d0d052a63b88189fbc69022adc47",
+  "downloadChecksumVerified": true,
+  "restoreMs": 164974,
+  "restore": {
+    "restored": true,
+    "rows": {
+      "catalogue_companies": 20513,
+      "catalogue_sources": 15142,
+      "catalogue_meta": 6,
+      "catalogue_jobs": 272227
+    },
+    "foreignKeys": true
+  },
+  "productionDatabaseReads": 0,
+  "blobRemoved": false
+}
