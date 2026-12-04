@@ -1,3 +1,4 @@
+import { timedCatalogueFetch } from "./catalogueOriginTiming.ts";
 import { publicSnapshotFallback } from "./catalogueFallback.ts";
 import { shortJobSearchResult } from "../supabase/functions/_shared/catalogueSearch.ts";
 import type { IncomingMessage, ServerResponse } from "node:http";
@@ -148,10 +149,14 @@ export function createCatalogueProxy(
       const result = await flights.run(key, async () => {
         upstreamAttempted = true;
         const originStarted = performance.now();
-        const response = await fetcher(upstream, {
-          headers: { accept: "application/json" },
-          signal: AbortSignal.timeout(20000),
-        });
+        const { response, metrics: originMetrics } = await timedCatalogueFetch(
+          fetcher,
+          upstream,
+          {
+            headers: { accept: "application/json" },
+            signal: AbortSignal.timeout(20000),
+          },
+        );
         if (!response.ok) {
           let blocked = response.status === 429;
           try {
@@ -175,6 +180,7 @@ export function createCatalogueProxy(
             }),
           };
         }
+        const bodyStarted = performance.now();
         const value = publicCatalogueView(await response.json(), {
           alreadyPublic: true,
         });
@@ -190,7 +196,16 @@ export function createCatalogueProxy(
           status: 200,
           text,
           originMs: performance.now() - originStarted,
-          originTiming: (response.headers?.get("server-timing") ?? "")
+          originTiming: (
+            Object.entries({
+              ...originMetrics,
+              origin_body: performance.now() - bodyStarted,
+            })
+              .map(([name, ms]) => `${name};dur=${ms.toFixed(1)}`)
+              .join(", ") +
+            ", " +
+            (response.headers?.get("server-timing") ?? "")
+          )
             .split(",")
             .map((v) => v.trim())
             .filter((v) => /^[a-z0-9_]+;dur=\d+(?:\.\d+)?$/.test(v))

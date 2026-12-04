@@ -1,8 +1,35 @@
 var __defProp = Object.defineProperty;
 var __defNormalProp = (obj, key2, value) => key2 in obj ? __defProp(obj, key2, { enumerable: true, configurable: true, writable: true, value }) : obj[key2] = value;
 var __publicField = (obj, key2, value) => __defNormalProp(obj, typeof key2 !== "symbol" ? key2 + "" : key2, value);
+import { AsyncLocalStorage } from "node:async_hooks";
+import { channel } from "node:diagnostics_channel";
 import { get } from "@vercel/blob";
 import { gunzipSync } from "node:zlib";
+const scope = new AsyncLocalStorage();
+for (const [name, key2] of [
+  ["undici:client:beforeConnect", "connectStart"],
+  ["undici:client:connected", "connected"],
+  ["undici:request:bodySent", "sent"],
+  ["undici:request:headers", "headers"]
+])
+  channel(name).subscribe(() => {
+    const trace = scope.getStore();
+    if (trace && trace[key2] === void 0)
+      trace[key2] = performance.now() - trace.start;
+  });
+async function timedCatalogueFetch(fetcher, input, options) {
+  const trace = { start: performance.now() };
+  const response = await scope.run(trace, () => fetcher(input, options));
+  const metrics = {
+    origin_headers: performance.now() - trace.start
+  };
+  if (trace.connected !== void 0 && trace.connectStart !== void 0)
+    metrics.origin_connect = trace.connected - trace.connectStart;
+  if (trace.sent !== void 0) metrics.origin_send = trace.sent;
+  if (trace.headers !== void 0 && trace.sent !== void 0)
+    metrics.origin_wait = trace.headers - trace.sent;
+  return { response, metrics };
+}
 const enc = new TextEncoder();
 const b64 = (a) => btoa(String.fromCharCode(...a)).replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
 const unb64 = (s) => Uint8Array.from(
@@ -506,10 +533,14 @@ function createCatalogueProxy(options = {}) {
         var _a, _b, _c, _d;
         upstreamAttempted = true;
         const originStarted = performance.now();
-        const response = await fetcher(upstream, {
-          headers: { accept: "application/json" },
-          signal: AbortSignal.timeout(2e4)
-        });
+        const { response, metrics: originMetrics } = await timedCatalogueFetch(
+          fetcher,
+          upstream,
+          {
+            headers: { accept: "application/json" },
+            signal: AbortSignal.timeout(2e4)
+          }
+        );
         if (!response.ok) {
           let blocked = response.status === 429;
           try {
@@ -530,6 +561,7 @@ function createCatalogueProxy(options = {}) {
             })
           };
         }
+        const bodyStarted = performance.now();
         const value = publicCatalogueView(await response.json(), {
           alreadyPublic: true
         });
@@ -545,7 +577,10 @@ function createCatalogueProxy(options = {}) {
           status: 200,
           text,
           originMs: performance.now() - originStarted,
-          originTiming: (((_b = response.headers) == null ? void 0 : _b.get("server-timing")) ?? "").split(",").map((v) => v.trim()).filter((v) => /^[a-z0-9_]+;dur=\d+(?:\.\d+)?$/.test(v)).slice(0, 16).join(", "),
+          originTiming: (Object.entries({
+            ...originMetrics,
+            origin_body: performance.now() - bodyStarted
+          }).map(([name, ms]) => `${name};dur=${ms.toFixed(1)}`).join(", ") + ", " + (((_b = response.headers) == null ? void 0 : _b.get("server-timing")) ?? "")).split(",").map((v) => v.trim()).filter((v) => /^[a-z0-9_]+;dur=\d+(?:\.\d+)?$/.test(v)).slice(0, 16).join(", "),
           expires: now + age,
           rowsRead: Number(
             ((_c = response.headers) == null ? void 0 : _c.get("x-catalogue-rows-read")) ?? NaN
