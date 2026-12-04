@@ -1,3 +1,4 @@
+throw Error("LEGACY_RUNNER_DISABLED_USE_APPROVED_DAY1_MANUAL_RUNNER");
 import { meteredCatalogueWriter } from "../supabase/functions/_shared/catalogueWriteTransport.ts";
 import { recordUsage } from "../server/catalogueUsagePostgres.ts";
 const arg = (k: string) => {

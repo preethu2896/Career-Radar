@@ -1,0 +1,14 @@
+{
+  "manualOnly": true,
+  "scheduleApproved": false,
+  "approvedSourceIds": [
+    "69ad198e-39cc-4d97-be89-5fb94233c997",
+    "e367c903-b665-4ada-8f4e-d8e3906d23a0",
+    "812e70f2-f8e9-42fa-9200-1c73fa5c8c38"
+  ],
+  "firstImportReadCeiling": 13000,
+  "firstImportWriteCeiling": 32500,
+  "steadyReadCeiling": 5000,
+  "eligibleJobCap": 5000,
+  "day2Approved": false
+}

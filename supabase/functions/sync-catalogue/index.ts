@@ -17,6 +17,15 @@ import { collectFeed, type FeedBoard } from "../_shared/jobFeeds.ts";
 Deno.serve(async (request) => {
   if (request.method !== "POST")
     return new Response("Method not allowed", { status: 405 });
+  return Response.json(
+    {
+      disabled: true,
+      reason:
+        "Day 1 is manual-only. Scheduling requires first-run confirmation.",
+      approvedSourceCount: 3,
+    },
+    { status: 423 },
+  );
   const dryRun = new URL(request.url).searchParams.get("dryRun") === "1";
   if (!dryRun && !updatesAllowed(Deno.env))
     return Response.json(
