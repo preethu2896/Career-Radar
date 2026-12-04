@@ -1,4 +1,4 @@
-import { prewarmCatalogue } from "./cataloguePrewarm.ts";
+import { prewarmCatalogue, CataloguePrewarmError } from "./cataloguePrewarm.ts";
 import { dangerouslyDeleteByTag } from "@vercel/functions";
 import { timingSafeEqual } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
@@ -55,7 +55,10 @@ export function createCatalogueCachePurge(
       res.end(
         JSON.stringify({
           purged,
-          prewarm: { ready: false },
+          prewarm:
+            error instanceof CataloguePrewarmError
+              ? error.details
+              : { ready: false },
           code,
           error: "Purge or prewarm failed; retry remains required",
         }),

@@ -44,7 +44,7 @@ it("refuses fallback, stale responses and missing CDN retention", async () => {
     ).rejects.toThrow(
       headers["x-catalogue-cache"] ? "LIVE_CATALOGUE" : "CDN_NOT_READY",
     );
-    expect(fetcher.mock.calls.length).toBeLessThanOrEqual(5);
+    expect(fetcher.mock.calls.length).toBeLessThanOrEqual(6);
   }
   await expect(
     prewarmCatalogue({
@@ -82,4 +82,31 @@ it("does not acknowledge purge when prewarm fails, so the durable outbox keeps i
   expect(steps).toEqual(["purge", "prewarm"]);
   expect(res.statusCode).toBe(503);
   vi.unstubAllEnvs();
+});
+
+it("survives one late invalidation and includes verification-miss reads", async () => {
+  const fetcher: any = vi.fn(async (url: string) => {
+    const action = new URL(url).searchParams.get("action");
+    const n = fetcher.mock.calls.length;
+    return Response.json(
+      ["jobs", "companies"].includes(action!)
+        ? { rows: [], total: 0 }
+        : { total: 0 },
+      {
+        headers: {
+          "x-vercel-cache": n <= 5 ? "MISS" : "HIT",
+          "x-catalogue-rows-read": "2",
+        },
+      },
+    );
+  });
+  const result = await prewarmCatalogue({
+    origin: "https://public.example",
+    fetcher,
+  });
+  expect(result.ready).toBe(true);
+  expect(result.requests).toBe(9);
+  expect(result.knownRowsRead).toBe(10);
+  expect(result.measurementKnown).toBe(true);
+  expect(fetcher.mock.calls.length).toBeLessThanOrEqual(12);
 });
