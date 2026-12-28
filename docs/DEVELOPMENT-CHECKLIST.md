@@ -50,7 +50,7 @@
 | Edge | Sharded V2 R2 fallback catalogue | YES | YES | NO | NO | NO | Phase R4B/R4C: wired via `adaptCloudflareR2Bucket()` + duplicate-gen guard; isolated mocks only, NOT deployed |
 | Edge | Internal catalogue dispatch (no self-fetch) | YES | YES | NO | NO | NO | Phase R5A (`internalCatalogueDispatch.ts`, `tests/edgeMcpR5A.test.ts`); SSRF-proof, zero self-fetch |
 | MCP | Lightweight discovery & OAuth (no full SDK load) | YES | YES | NO | NO | NO | Phase R5A (`src/mcp/discovery.ts`, `src/mcp/oauthRouter.ts`, `server/assistantCore.ts`); zero SDK in Worker bundle |
-| MCP | Dependency-free edge MCP protocol | MISSING | NO | NO | NO | NO | Deferred to Phase R5B (full protocol rewrite); Node/Vercel keeps `@modelcontextprotocol/server` 2.4.0 |
+| MCP | Dependency-free edge MCP protocol | YES | YES | NO | NO | NO | Phase R5B (`edgeProtocol.ts`, `edgeErrors.ts`, `assistantEdgeProtocol.ts`, `tests/edgeMcpR5B.test.ts`); zero SDK/zod |
 | Security | IPv4/IPv6 `/64` normalization & bounded rate limit | YES | YES | NO | NO | NO | Phase R3G/R4A/R5A (`BoundedOriginRateLimiter`, 2,048 max, expiry-first, fail closed) |
 | Security | Streaming body limits (64 KiB MCP / 16 KiB OAuth) | YES | YES | NO | NO | NO | Phase R5A (`src/mcp/bodyLimit.ts`); cancels oversized streams mid-read, fatal UTF-8, prototype guard |
 | Security | GitHub privacy & `main` branch protection | BLOCKED | NO | N/A | N/A | NO | Repo public, `main` unprotected, Dependabot off |

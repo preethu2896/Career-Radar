@@ -41,5 +41,5 @@
 18. **Outdated `README.md`:** Still describes Phase 1 foundation (preserved for history; superseded by `docs/PROJECT-STATUS.md`).
 19. **Mandatory R6 live-recovery gate (`executeAtomicRecoveryTransition`):** Implemented and tested in `day1RecoveryControl.ts`, but NOT yet wired into `scripts/day1-manual.mts`. Must be wired alongside bounded preflight, authorization validation, and reviewed live migrations before any live recovery.
 20. **Worker bundle transitive imports (RESOLVED in Phase R5A):** Extracting `catalogueUsageConstants.ts` removed `day1RecoveryControl.ts`, `catalogueRunBudget.ts`, and `catalogueWriteTransport.ts` from the public Worker bundle (zero SDK, zero `zod`, zero recovery code).
-21. **Edge MCP protocol execution:** Lightweight discovery, OAuth 2.1 + PKCE S256, 64 KiB/16 KiB streaming body limits, JSON-RPC validation, lazy init, and internal dispatch are complete in R5A; full dependency-free edge protocol execution belongs to Phase R5B.
+21. **Edge MCP protocol execution (LOCAL COMPLETE in Phase R5B):** Dependency-free edge MCP protocol (`edgeProtocol.ts`), 4 tools, strict validators, and internal in-process dispatch are wired directly into `cloudflareWorker.ts` (zero SDK/zod/self-fetch). Hosted staging (R5C) and real external AI client verification (`MCP-03`) remain pending owner approval.
 

@@ -14,7 +14,7 @@
 | TypeScript (`tsc --noEmit`) | PASS (exit 0, Phase R1) |
 | API build & isolation checks | PASS (exit 0, 5 bundles + 2 checks, Phase R1) |
 | Frontend build (`vite build`) | PASS (exit 0, 1813 modules in 7.34s, Phase R1) |
-| Vitest isolated suite | Verified in Phase R5A (97 files — see commit report) |
+| Vitest isolated suite | Verified in Phase R5B (98 files — see commit report) |
 | `DBOPT-05` bounded batching | IMPL: YES, LOCAL: YES, STAGE: NO, PROD: NO (Phase R3B) |
 | `DBOPT-09/10/11` usage/concurrency | IMPL: YES, LOCAL: YES, STAGE: NO, PROD: NO (Phase R3C) |
 | `DBOPT-06` simulation & eligibility | IMPL: YES, LOCAL: YES, STAGE: NO, PROD: NO (Phase R3D) |
@@ -22,10 +22,11 @@
 | `DBOPT-13` recovery auth & roles | IMPL: YES, LOCAL: YES, STAGE: NO, PROD: NO (Phase R3F; migrations NOT applied live) |
 | `DBOPT-08` origin security & breaker | IMPL: YES, LOCAL: YES, STAGE: NO, PROD: NO (Phase R3G; Stage A local recovery complete) |
 | `R4A` Cloudflare Worker & Static Assets | IMPL: YES, LOCAL: YES, STAGE: HIST, PROD: NO (NOT deployed; parallel UI on `frontend/redesign`) |
-| `R4B` Sharded V2 R2 fallback catalogue | IMPL: YES, LOCAL: YES, STAGE: NO, PROD: NO (duplicate-gen guard added in R4C) |
+| `R4B` Sharded V2 R2 fallback catalogue | IMPL: YES, LOCAL: YES, STAGE: NO, PROD: NO (conditional immutable shard writes added in R5B) |
 | `R4C` Worker R2/ops wiring & shared Vercel proxy | IMPL: YES, LOCAL: YES, STAGE: NO, PROD: NO (`catalogueProxy.ts` delegates to `catalogueGatewayCore.ts`) |
-| `R5A` Lightweight edge MCP, OAuth, body limits & dispatch | IMPL: YES, LOCAL: YES, STAGE: NO, PROD: NO (zero SDK in Worker; full protocol rewrite next in R5B) |
-| Working tree | Clean after Phase R5A checkpoint |
+| `R5A` Lightweight edge MCP, OAuth, body limits & dispatch | IMPL: YES, LOCAL: YES, STAGE: NO, PROD: NO (zero SDK in Worker) |
+| `R5B` Dependency-free edge MCP execution & closure | IMPL: YES, LOCAL: YES, STAGE: NO, PROD: NO (4 tools wired via internal dispatch; zero SDK/zod; real Miniflare check) |
+| Working tree | Clean after Phase R5B checkpoint |
 | Dependency audit (`npm audit`) | 6 advisories open (1 moderate, 4 high, 1 critical — not auto-fixed) |
 
 ## 2. Five-Stage Verification Separation

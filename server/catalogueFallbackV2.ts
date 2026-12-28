@@ -837,9 +837,14 @@ export async function publishShardedFallbackV2(params: {
     const sha256 = await sha256Hex(compressed);
     const putResult = await params.bucket.put(key, compressed, {
       contentType: "application/gzip",
+      onlyIf: { etagDoesNotMatch: "*" },
     });
     if (!putResult) {
-      throw new FallbackV2Error("WRITE_FAILED", `Failed writing shard ${key}`, 503);
+      throw new FallbackV2Error(
+        "DUPLICATE_GENERATION",
+        `Immutable shard already exists (concurrent same-generation publish): ${key}`,
+        409,
+      );
     }
     if (doReadBack) {
       const readObj = await params.bucket.get(key);

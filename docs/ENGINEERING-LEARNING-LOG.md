@@ -66,6 +66,11 @@
 - **Lesson 2 (Never Trust Content-Length Alone):** Check declared `Content-Length` to reject huge payloads early, then still read the stream in bounded chunks and call `reader.cancel()` mid-stream when `total > maxBytes`.
 - **Lesson 3 (Internal Dispatch Over Self-Fetch):** Invoking `handleCatalogue()` directly in-process eliminates external subrequests, prevents SSRF via strict action allowlists, and preserves `EMERGENCY_FALLBACK_LIMITED` without triggering global outage backoff for client-specific `400`/`429` errors.
 
+## Entry 15 — 2026-12-28 — Phase R5B: Dependency-Free Edge MCP & Conditional Immutable R2 Writes
+- **Lesson 1 (Zero-Dependency Validation Beats Pulling Zod to the Edge):** Replacing the `src/mcp/catalogue.ts` import in `internalCatalogueDispatch.ts` with a 150-line `edgeErrors.ts` module removed `zod`, `node:crypto`, and `@modelcontextprotocol/server` from the Worker bundle completely.
+- **Lesson 2 (Head-Before-Put Is Not Atomic):** Checking `head(manifestKey)` alone leaves a TOCTOU race for two concurrent publishers using the same generation ID. Passing `onlyIf: { etagDoesNotMatch: "*" }` on immutable shard writes guarantees only one publisher succeeds.
+- **Lesson 3 (Real `workerd`/Miniflare Testing):** Bundling with `esbuild`/`wrangler --dry-run` proves syntax, whereas executing the bundle inside real `Miniflare` (`workerd`) verifies Web Standard APIs, bindings, and headers in the actual edge runtime.
+
 
 
 

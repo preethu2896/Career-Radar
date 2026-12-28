@@ -33,14 +33,17 @@ After pushing commits to `recovery/post-688a58b`:
 - Never apply Supabase or Turso migrations without backup verification, staging check, and owner authorization.
 - Never enable job collection schedules or disable the kill switch without Day 1 usage reconciliation and owner approval.
 
-## 5. Hosted Staging Preparation Plan (Phase R4C — NOT Executed)
+## 5. Phase R5C Hosted Staging Verification Plan (NOT Executed)
 
-Hosted staging should occur **after** Phase R5B (dependency-free edge MCP protocol execution) so we do not deploy incomplete architecture repeatedly:
+R5B (dependency-free edge MCP + internal dispatch) is now complete locally. Hosted staging (**R5C**) requires **explicit owner approval**:
 - **Target staging Worker:** `careerradar-staging` (distinct from Zipora on shared Cloudflare account `385`).
 - **Private R2 binding:** `CATALOGUE_ARCHIVE` bound to a dedicated private staging bucket (never sharing or modifying historical backups or Zipora objects).
 - **Secrets (via `wrangler secret put` only after approval):** `CATALOGUE_ORIGIN_SECRET`, `CATALOGUE_FALLBACK_CURSOR_SECRET`, `CATALOGUE_ALERT_SECRET`, `CATALOGUE_CACHE_PURGE_SECRET`, `CATALOGUE_USAGE_SECRET`.
-- **Fixtures & safety:** Synthetic fixtures only; `CAREERRADAR_MCP_ENABLED=false` initially; `Cache-Control: no-store` and `noindex` on staging.
-- **Budgets & probes:** Cold & warm isolate CPU measurement (median/max vs 10 ms Free target), cold healthy cache miss, cold emergency R2 V2 job-detail read, rate-limit & circuit-breaker checks, discovery/OAuth metadata, and isolated official MCP SDK tool interactions.
+- **Fixtures & safety:** Synthetic fixtures only; `CAREERRADAR_MCP_ENABLED=false` initially; `Cache-Control: no-store` and `noindex` on staging; no public preview exposure.
+- **Required probes & CPU evidence:**
+  1. Genuinely cold healthy MCP search cache miss (correlated CF CPU ms vs 10 ms Free target).
+  2. Genuinely cold emergency R2 V2 job-detail request (correlated CF CPU ms vs 10 ms Free target).
+  3. Warm isolate latency, discovery/OAuth metadata, rate-limit & circuit-breaker fail-closed checks, and isolated official MCP SDK tool interactions.
 - **Cleanup & rollback:** Delete temporary staging credentials/synthetic objects after sign-off; rollback via previous Worker version or deleting `careerradar-staging` only (never touch Zipora or Vercel production).
 - **Gate:** Explicit owner approval required before creating any bucket, setting secrets, or running `wrangler deploy`.
 
