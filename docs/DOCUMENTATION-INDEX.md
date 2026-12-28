@@ -59,3 +59,5 @@
 - `reports/` — Dataset validation & reconciliation summaries (6 files)
 
 - [Frontend foundations](FRONTEND-FOUNDATIONS.md) — F1A acceptance, F1B standards, review build, preservation evidence and pending approvals.
+
+- [Targeted frontend review and revised roadmap](FRONTEND-TARGETED-REVIEW.md) supersedes the F1B approval queue.

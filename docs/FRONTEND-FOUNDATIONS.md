@@ -59,6 +59,8 @@ DialogAction uses showModal, an associated heading, native focus containment, Cl
 
 ## Approval queue
 
+> Historical queue. See [the current targeted roadmap](FRONTEND-TARGETED-REVIEW.md). The hero and footer are locked.
+
 F2 remains pending. Review consistent navigation, Jobs, Companies and account access, preserving /refer while reducing emphasis on unavailable capabilities. Later milestones should review mobile search outside filters, preserved query/filter/scroll context, accessible sheets clear of actions at 320px and vertically comparable prices.
 
 F3 requires separate owner decisions for existing navigation, landscape hero, headline, supporting copy and CTA, logo marquee, walkthrough, trust and career sections, pricing, FAQ, closing action and footer. For each record current screenshot and behavior, problem, relevant reference, desktop/mobile alternatives, proposed improvement, retain/improve/replace/remove recommendation and explicit approval. Preserve section order, animations, artwork and composition in the meantime. Hero search, discovery shortcuts, real jobs, company discovery and new storytelling remain ideas only.

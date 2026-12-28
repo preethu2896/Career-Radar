@@ -62,5 +62,7 @@
 
 - [x] F1A reference research accepted. Existing brand and homepage locked.
 - [x] F1B isolated foundations and private review built and tested locally. See [frontend standards and verification](FRONTEND-FOUNDATIONS.md).
-- [ ] Owner review of F1B. F2 header/footer and F3 section changes require separate approval.
+- [x] Owner accepted F1B implementation and local verification.
+- [x] Targeted review and private comparisons completed. Hero and footer locked. See [revised roadmap](FRONTEND-TARGETED-REVIEW.md).
+- [ ] Approve F2 header only. Homepage sections and dedicated pricing require individual approval. Payments require separate authorization.
 - [ ] FE-03 remains incomplete. Hosted staging, real-user and production verification remain open.
