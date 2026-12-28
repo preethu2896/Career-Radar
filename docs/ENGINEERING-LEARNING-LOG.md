@@ -1,0 +1,20 @@
+# ENGINEERING-LEARNING-LOG.md
+
+> **RECONSTRUCTED DOCUMENT (Phase R2, 2026-12-28).** Started fresh on `recovery/post-688a58b` after the local SSD failure. Earlier learning log entries were not present on GitHub and are not fabricated.
+
+## Entry 1 — 2026-12-28 — Phase R0: Disaster Recovery Repository Audit
+- **Lesson:** Treat historical reports (e.g., 47/70 checklist, 717 tests, local commit `d183807`) as unverified references until confirmed directly against remote Git refs and APIs.
+- **Evidence:** GitHub API confirmed `d183807` does not exist on GitHub (`HTTP 422`); surviving `HEAD` is `688a58bda1a7bc49d0dcc06a061437c3eed95bf9` with 87 test files (11 fewer than historical 98).
+- **Rule reinforced:** Always push verified checkpoints to a non-production remote branch.
+
+## Entry 2 — 2026-12-28 — Phase R1: Pre-Push Deployment Gate & Isolated Baseline
+- **Lesson 1 (CI/CD Safety):** Checking GitHub commit statuses before pushing a new branch caught an active Vercel integration with no `git.deploymentEnabled` override in `vercel.json`. Stopping prevented an unintended preview build.
+- **Lesson 2 (GitHub Free Trade-off):** Branch protection works on public repos on GitHub Free, but stops enforcing if visibility is switched to private.
+- **Lesson 3 (Transitive Advisories):** Even when `package.json` pins `zod@4.6.7`, `@vercel/blob@2.9.0` bundles an older nested `zod` (`<4.6.6`) via `@vercel/cli-config`.
+- **Lesson 4 (Isolated Verification):** Disposable PGlite Postgres instances + mocked `globalThis.fetch` checks let us verify 87 test files (642 tests) and 5 API bundles with zero production credentials or reads.
+
+## Entry 3 — 2026-12-28 — Phase R1B: Same-SHA Commit Status & Dashboard Safeguards
+- **Lesson:** GitHub commit statuses attach to a commit SHA, not a branch name. A brand-new branch at `main`'s exact SHA inherits `main`'s existing Vercel status. Always compare `updated_at` before/after push and verify dashboard-only settings (Vercel Ignored Build Step) manually when no Vercel API token is available.
+
+## Entry 4 — 2026-12-28 — Phase R2: Separating Reconstructed Specs from Verified Code
+- **Lesson:** When recovering from data loss, never mark a reconstructed specification or historical benchmark as "done." Keep five distinct status columns (`IMPL`, `LOCAL`, `STAGE`, `USER`, `PROD`) and label every reconstructed document clearly so future engineers never confuse historical intent with current verified code.

@@ -1,0 +1,61 @@
+# RECOVERY-PLAN.md — Reconstruction Backlog & Day 1 Recovery Options
+
+> **RECONSTRUCTED DOCUMENT (Phase R2, 2026-12-28).** Dependency-ordered plan to reconstruct missing post-`688a58b` work on `recovery/post-688a58b`. **No application code is implemented during Phase R2.**
+
+## 1. Day 1 Recovery History & Proposed Options (DO NOT EXECUTE)
+
+December 4, 2026 manual import covered ONLY:
+- **Meesho** (Lever): 60 jobs fetched
+- **InMobi** (Greenhouse): 64 jobs fetched
+- **Sarvam AI** (Ashby): 47 jobs fetched
+
+Abort reason: a database request failed without usable usage counters. Rollback was historically verified (last confirmed public eligible total: **21**, historical, not live). Usage ledger remains **incomplete** (lower bound measured: **4,694 reads / 4,246 writes**).
+
+Proposed recovery ceiling (proposal only, NOT authorized to run):
+- **25,000 reads** (including preflight)
+- **28,500 writes**
+
+Historical recovery options (documented for future owner decision — do NOT execute):
+- **Option C1 (December recovery):** Reconcile missing Dec 4 provider usage within December's allowance, complete Day 1 bounded retry under approved cumulative ceiling (25k R / 28.5k W) only after DBOPT-05/09–13 safeguards exist.
+- **Option C2 (January recovery):** Wait for monthly Turso counter reset in January, keep kill switch ON through December, and execute Day 1 under a fresh month's accounted ceiling after DBOPT safeguards are verified.
+- **December public-browse exception policy:** Disabled and time-limited emergency policy — **not** a permanent bypass.
+
+## 2. Dependency-Ordered Reconstruction Backlog
+
+### Stage A — Database Optimization & Usage Safety (Missing Specs)
+1. **`DBOPT-05` — Bounded transactional batching:**
+   - Maximum **25 statements per batch**, maximum **1 MB batch payload**.
+   - Per-statement counters and upfront budget reservations: **1,200 reads / 4,000 writes** per bounded batch.
+2. **`DBOPT-06` — Incremental pipeline simulation & fault testing:**
+   - Local fault-injection tests covering partial failures, null counters, rollback verification, and missed-check closure rules (2 consecutive complete checks required).
+3. **`DBOPT-09 / 10 / 11` — Usage accounting & unknown-counter recovery safety:**
+   - Reject null/missing counters, record settled usage safely, preserve incomplete ledger state without silent reset.
+4. **`DBOPT-12` — Action-name digit support & revised recovery budgets:**
+   - Reconstruct migration `202612110001_usage_action_digits.sql` (verify live Supabase migration state first).
+5. **`DBOPT-13` — Append-only recovery authorization & atomic control transitions:**
+   - Reconstruct migrations `202612120001_usage_evidence_rpc.sql` and `202612120002_usage_least_privilege_roles.sql` (verify live state first).
+6. **`DBOPT-08` — Origin authentication, canonical cache keys & circuit breaker:**
+   - Remove direct-origin bypass, enforce canonical cache keys, bounded rate limiting, and usage circuit breaker **before** cache hits.
+
+### Stage B — Edge Runtime & Sharded R2 Fallback
+7. **Portable `Request`/`Response` API cores:** Refactor shared catalogue/assistant handlers so Vercel adapters and Cloudflare Workers run the exact same core.
+8. **Sharded V2 R2 fallback catalogue:** Separate listing, detail, company, lookup, and search shards; versioned snapshots with checksum verification; streaming decompression & bounded memory; emergency limited browsing mode; zero protected-link leakage.
+9. **Cloudflare Worker (`wrangler.jsonc` + Static Assets):** Worker-first routing, trusted CF client IP, HMAC-signed cursors with stable server-only signing secrets, freshness-bounded caching, Zipora-safe naming/isolation.
+
+### Stage C — Lightweight Edge MCP & Security Hardening
+10. **Internal catalogue dispatch:** Replace Worker self-fetch with in-process dispatch; remove unnecessary direct Turso credentials from remote MCP.
+11. **Lightweight discovery/OAuth + dependency-free edge MCP protocol:** Keep `@modelcontextprotocol/server` for Node/stdio compatibility; preserve 4 tools (`careerradar_status`, `search_jobs`, `get_job`, `get_company`), OAuth 2.1, PKCE, revocation, and empty search argument support.
+12. **Edge input & abuse hardening:** IPv4 & IPv6 `/64` normalization, bounded rate-limit storage with expiry-first cleanup (fail closed, never reset active counters), streaming body limits (64 KiB MCP / 16 KiB OAuth), strict UTF-8/JSON/argument validation, reject batch requests.
+
+### Stage D — Hosted Staging Acceptance & Pre-Launch
+13. **Hosted staging acceptance:** Verify genuinely cold healthy MCP cache miss, cold emergency R2 job-detail request, live Supabase OAuth/migrations, real external AI client tests (`MCP-03`), and shared Cloudflare quota headroom.
+14. **Dependency advisories & governance:** Review 6 `npm audit` advisories safely (no blind `--force`), decide repo visibility vs. free-tier `main` branch protection.
+15. **Frontend acceptance (`FE-03`), payments approval, and SEO/AI discovery** (post-recovery).
+
+## 3. Open Questions Requiring Owner Input
+
+1. Do you have any additional ChatGPT engineering reports with exact schemas/signatures for `DBOPT-05`, `DBOPT-12`, `DBOPT-13`, or V2 R2 shard layouts?
+2. Should we keep the repo **public** (to enable free-tier `main` branch protection) or switch to **private** (accepting no free-tier branch protection)?
+3. Do you authorize read-only inspection of the existing Cloudflare staging deployment later (without modifying it or Zipora), or should we reconstruct purely from specs?
+4. When recovering Day 1 later, do you prefer Option C1 (reconcile in current month) or Option C2 (fresh month reset)?
+5. What payment provider and final pricing policy do you want after MCP and frontend acceptance?

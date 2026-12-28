@@ -1,0 +1,48 @@
+# PROJECT-STATUS.md
+
+> **RECONSTRUCTED DOCUMENT (Phase R2, 2026-12-28).** Grounded strictly in verified repository state on `recovery/post-688a58b` (`688a58bda1a7bc49d0dcc06a061437c3eed95bf9`). Historical pre-SSD facts are clearly separated and **not** claimed as currently verified.
+
+## 1. Current Verified State (Phases R0–R1B)
+
+| Dimension | Verified Status |
+| --- | --- |
+| Surviving GitHub checkpoint | `688a58bda1a7bc49d0dcc06a061437c3eed95bf9` (2026-12-04) |
+| Production branch (`main`) | Unchanged at `688a58bda1a7bc49d0dcc06a061437c3eed95bf9` |
+| Active recovery branch | `recovery/post-688a58b` (pushed & tracking `origin/recovery/post-688a58b`) |
+| Vercel deployment safeguard | Owner set Ignored Build Step -> "Only build production"; latest visible deploy remains Dec 4 (`688a58b`) |
+| Runtime verified | Node.js `v24.24.0` / `npm v11.21.3` (via `/opt/nvm`) |
+| TypeScript (`tsc --noEmit`) | PASS (exit 0, Phase R1) |
+| API build & isolation checks | PASS (exit 0, 5 bundles + 2 checks, Phase R1) |
+| Frontend build (`vite build`) | PASS (exit 0, 1813 modules in 7.34s, Phase R1) |
+| Vitest isolated suite | PASS — **87 test files, 642 tests** (0 failed, 0 skipped, 63.97s, Phase R1) |
+| Working tree | Clean before Phase R2 docs |
+| Dependency audit (`npm audit`) | 6 advisories open (1 moderate, 4 high, 1 critical — not auto-fixed) |
+
+## 2. Five-Stage Verification Separation
+
+- **Implementation:** Surviving `688a58b` baseline present; post-`688a58b` Worker/DBOPT/R2-V2/edge-MCP work is **MISSING** from GitHub.
+- **Local Testing:** Verified for `688a58b` only (642/642 tests under Node 24.24.0).
+- **Hosted Staging:** Historical Cloudflare staging (`https://careerradar-staging.preethambhandary385.workers.dev`) is **UNVERIFIED** in this recovery environment.
+- **Real-User Testing:** **UNVERIFIED** post-recovery.
+- **Production Verification:** **UNVERIFIED** post-recovery. Day 1 import remains aborted/rolled back; kill switch ON; schedules OFF.
+
+## 3. Historical Pre-SSD State (NOT Currently Verified)
+
+Reported by owner prior to laptop SSD failure (unpushed commits lost with SSD):
+
+- Last reported local checkpoint: `d183807057887ce6a2978825f911de03f21dd4d3` (**HTTP 422 — not found on GitHub**)
+- Historical official checklist: `47/70` (**NOT restored**)
+- Historical regression suite: `98 test files, 717 tests passed` (gap vs. surviving: **-11 files, -75 tests**)
+- Historical Cloudflare Worker dry-run bundle: ~`255.36 KiB` (`56.23 KiB` gzip)
+- Historical hosted bounded staging probes: 37/37 functional probes, 21 correlated CPU samples (median 2 ms, max 9 ms)
+- Historical Day 1 abort (2026-12-04): Meesho (60), InMobi (64), Sarvam AI (47); rollback verified; public eligible total 21 (historical, not live); incomplete usage ledger with lower bound 4,694 reads / 4,246 writes.
+
+## 4. What Blocks Public Launch Right Now
+
+1. Missing post-`688a58b` source code (DBOPT-05/06/08/09–13, Cloudflare Worker, R2 V2 shards, edge MCP, IPv6 rate limit, streaming body limits).
+2. Unreconciled Day 1 incomplete usage ledger and disabled job collection.
+3. Unresolved MCP acceptance gaps (`MCP-03`) and real external AI client testing.
+4. Final frontend design & responsive acceptance (`FE-03`).
+5. Payments policy approval (proposed $1/$2.50/$9) and implementation.
+6. SEO / AI discovery implementation (planned, not built).
+7. Security governance decisions (repo visibility vs. branch protection, 6 npm audit advisories, Dependabot).

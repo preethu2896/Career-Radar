@@ -1,0 +1,41 @@
+# KNOWN-ISSUES.md
+
+> **RECONSTRUCTED DOCUMENT (Phase R2, 2026-12-28).** Consolidates verified open issues from Phases R0–R1B and unresolved historical gaps reported by the owner.
+
+## 1. Repository & Security Findings (Verified R1)
+
+1. **Public GitHub repository:** `preethu2896/Career-Radar` is currently `public` (benchmark JSONs, research CSVs, docs, and source are publicly readable).
+   - *Trade-off:* GitHub Free enforces branch protection on **public** repos, not private repos. Decide carefully before toggling visibility.
+2. **`main` branch unprotected:** GitHub API returned `HTTP 404: Branch not protected`.
+3. **Dependabot security updates disabled.**
+4. **Open `npm audit` advisories (6 total — NOT auto-fixed):**
+   - `cross-spawn` 7.0.0–7.1.0 (CRITICAL): Windows command/argument injection advisories (`GHSA-ghv9-86vm-4v8m`, `GHSA-m6qr-m48x-3xhh`, `GHSA-w3gc-668g-rf8f`). Non-breaking fix available.
+   - `zod` `<4.6.6` (HIGH, 4 entries transitive via `@vercel/blob@2.9.0` -> `@vercel/oidc` -> `@vercel/cli-config`): `GHSA-mrhx-c7xc-m3w5`. Audit reports breaking `@vercel/blob@3.0.1` required.
+   - `semver` 6.0.0–6.3.1 (MODERATE, dev): `GHSA-rfgr-cjwv-66j6`. Non-breaking fix available.
+5. **Incomplete full-history credential-content audit:** Phase R1 scanned file paths across all history and regex-scanned source/docs/configs at `HEAD` (zero secrets found), but did not scan contents of every historical git blob or large CSV/image binary.
+
+## 2. Data Recovery & Operational Blockers
+
+6. **Lost local commits (`688a58b` -> `d183807`):** Not recoverable from GitHub (`HTTP 422`). Gap is 11 test files / 75 tests.
+7. **Incomplete Day 1 usage ledger (`DB-04`, `JOB-04`):** Dec 4 run (Meesho 60, InMobi 64, Sarvam AI 47) aborted when a DB request failed without usable counters. Rollback verified; historical public eligible count 21; lower bound 4,694 reads / 4,246 writes. Exact missing provider usage is unknown. **Do not clear ledger or retry imports without approval.**
+8. **Missing pending Supabase migrations (historically local, absent in `688a58b`):**
+   - `202612110001_usage_action_digits.sql`
+   - `202612120001_usage_evidence_rpc.sql`
+   - `202612120002_usage_least_privilege_roles.sql`
+   Live migration state must be verified separately before re-authoring or applying.
+
+## 3. Historical Unresolved Acceptance Gaps (MCP & Edge)
+
+9. **Genuinely cold healthy MCP cache miss:** Not yet verified in hosted staging.
+10. **Genuinely cold emergency R2 job-detail request:** Not yet verified in hosted staging.
+11. **Live Supabase OAuth & migration verification:** Incomplete.
+12. **Real external AI client testing (`MCP-03`):** Incomplete.
+13. **Shared Cloudflare quota headroom:** CareerRadar and Zipora share the same Cloudflare account; daily quota planning budget (50k req/day) not implemented.
+
+## 4. Product & Pre-Launch Gaps
+
+14. **Final frontend design & responsive acceptance (`FE-03`):** Incomplete.
+15. **Payments policy & integration:** Proposed $1 / $2.50 / $9 requires owner approval.
+16. **SEO & AI discovery:** Planned only (`sitemap.xml`, `robots.txt`, JSON-LD, `llms.txt`, `skills.md`).
+17. **Chunking warning in Vite build:** `src/services/auth.ts` is both dynamically imported by `clerkAuth.ts` and statically imported by 11 modules (non-fatal warning).
+18. **Outdated `README.md`:** Still describes Phase 1 foundation (preserved for history; superseded by `docs/PROJECT-STATUS.md`).
