@@ -25,6 +25,6 @@ CareerRadar targets Cloudflare Workers Free (historical planning limits: 100,000
 - **Rollback Plan:** Revert Phase R4A commit on `recovery/post-688a58b`.
 
 ## Verification Plan
-- **Local isolated tests:** `tests/cloudflareWorkerR4A.test.ts` + `tests/catalogueFallbackV2R4B.test.ts` + Vite/esbuild Worker bundle measurement.
-- **R4B Addition:** Sharded V2 private R2 fallback (`server/catalogueFallbackV2.ts`) integrated into `catalogueGatewayCore.ts` with separate bounded fallback cache and truthful `EMERGENCY_FALLBACK_LIMITED` responses. Note: Vercel `server/catalogueProxy.ts` still runs standalone (does not yet delegate to `catalogueGatewayCore.ts`).
-- **Hosted staging / prod:** Deferred until lightweight edge MCP (R5A) + missing tooling (`wrangler`/`miniflare`/`deno`) + explicit owner approval.
+- **Local isolated tests:** `tests/cloudflareWorkerR4A.test.ts`, `tests/catalogueFallbackV2R4B.test.ts`, `tests/cloudflareRuntimeR4C.test.ts`, plus `esbuild --metafile` bundle graph audit (11 modules, 63,723 B raw / 16,254 B gzip).
+- **R4C Closure:** `server/cloudflareWorker.ts` wires `adaptCloudflareR2Bucket()` -> `createShardedFallbackV2Reader()`, `CatalogueUsageCircuitBreaker` -> `createUsageEvidenceFetcher()`, and portable ops adapters (`server/catalogueOpsCore.ts`). Vercel `server/catalogueProxy.ts` now delegates directly to `server/catalogueGatewayCore.ts`.
+- **Hosted staging / prod:** Deferred until Phase R5A (lightweight edge MCP + internal dispatch) + explicit owner approval.

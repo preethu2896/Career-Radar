@@ -1,43 +1,61 @@
 /**
- * Cloudflare Worker entrypoint with Static Assets (Reconstructed Phase R4A, 2026-12-28).
+ * Cloudflare Worker entrypoint with Static Assets (Phase R4C, 2026-12-28).
  *
  * - Zero Node-only imports; Web Standard Request/Response.
+ * - Wires the actual Sharded V2 Private R2 fallback reader via adaptCloudflareR2Bucket().
+ * - Wires CatalogueUsageCircuitBreaker via createUsageEvidenceFetcher() (or injected breaker).
+ * - Wires portable operational API handlers (/api/catalogue-{usage,alerts,purge}).
+ * - Keeps /api/assistant, /mcp, /.well-known/*, /oauth/* strictly reserved for Phase R5A.
  * - Preserves Zipora completely (separate worker name & bindings).
  * - Does NOT deploy or create live R2/KV/D1 resources.
- * - Full sharded V2 R2 fallback belongs to R4B.
- * - Lightweight edge MCP optimization belongs to R5A.
  */
 
+import {
+  CatalogueUsageCircuitBreaker,
+} from "../supabase/functions/_shared/catalogueOriginSecurity.ts";
+import {
+  adaptCloudflareR2Bucket,
+  createShardedFallbackV2Reader,
+  type CloudflareR2BucketLike,
+} from "./catalogueFallbackV2.ts";
 import {
   createCatalogueGateway,
   type GatewayDeps,
   type GatewayEnv,
 } from "./catalogueGatewayCore.ts";
+import {
+  createPortableAlertsHandler,
+  createPortablePurgeHandler,
+  createPortableUsageHandler,
+  createUsageEvidenceFetcher,
+  type OpsEnv,
+} from "./catalogueOpsCore.ts";
 
-export type R2ObjectLike = {
-  text: () => Promise<string>;
-  json: <T = unknown>() => Promise<T>;
-  arrayBuffer: () => Promise<ArrayBuffer>;
-};
-
-export type R2BucketLike = {
-  get: (key: string) => Promise<R2ObjectLike | null>;
-  head: (key: string) => Promise<{ size: number; etag?: string } | null>;
-};
-
-export type WorkerEnv = GatewayEnv & {
-  ASSETS: { fetch: typeof fetch };
-  /** Explicit private R2 binding preparation (no live bucket created in R4A). */
-  CATALOGUE_ARCHIVE?: R2BucketLike;
-  CAREERRADAR_MCP_ENABLED?: string;
-  CAREERRADAR_CF_ENV?: "staging" | "production";
-};
+export type WorkerEnv = GatewayEnv &
+  OpsEnv & {
+    ASSETS: { fetch: typeof fetch };
+    /** Private R2 fallback binding (no live bucket created in R4C). */
+    CATALOGUE_ARCHIVE?: CloudflareR2BucketLike;
+    /** Server-only HMAC secret (min 32 chars) for sharded V2 fallback cursors. */
+    CATALOGUE_FALLBACK_CURSOR_SECRET?: string;
+    /** Optional usage evidence RPC URL & server-only token for circuit breaker. */
+    USAGE_EVIDENCE_RPC_URL?: string;
+    CATALOGUE_USAGE_SECRET?: string;
+    CAREERRADAR_MCP_ENABLED?: string;
+    CAREERRADAR_CF_ENV?: "staging" | "production";
+  };
 
 export type WorkerRouteHandlers = {
   assistant?: (request: Request, env: WorkerEnv) => Promise<Response>;
   usage?: (request: Request, env: WorkerEnv) => Promise<Response>;
   alerts?: (request: Request, env: WorkerEnv) => Promise<Response>;
   purge?: (request: Request, env: WorkerEnv) => Promise<Response>;
+};
+
+export type WorkerOpsDeps = {
+  usage?: Parameters<typeof createPortableUsageHandler>[0];
+  alerts?: Parameters<typeof createPortableAlertsHandler>[0];
+  purge?: Parameters<typeof createPortablePurgeHandler>[0];
 };
 
 function isDynamicPrefix(pathname: string): boolean {
@@ -59,26 +77,104 @@ function noStoreJson(body: unknown, status: number): Response {
   });
 }
 
+function currentUtcMonth(nowMs: number): string {
+  return new Date(nowMs).toISOString().slice(0, 7);
+}
+
 export function createCloudflareWorker(
   options: {
     gatewayDeps?: GatewayDeps;
     routes?: WorkerRouteHandlers;
+    opsDeps?: WorkerOpsDeps;
   } = {},
 ) {
-  const handleCatalogue = createCatalogueGateway(options.gatewayDeps);
+  const defaultUsageHandler = createPortableUsageHandler(options.opsDeps?.usage);
+  const defaultAlertsHandler = createPortableAlertsHandler(options.opsDeps?.alerts);
+  const defaultPurgeHandler = createPortablePurgeHandler(options.opsDeps?.purge);
+
+  // Per-isolate lazy bindings to avoid re-allocating caches/breakers per request.
+  let boundBucket: CloudflareR2BucketLike | undefined;
+  let boundCursorSecret: string | undefined;
+  let boundFallbackReader:
+    | ReturnType<typeof createShardedFallbackV2Reader>
+    | undefined;
+  let boundEvidenceKey: string | undefined;
+  let boundBreaker: CatalogueUsageCircuitBreaker | undefined;
+  let boundGateway:
+    | ReturnType<typeof createCatalogueGateway>
+    | undefined;
+
+  function resolveGateway(env: WorkerEnv) {
+    const nowFn = options.gatewayDeps?.now ?? (() => Date.now());
+    const needsFallback = !options.gatewayDeps?.fallback && Boolean(env.CATALOGUE_ARCHIVE);
+    if (
+      needsFallback &&
+      (boundBucket !== env.CATALOGUE_ARCHIVE ||
+        boundCursorSecret !== env.CATALOGUE_FALLBACK_CURSOR_SECRET)
+    ) {
+      boundBucket = env.CATALOGUE_ARCHIVE;
+      boundCursorSecret = env.CATALOGUE_FALLBACK_CURSOR_SECRET;
+      boundFallbackReader = createShardedFallbackV2Reader({
+        bucket: adaptCloudflareR2Bucket(env.CATALOGUE_ARCHIVE!),
+        cursorSecret: env.CATALOGUE_FALLBACK_CURSOR_SECRET,
+        now: nowFn,
+      });
+      boundGateway = undefined;
+    }
+
+    const evidenceKey =
+      !options.gatewayDeps?.usageBreaker &&
+      env.USAGE_EVIDENCE_RPC_URL &&
+      env.CATALOGUE_USAGE_SECRET
+        ? `${env.USAGE_EVIDENCE_RPC_URL}|${env.CATALOGUE_USAGE_SECRET.length}`
+        : undefined;
+
+    if (evidenceKey && boundEvidenceKey !== evidenceKey) {
+      boundEvidenceKey = evidenceKey;
+      const fetcher = createUsageEvidenceFetcher({
+        endpointUrl: env.USAGE_EVIDENCE_RPC_URL!,
+        bearerToken: env.CATALOGUE_USAGE_SECRET!,
+        month: () => currentUtcMonth(nowFn()),
+        ...(options.gatewayDeps?.fetcher
+          ? { fetcher: options.gatewayDeps.fetcher }
+          : {}),
+      });
+      boundBreaker = new CatalogueUsageCircuitBreaker(fetcher, {
+        expectedMonth: () => currentUtcMonth(nowFn()),
+        now: nowFn,
+      });
+      boundGateway = undefined;
+    }
+
+    if (!boundGateway) {
+      const deps: GatewayDeps = {
+        ...options.gatewayDeps,
+      };
+      if (!deps.fallback && boundFallbackReader) {
+        const reader = boundFallbackReader;
+        deps.fallback = (url) => reader.read(url);
+      }
+      if (!deps.usageBreaker && boundBreaker) {
+        deps.usageBreaker = boundBreaker;
+      }
+      boundGateway = createCatalogueGateway(deps);
+    }
+
+    return boundGateway;
+  }
 
   return {
     async fetch(request: Request, env: WorkerEnv): Promise<Response> {
       const url = new URL(request.url);
       const { pathname } = url;
 
-      // 1. Public catalogue gateway (uses trusted Cloudflare cf-connecting-ip only).
+      // 1. Public catalogue gateway (trusted Cloudflare cf-connecting-ip only).
       if (pathname === "/api/catalogue") {
         const trustedIp = request.headers.get("cf-connecting-ip");
-        return handleCatalogue(request, env, trustedIp);
+        return resolveGateway(env)(request, env, trustedIp);
       }
 
-      // 2. MCP / OAuth / Discovery routes (lightweight edge optimization deferred to R5A).
+      // 2. MCP / OAuth / Discovery routes (strictly deferred to Phase R5A).
       if (
         pathname === "/api/assistant" ||
         pathname === "/mcp" ||
@@ -93,28 +189,28 @@ export function createCloudflareWorker(
         }
         return noStoreJson(
           {
-            error: "Assistant API handler not bound in this Worker preview.",
+            error: "Assistant API handler reserved for Phase R5A.",
             code: "ASSISTANT_UNAVAILABLE",
           },
           503,
         );
       }
 
-      // 3. Operational API routes.
+      // 3. Operational API routes (portable zero-Node handlers).
       if (pathname === "/api/catalogue-usage") {
         return options.routes?.usage
           ? options.routes.usage(request, env)
-          : noStoreJson({ error: "Usage endpoint not bound." }, 503);
+          : defaultUsageHandler(request, env);
       }
       if (pathname === "/api/catalogue-alerts") {
         return options.routes?.alerts
           ? options.routes.alerts(request, env)
-          : noStoreJson({ error: "Alerts endpoint not bound." }, 503);
+          : defaultAlertsHandler(request, env);
       }
       if (pathname === "/api/catalogue-purge") {
         return options.routes?.purge
           ? options.routes.purge(request, env)
-          : noStoreJson({ error: "Purge endpoint not bound." }, 503);
+          : defaultPurgeHandler(request, env);
       }
 
       // 4. Unknown dynamic API / OAuth / well-known routes MUST fail truthfully with no-store.

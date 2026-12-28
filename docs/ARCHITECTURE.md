@@ -61,12 +61,13 @@ Reported locally before SSD failure — to be reconstructed in dependency order 
 
 ## 4. Open Comparison Summary
 
-| Layer | Surviving (`688a58b`) | Historical Target (`d183807`) |
-| --- | --- | --- |
-| Hosting / API | Vercel Node serverless (`bom1`) | Cloudflare Workers + Static Assets |
-| API Core | Node `(req, res)` handlers | Portable `Request`/`Response` cores |
-| R2 Fallback | Single gzip snapshot | Sharded V2 (list/detail/company/lookup/search) |
-| MCP Protocol | `@modelcontextprotocol/server` 2.4.0 | Dependency-free edge MCP + SDK for stdio |
-| MCP -> Catalogue | Separate HTTP/Turso path | Internal dispatch (no self-fetch) |
-| Rate Limiting | DB pilot counters + origin allowlist | Edge IPv4/IPv6 `/64` + bounded store, fail closed |
-| Body Limits | Partial check in `api/assistant.mjs` | Streaming 64 KiB MCP / 16 KiB OAuth |
+| Layer | Surviving (`688a58b`) | Current Recovery Branch (R4C) | Historical Target (`d183807`) |
+| --- | --- | --- | --- |
+| Hosting / API | Vercel Node serverless (`bom1`) | Cloudflare Worker (`wrangler.jsonc`) + Vercel adapter (NOT deployed) | Cloudflare Workers + Static Assets |
+| API Core | Node `(req, res)` handlers | Shared portable `catalogueGatewayCore.ts` + `catalogueOpsCore.ts` | Portable `Request`/`Response` cores |
+| R2 Fallback | Single gzip snapshot | Sharded V2 wired via `adaptCloudflareR2Bucket()` (isolated mocks) | Sharded V2 (list/detail/company/lookup/search) |
+| MCP Protocol | `@modelcontextprotocol/server` 2.4.0 | Reserved `503 ASSISTANT_UNAVAILABLE` on Worker (next: Phase R5A) | Dependency-free edge MCP + SDK for stdio |
+| MCP -> Catalogue | Separate HTTP/Turso path | Pending Phase R5A | Internal dispatch (no self-fetch) |
+| Rate Limiting | DB pilot counters + origin allowlist | Edge IPv4/IPv6 `/64` + bounded store (2,048 max, fail closed) | Edge IPv4/IPv6 `/64` + bounded store, fail closed |
+| Body Limits | Partial check in `api/assistant.mjs` | Streaming 4 KiB usage / 16 KiB alerts (MCP 64 KiB pending R5A) | Streaming 64 KiB MCP / 16 KiB OAuth |
+

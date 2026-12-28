@@ -92,10 +92,14 @@ export function createCatalogueGateway(deps: GatewayDeps = {}) {
     if (deps.localCache !== false) {
       const fbHit = fallbackCache.getEntry(key, now);
       if (fbHit) {
+        const seconds = Math.max(0, Math.floor((fbHit.expires - now) / 1000));
         return jsonResponse(fbHit.text, 200, {
           "x-catalogue-cache": "FALLBACK",
           "x-catalogue-fallback": "sharded-v2",
           "x-catalogue-rows-read": "0",
+          ...(seconds > 0
+            ? { "cdn-cache-control": `public, s-maxage=${seconds}` }
+            : {}),
         });
       }
     }
@@ -110,10 +114,14 @@ export function createCatalogueGateway(deps: GatewayDeps = {}) {
       if (deps.localCache !== false && age > 0) {
         fallbackCache.set(key, text, age, now);
       }
+      const seconds = Math.max(0, Math.floor(age / 1000));
       return jsonResponse(text, 200, {
         "x-catalogue-cache": "FALLBACK",
         "x-catalogue-fallback": "sharded-v2",
         "x-catalogue-rows-read": "0",
+        ...(seconds > 0
+          ? { "cdn-cache-control": `public, s-maxage=${seconds}` }
+          : {}),
       });
     } catch (err) {
       if (err instanceof FallbackV2Error && err.code === "EMERGENCY_FALLBACK_LIMITED") {
@@ -271,12 +279,19 @@ export function createCatalogueGateway(deps: GatewayDeps = {}) {
           signal: AbortSignal.timeout(20000),
         });
         if (!response.ok) {
-          const isBlocked = response.status === 429;
+          let isBlocked = response.status === 429;
+          if (!isBlocked) {
+            try {
+              isBlocked =
+                ((await response.clone?.().json?.()) ?? (await response.json?.()))?.code ===
+                "CATALOGUE_READS_BLOCKED";
+            } catch {}
+          }
           if (isBlocked) blockedUntil = nowFn() + 30_000;
           return {
             status: response.status === 400 ? 400 : response.status === 401 ? 401 : 503,
             expires: 0,
-            rowsRead: Number(response.headers.get("x-catalogue-rows-read") ?? NaN),
+            rowsRead: Number(response.headers?.get("x-catalogue-rows-read") ?? NaN),
             ...(isBlocked ? { retryAfter: "300" } : {}),
             text: JSON.stringify({
               ...(isBlocked ? { code: "CATALOGUE_READS_BLOCKED" } : {}),
@@ -306,9 +321,9 @@ export function createCatalogueGateway(deps: GatewayDeps = {}) {
           status: 200,
           text,
           expires: doneAt + age,
-          rowsRead: Number(response.headers.get("x-catalogue-rows-read") ?? NaN),
+          rowsRead: Number(response.headers?.get("x-catalogue-rows-read") ?? NaN),
           statements: Number(
-            response.headers.get("x-catalogue-statements") ?? NaN,
+            response.headers?.get("x-catalogue-statements") ?? NaN,
           ),
         };
       });

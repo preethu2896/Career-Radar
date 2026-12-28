@@ -59,3 +59,19 @@ Historical recovery options (documented for future owner decision — do NOT exe
 3. Do you authorize read-only inspection of the existing Cloudflare staging deployment later (without modifying it or Zipora), or should we reconstruct purely from specs?
 4. When recovering Day 1 later, do you prefer Option C1 (reconcile in current month) or Option C2 (fresh month reset)?
 5. What payment provider and final pricing policy do you want after MCP and frontend acceptance?
+
+## 4. Phase R4C Synchronization (2026-12-28)
+
+- **Stage A (DBOPT-05/06/08/09–13):** Implemented and locally verified (isolated mocks/PGlite). Migrations `202612110001`, `202612120001`, `202612120002` NOT applied live.
+- **Stage B (R4A / R4B / R4C):** Completed at implementation and local verification level:
+  - Portable `Request`/`Response` core (`server/catalogueGatewayCore.ts`) shared by **both** Cloudflare Worker (`server/cloudflareWorker.ts`) and Vercel Node adapter (`server/catalogueProxy.ts`).
+  - Sharded V2 private R2 fallback (`server/catalogueFallbackV2.ts`) wired directly into `server/cloudflareWorker.ts` via `adaptCloudflareR2Bucket()` and `CATALOGUE_FALLBACK_CURSOR_SECRET`.
+  - Portable operational API adapters (`server/catalogueOpsCore.ts`) wired for `/api/catalogue-usage`, `/api/catalogue-alerts`, and `/api/catalogue-purge`.
+- **Stage C (Next — Phase R5A):** Lightweight edge MCP & OAuth protocol reconstruction + internal catalogue dispatch (no self-fetch).
+- **Mandatory prerequisites before R6 live recovery (NOT optional):**
+  1. Wire `executeAtomicRecoveryTransition` into `scripts/day1-manual.mts`.
+  2. Integrate bounded read-only preflight (2,000 R / 0 W) and recovery authorization validation.
+  3. Verify publication boundaries, ambiguous commit handling, and post-commit `committed_incomplete` semantics in runner.
+  4. Review and verify live Supabase migration state for `202612110001`, `202612120001`, `202612120002`.
+  5. Reconcile incomplete December usage evidence ledger and get explicit owner selection of Option C1 vs C2.
+

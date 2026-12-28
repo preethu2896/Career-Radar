@@ -756,6 +756,16 @@ export async function publishShardedFallbackV2(params: {
   if (!VALID_GENERATION_RE.test(params.generation)) {
     throw new FallbackV2Error("INVALID_GENERATION", "Invalid generation identifier", 400);
   }
+  const existingManifest = await params.bucket.head(
+    `${GENERATION_PREFIX}${params.generation}/manifest.json`,
+  );
+  if (existingManifest) {
+    throw new FallbackV2Error(
+      "DUPLICATE_GENERATION",
+      `Fallback generation already exists: ${params.generation}`,
+      409,
+    );
+  }
   const nowMs = (params.now ?? (() => Date.now()))();
   const cutoffMs = nowMs - FRESHNESS_WINDOW_MS;
 
@@ -1481,6 +1491,66 @@ export async function runPostCommitFallbackPublish(params: {
       error: err instanceof Error ? err.message : String(err),
     };
   }
+}
+
+/** Minimal structural type matching Cloudflare Workers R2Bucket binding. */
+export type CloudflareR2BucketLike = {
+  get: (key: string) => Promise<{
+    key?: string;
+    size: number;
+    etag: string;
+    arrayBuffer: () => Promise<ArrayBuffer>;
+    body: ReadableStream<Uint8Array> | null;
+  } | null>;
+  head: (key: string) => Promise<{ size: number; etag: string } | null>;
+  put?: (
+    key: string,
+    value: Uint8Array | string,
+    options?: {
+      httpMetadata?: { contentType?: string };
+      onlyIf?: { etagMatches?: string; etagDoesNotMatch?: string };
+    },
+  ) => Promise<{ etag: string; size: number } | null>;
+};
+
+/**
+ * Explicit adapter converting a real Cloudflare Workers R2Bucket binding into
+ * the portable R2FallbackBucket interface, including conditional ETag semantics.
+ */
+export function adaptCloudflareR2Bucket(cfBucket: CloudflareR2BucketLike): R2FallbackBucket {
+  return {
+    async get(key) {
+      const obj = await cfBucket.get(key);
+      if (!obj || !obj.body) return null;
+      return {
+        key: obj.key ?? key,
+        size: obj.size,
+        etag: obj.etag,
+        arrayBuffer: () => obj.arrayBuffer(),
+        body: obj.body,
+      };
+    },
+    async head(key) {
+      const obj = await cfBucket.head(key);
+      return obj ? { size: obj.size, etag: obj.etag } : null;
+    },
+    async put(key, value, options) {
+      if (!cfBucket.put) {
+        throw new FallbackV2Error("READ_ONLY_BUCKET", "R2 binding is read-only", 503);
+      }
+      const cfOpts: {
+        httpMetadata?: { contentType?: string };
+        onlyIf?: { etagMatches?: string; etagDoesNotMatch?: string };
+      } = {};
+      if (options?.contentType) {
+        cfOpts.httpMetadata = { contentType: options.contentType };
+      }
+      if (options?.onlyIf) {
+        cfOpts.onlyIf = options.onlyIf;
+      }
+      return cfBucket.put(key, value, cfOpts);
+    },
+  };
 }
 
 /** Isolated in-memory R2 mock with conditional writes, ETag tracking, and fault hooks. */

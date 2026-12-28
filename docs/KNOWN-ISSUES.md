@@ -39,3 +39,7 @@
 16. **SEO & AI discovery:** Planned only (`sitemap.xml`, `robots.txt`, JSON-LD, `llms.txt`, `skills.md`).
 17. **Chunking warning in Vite build:** `src/services/auth.ts` is both dynamically imported by `clerkAuth.ts` and statically imported by 11 modules (non-fatal warning).
 18. **Outdated `README.md`:** Still describes Phase 1 foundation (preserved for history; superseded by `docs/PROJECT-STATUS.md`).
+19. **Mandatory R6 live-recovery gate (`executeAtomicRecoveryTransition`):** Implemented and tested in `day1RecoveryControl.ts`, but NOT yet wired into `scripts/day1-manual.mts`. Must be wired alongside bounded preflight, authorization validation, and reviewed live migrations before any live recovery.
+20. **Worker bundle transitive imports (Phase R4C finding):** `esbuild` metafile shows `catalogueOriginSecurity.ts` transitively references `catalogueWriteTransport.ts`, `catalogueRunBudget.ts`, and `day1RecoveryControl.ts` (11 modules total, 63,723 B raw / 16,254 B gzip). Safe and browser-compatible, but worth splitting later if further edge size trimming is desired.
+21. **MCP/OAuth routes on Worker:** Intentionally reserved (`503 ASSISTANT_UNAVAILABLE`) pending Phase R5A lightweight edge MCP reconstruction.
+

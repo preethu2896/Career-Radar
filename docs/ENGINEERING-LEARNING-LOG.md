@@ -57,6 +57,10 @@
 - **Lesson 2 (Read-Back & Conditional Promotion):** Object storage (R2) does not provide multi-object transactions. Write immutable generation-prefixed shards first, read back and verify SHA-256 + JSON integrity, write the manifest only after all shards pass, and promote `active.json` with ETag-guarded conditional `put` so the previous valid generation survives any failure or concurrent write.
 - **Lesson 3 (Truthful Emergency Mode):** When fallback cannot safely run expensive filters (free-text search, location, work mode, experience, posted date), return `503 EMERGENCY_FALLBACK_LIMITED` with `Retry-After` and `Cache-Control: no-store` rather than misleading empty `200` results.
 
+## Entry 13 — 2026-12-28 — Phase R4C: Wiring Modules Into the Real Runtime & Metafile Audits
+- **Lesson 1 (Tests Must Prove Real Reachability):** Unit tests that import a module directly prove the module works, not that the production entrypoint uses it. Inspecting `esbuild --metafile` and testing `createCloudflareWorker()` with only `env.CATALOGUE_ARCHIVE` caught transitive imports and proved the real R2, breaker, and ops paths are reachable.
+- **Lesson 2 (Eliminate Security Divergence):** Having Vercel's `catalogueProxy.ts` delegate directly to `catalogueGatewayCore.ts` ensures both platforms enforce the exact same validation, rate limiting, breaker-before-cache order, origin auth, and sanitization rules.
+
 
 
 

@@ -14,7 +14,7 @@
 | TypeScript (`tsc --noEmit`) | PASS (exit 0, Phase R1) |
 | API build & isolation checks | PASS (exit 0, 5 bundles + 2 checks, Phase R1) |
 | Frontend build (`vite build`) | PASS (exit 0, 1813 modules in 7.34s, Phase R1) |
-| Vitest isolated suite | Verified in Phase R4B (95 files — see commit report) |
+| Vitest isolated suite | Verified in Phase R4C (96 files — see commit report) |
 | `DBOPT-05` bounded batching | IMPL: YES, LOCAL: YES, STAGE: NO, PROD: NO (Phase R3B) |
 | `DBOPT-09/10/11` usage/concurrency | IMPL: YES, LOCAL: YES, STAGE: NO, PROD: NO (Phase R3C) |
 | `DBOPT-06` simulation & eligibility | IMPL: YES, LOCAL: YES, STAGE: NO, PROD: NO (Phase R3D) |
@@ -22,8 +22,9 @@
 | `DBOPT-13` recovery auth & roles | IMPL: YES, LOCAL: YES, STAGE: NO, PROD: NO (Phase R3F; migrations NOT applied live) |
 | `DBOPT-08` origin security & breaker | IMPL: YES, LOCAL: YES, STAGE: NO, PROD: NO (Phase R3G; Stage A local recovery complete) |
 | `R4A` Cloudflare Worker & Static Assets | IMPL: YES, LOCAL: YES, STAGE: HIST, PROD: NO (NOT deployed; parallel UI on `frontend/redesign`) |
-| `R4B` Sharded V2 R2 fallback catalogue | IMPL: YES, LOCAL: YES, STAGE: NO, PROD: NO (isolated mocks only; Vercel `catalogueProxy.ts` still standalone) |
-| Working tree | Clean after Phase R4B checkpoint |
+| `R4B` Sharded V2 R2 fallback catalogue | IMPL: YES, LOCAL: YES, STAGE: NO, PROD: NO (duplicate-gen guard added in R4C) |
+| `R4C` Worker R2/ops wiring & shared Vercel proxy | IMPL: YES, LOCAL: YES, STAGE: NO, PROD: NO (`catalogueProxy.ts` delegates to `catalogueGatewayCore.ts`; MCP reserved for R5A) |
+| Working tree | Clean after Phase R4C checkpoint |
 | Dependency audit (`npm audit`) | 6 advisories open (1 moderate, 4 high, 1 critical — not auto-fixed) |
 
 ## 2. Five-Stage Verification Separation

@@ -1,35 +1,8 @@
 var __defProp = Object.defineProperty;
 var __defNormalProp = (obj, key2, value) => key2 in obj ? __defProp(obj, key2, { enumerable: true, configurable: true, writable: true, value }) : obj[key2] = value;
 var __publicField = (obj, key2, value) => __defNormalProp(obj, typeof key2 !== "symbol" ? key2 + "" : key2, value);
-import { AsyncLocalStorage } from "node:async_hooks";
-import { channel } from "node:diagnostics_channel";
 import { get } from "@vercel/blob";
 import { gunzipSync } from "node:zlib";
-const scope = new AsyncLocalStorage();
-for (const [name, key2] of [
-  ["undici:client:beforeConnect", "connectStart"],
-  ["undici:client:connected", "connected"],
-  ["undici:request:bodySent", "sent"],
-  ["undici:request:headers", "headers"]
-])
-  channel(name).subscribe(() => {
-    const trace = scope.getStore();
-    if (trace && trace[key2] === void 0)
-      trace[key2] = performance.now() - trace.start;
-  });
-async function timedCatalogueFetch(fetcher, input, options) {
-  const trace = { start: performance.now() };
-  const response = await scope.run(trace, () => fetcher(input, options));
-  const metrics = {
-    origin_headers: performance.now() - trace.start
-  };
-  if (trace.connected !== void 0 && trace.connectStart !== void 0)
-    metrics.origin_connect = trace.connected - trace.connectStart;
-  if (trace.sent !== void 0) metrics.origin_send = trace.sent;
-  if (trace.headers !== void 0 && trace.sent !== void 0)
-    metrics.origin_wait = trace.headers - trace.sent;
-  return { response, metrics };
-}
 const enc = new TextEncoder();
 const b64 = (a) => btoa(String.fromCharCode(...a)).replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
 const unb64 = (s) => Uint8Array.from(
@@ -280,6 +253,124 @@ async function publicSnapshotFallback(url) {
   }
   return snapshotRead(data, url);
 }
+new TextEncoder();
+const ORIGIN_AUTH_HEADER = "x-careerradar-origin-key";
+const ORIGIN_RATE_LIMIT_PER_MIN = 120;
+const ORIGIN_RATE_LIMIT_WINDOW_MS = 6e4;
+const ORIGIN_RATE_LIMIT_MAX_BUCKETS = 2048;
+new TextEncoder();
+function expandIpv6(ip) {
+  const lower = ip.toLowerCase();
+  const parts = lower.split("::");
+  if (parts.length > 2) return null;
+  const left = parts[0] ? parts[0].split(":").filter(Boolean) : [];
+  const right = parts.length === 2 && parts[1] ? parts[1].split(":").filter(Boolean) : [];
+  const convertTail = (groups) => {
+    const last = groups.at(-1);
+    if (!last || !last.includes(".")) return groups;
+    const octets = last.split(".");
+    if (octets.length !== 4) return null;
+    const nums = octets.map((o) => /^\d{1,3}$/.test(o) ? Number(o) : -1);
+    if (nums.some((n) => n < 0 || n > 255)) return null;
+    const h1 = ((nums[0] << 8 | nums[1]) >>> 0).toString(16);
+    const h2 = ((nums[2] << 8 | nums[3]) >>> 0).toString(16);
+    return [...groups.slice(0, -1), h1, h2];
+  };
+  const normRight = parts.length === 2 ? convertTail(right) : right;
+  const normLeft = parts.length === 1 ? convertTail(left) : left;
+  if (!normLeft || !normRight) return null;
+  const missing = 8 - (normLeft.length + normRight.length);
+  if (parts.length === 2 ? missing < 1 : missing !== 0) return null;
+  const full = [
+    ...normLeft,
+    ...Array.from({ length: parts.length === 2 ? missing : 0 }, () => "0"),
+    ...normRight
+  ];
+  if (full.length !== 8) return null;
+  if (full.some((g) => !/^[0-9a-f]{1,4}$/.test(g))) return null;
+  return full.map((g) => g.padStart(4, "0"));
+}
+function normalizeClientIpBucket(rawIp) {
+  if (!rawIp || typeof rawIp !== "string") return "unknown";
+  const trimmed = rawIp.trim();
+  if (!trimmed) return "unknown";
+  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(trimmed)) {
+    const octets = trimmed.split(".").map(Number);
+    if (octets.every((n) => n >= 0 && n <= 255)) return trimmed;
+    return "unknown";
+  }
+  const groups = expandIpv6(trimmed);
+  if (!groups) return "unknown";
+  if (groups[0] === "0000" && groups[1] === "0000" && groups[2] === "0000" && groups[3] === "0000" && groups[4] === "0000" && groups[5] === "ffff") {
+    const hi = parseInt(groups[6], 16);
+    const lo = parseInt(groups[7], 16);
+    return `${hi >> 8 & 255}.${hi & 255}.${lo >> 8 & 255}.${lo & 255}`;
+  }
+  return `${groups.slice(0, 4).join(":")}::/64`;
+}
+class BoundedOriginRateLimiter {
+  constructor(limit = ORIGIN_RATE_LIMIT_PER_MIN, windowMs = ORIGIN_RATE_LIMIT_WINDOW_MS, maxBuckets = ORIGIN_RATE_LIMIT_MAX_BUCKETS) {
+    __publicField(this, "buckets", /* @__PURE__ */ new Map());
+    this.limit = limit;
+    this.windowMs = windowMs;
+    this.maxBuckets = maxBuckets;
+  }
+  get size() {
+    return this.buckets.size;
+  }
+  pruneExpired(now) {
+    for (const [key2, entry] of this.buckets.entries()) {
+      if (now - entry.windowStart >= this.windowMs) {
+        this.buckets.delete(key2);
+      }
+    }
+  }
+  check(rawIp, now = Date.now(), consume = true) {
+    const bucket = normalizeClientIpBucket(rawIp);
+    const existing = this.buckets.get(bucket);
+    if (existing && now - existing.windowStart < this.windowMs) {
+      if (existing.count >= this.limit) {
+        return {
+          allowed: false,
+          bucket,
+          remaining: 0,
+          retryAfterSeconds: Math.max(
+            1,
+            Math.ceil((existing.windowStart + this.windowMs - now) / 1e3)
+          ),
+          reason: "RATE_LIMITED"
+        };
+      }
+      if (consume) existing.count += 1;
+      return {
+        allowed: true,
+        bucket,
+        remaining: Math.max(0, this.limit - existing.count),
+        retryAfterSeconds: 0
+      };
+    }
+    if (this.buckets.size >= this.maxBuckets) {
+      this.pruneExpired(now);
+    }
+    if (this.buckets.size >= this.maxBuckets && !this.buckets.has(bucket)) {
+      return {
+        allowed: false,
+        bucket,
+        remaining: 0,
+        retryAfterSeconds: Math.max(1, Math.ceil(this.windowMs / 1e3)),
+        reason: "CAPACITY_EXHAUSTED"
+      };
+    }
+    const nextCount = consume ? 1 : 0;
+    this.buckets.set(bucket, { count: nextCount, windowStart: now });
+    return {
+      allowed: true,
+      bucket,
+      remaining: Math.max(0, this.limit - nextCount),
+      retryAfterSeconds: 0
+    };
+  }
+}
 const parameters = {
   jobs: [
     "query",
@@ -436,209 +527,338 @@ function publicCatalogueView(value, { alreadyPublic = false } = {}) {
   };
   return walk(value);
 }
-const unavailable = "The jobs and companies catalogue is temporarily unavailable. Please try again later.";
-function createCatalogueProxy(options = {}) {
-  const fetcher = options.fetcher ?? ((...args) => fetch(...args)), fallback = options.fallback ?? publicSnapshotFallback;
-  const cache = new PublicCatalogueCache(8 * 1024 * 1024, 256);
-  const flights = new PublicCatalogueFlights();
-  let blockedUntil = 0;
-  return async function handler(req, res) {
-    res.setHeader("Cache-Control", "no-store");
-    res.setHeader("Content-Type", "application/json");
-    res.setHeader("Vercel-Cache-Tag", "careerradar-public-catalogue");
-    const url = new URL(req.url ?? "/", "https://catalogue.local");
-    if (req.method !== "GET") {
-      res.statusCode = 405;
-      res.setHeader("Allow", "GET");
-      res.end(JSON.stringify({ error: "Method not allowed" }));
-      return;
+class FallbackV2Error extends Error {
+  constructor(code, message, status = 503, retryAfter) {
+    super(message);
+    __publicField(this, "code");
+    __publicField(this, "status");
+    __publicField(this, "retryAfter");
+    this.name = "FallbackV2Error";
+    this.code = code;
+    this.status = status;
+    if (retryAfter !== void 0) this.retryAfter = retryAfter;
+  }
+}
+new TextEncoder();
+new TextDecoder("utf-8", { fatal: true });
+const UNAVAILABLE_MSG = "The jobs and companies catalogue is temporarily unavailable. Please try again later.";
+function jsonResponse(body, status, extraHeaders = {}) {
+  return new Response(body, {
+    status,
+    headers: {
+      "content-type": "application/json",
+      "cache-control": "no-store",
+      ...extraHeaders
     }
-    if (url.href.length > 2500 || !publicCatalogueCacheKey(url)) {
-      res.statusCode = 400;
-      res.end(JSON.stringify({ error: "Invalid public catalogue request" }));
-      return;
+  });
+}
+function createCatalogueGateway(deps = {}) {
+  const fetcher = deps.fetcher ?? fetch;
+  const cache = deps.cache ?? new PublicCatalogueCache(8 * 1024 * 1024, 256);
+  const fallbackCache = new PublicCatalogueCache(2 * 1024 * 1024, 64);
+  const flights = deps.flights ?? new PublicCatalogueFlights();
+  const rateLimiter = deps.rateLimiter ?? new BoundedOriginRateLimiter();
+  const nowFn = deps.now ?? (() => Date.now());
+  let blockedUntil = 0;
+  async function serveFallback(url, key2) {
+    if (!deps.fallback) return null;
+    const now = nowFn();
+    if (deps.localCache !== false) {
+      const fbHit = fallbackCache.getEntry(key2, now);
+      if (fbHit) {
+        const seconds = Math.max(0, Math.floor((fbHit.expires - now) / 1e3));
+        return jsonResponse(fbHit.text, 200, {
+          "x-catalogue-cache": "FALLBACK",
+          "x-catalogue-fallback": "sharded-v2",
+          "x-catalogue-rows-read": "0",
+          ...seconds > 0 ? { "cdn-cache-control": `public, s-maxage=${seconds}` } : {}
+        });
+      }
+    }
+    try {
+      const raw = await deps.fallback(url);
+      const sanitized = publicCatalogueView(raw, { alreadyPublic: true });
+      const text = JSON.stringify(sanitized);
+      const age = Math.min(
+        3e4,
+        publicCatalogueCacheAge(url.searchParams.get("action") ?? "jobs", sanitized, now)
+      );
+      if (deps.localCache !== false && age > 0) {
+        fallbackCache.set(key2, text, age, now);
+      }
+      const seconds = Math.max(0, Math.floor(age / 1e3));
+      return jsonResponse(text, 200, {
+        "x-catalogue-cache": "FALLBACK",
+        "x-catalogue-fallback": "sharded-v2",
+        "x-catalogue-rows-read": "0",
+        ...seconds > 0 ? { "cdn-cache-control": `public, s-maxage=${seconds}` } : {}
+      });
+    } catch (err) {
+      if (err instanceof FallbackV2Error && err.code === "EMERGENCY_FALLBACK_LIMITED") {
+        return jsonResponse(
+          JSON.stringify({
+            code: "EMERGENCY_FALLBACK_LIMITED",
+            error: err.message
+          }),
+          503,
+          {
+            "x-catalogue-cache": "FALLBACK_LIMITED",
+            "retry-after": String(err.retryAfter ?? 300)
+          }
+        );
+      }
+      return null;
+    }
+  }
+  return async function handleCatalogueRequest(request, env, clientIp) {
+    var _a, _b;
+    const url = new URL(request.url);
+    if (request.method !== "GET") {
+      return jsonResponse(
+        JSON.stringify({ error: "Method not allowed" }),
+        405,
+        { allow: "GET" }
+      );
+    }
+    const cacheKey = publicCatalogueCacheKey(url);
+    if (url.href.length > 2500 || !cacheKey) {
+      return jsonResponse(
+        JSON.stringify({ error: "Invalid public catalogue request" }),
+        400
+      );
     }
     const guarded = shortJobSearchResult(url);
     if (guarded) {
-      res.setHeader("Vercel-CDN-Cache-Control", "public, s-maxage=30");
-      res.setHeader("X-Catalogue-Rows-Read", "0");
-      res.end(JSON.stringify(guarded));
-      return;
+      return jsonResponse(JSON.stringify(guarded), 200, {
+        "x-catalogue-rows-read": "0",
+        "x-catalogue-cache": "GUARD"
+      });
     }
-    const requestStarted = performance.now();
-    let upstreamAttempted = false;
-    const send = (result, hit = false) => {
-      res.setHeader(
-        "X-Catalogue-Rows-Read",
-        String(
-          hit || result.reported ? 0 : Number.isFinite(result.rowsRead) ? result.rowsRead : "unknown"
-        )
+    const now = nowFn();
+    const peek = rateLimiter.check(clientIp, now, false);
+    if (!peek.allowed) {
+      return jsonResponse(
+        JSON.stringify({
+          code: peek.reason === "CAPACITY_EXHAUSTED" ? "CATALOGUE_BUSY" : "RATE_LIMITED",
+          error: "Too many catalogue requests. Please retry shortly."
+        }),
+        peek.reason === "CAPACITY_EXHAUSTED" ? 503 : 429,
+        { "retry-after": String(peek.retryAfterSeconds) }
       );
-      if (result.statements !== void 0)
-        res.setHeader(
-          "X-Catalogue-Statements",
-          String(hit || result.reported ? 0 : result.statements)
-        );
-      res.setHeader(
-        "X-Catalogue-Cache",
-        result.fallback ? "FALLBACK" : hit ? "HIT" : "MISS"
-      );
-      res.setHeader(
-        "Server-Timing",
-        `proxy;dur=${(performance.now() - requestStarted).toFixed(1)}${result.originMs === void 0 ? "" : `, origin;dur=${result.originMs.toFixed(1)}`}${result.originTiming ? ", " + result.originTiming : ""}`
-      );
-      result.reported = true;
-      res.statusCode = result.status;
-      const seconds = Math.floor((result.expires - Date.now()) / 1e3);
-      if (result.status === 200 && seconds > 0)
-        res.setHeader(
-          "Vercel-CDN-Cache-Control",
-          `public, s-maxage=${seconds}`
-        );
-      if (result.retryAfter) res.setHeader("Retry-After", result.retryAfter);
-      res.end(result.text);
-    };
-    try {
-      const upstream = new URL(process.env.VITE_PUBLIC_CATALOGUE_URL ?? "");
-      if (upstream.protocol !== "https:" || !upstream.hostname.endsWith(".supabase.co") || upstream.pathname !== "/functions/v1/catalogue")
-        throw Error("NOT_CONFIGURED");
-      upstream.search = url.search;
-      const key2 = publicCatalogueCacheKey(upstream);
-      const hit = options.localCache ?? process.env.NODE_ENV === "test" ? cache.getEntry(key2) : null;
-      if (hit) {
-        send({ ...hit, status: 200 }, true);
-        return;
-      }
-      if (Date.now() < blockedUntil) {
-        try {
-          const text = JSON.stringify(await fallback(url));
-          cache.set(key2, text, 3e4);
-          send({
-            status: 200,
-            text,
-            expires: Date.now() + 3e4,
-            fallback: true,
-            rowsRead: 0
-          });
-          return;
-        } catch {
-        }
-        send({
-          status: 503,
-          expires: 0,
-          retryAfter: "300",
-          text: JSON.stringify({
+    }
+    if (deps.usageBreaker) {
+      const circuit = await deps.usageBreaker.check();
+      if (!circuit.allowed) {
+        return jsonResponse(
+          JSON.stringify({
             code: "CATALOGUE_READS_BLOCKED",
-            error: unavailable
-          })
-        });
-        return;
-      }
-      const result = await flights.run(key2, async () => {
-        var _a, _b, _c, _d, _e;
-        upstreamAttempted = true;
-        const originStarted = performance.now();
-        const originHeaders = {
-          accept: "application/json"
-        };
-        const originSecret = (_a = process.env.CATALOGUE_ORIGIN_SECRET) == null ? void 0 : _a.trim();
-        if (originSecret) {
-          originHeaders["x-careerradar-origin-key"] = originSecret;
-        }
-        const { response, metrics: originMetrics } = await timedCatalogueFetch(
-          fetcher,
-          upstream,
-          {
-            headers: originHeaders,
-            signal: AbortSignal.timeout(2e4)
-          }
+            error: UNAVAILABLE_MSG
+          }),
+          503,
+          { "retry-after": "300" }
         );
+      }
+    }
+    const upstreamRaw = ((_a = env.VITE_PUBLIC_CATALOGUE_URL) == null ? void 0 : _a.trim()) ?? "";
+    const originSecret = ((_b = env.CATALOGUE_ORIGIN_SECRET) == null ? void 0 : _b.trim()) ?? "";
+    if (!upstreamRaw || deps.requireOriginSecret && !originSecret) {
+      return jsonResponse(
+        JSON.stringify({ error: "Catalogue gateway not configured" }),
+        503
+      );
+    }
+    let upstream;
+    try {
+      upstream = new URL(upstreamRaw);
+      if (upstream.protocol !== "https:" || !upstream.hostname.endsWith(".supabase.co") || upstream.pathname !== "/functions/v1/catalogue") {
+        throw Error("INVALID_UPSTREAM");
+      }
+    } catch {
+      return jsonResponse(
+        JSON.stringify({ error: "Catalogue gateway not configured" }),
+        503
+      );
+    }
+    upstream.search = url.search;
+    const key2 = publicCatalogueCacheKey(upstream);
+    if (deps.localCache !== false) {
+      const hit = cache.getEntry(key2, now);
+      if (hit) {
+        const seconds = Math.max(0, Math.floor((hit.expires - now) / 1e3));
+        return jsonResponse(hit.text, 200, {
+          "x-catalogue-cache": "HIT",
+          "x-catalogue-rows-read": "0",
+          ...seconds > 0 ? { "cdn-cache-control": `public, s-maxage=${seconds}` } : {}
+        });
+      }
+    }
+    if (now < blockedUntil) {
+      const fbRes = await serveFallback(url, key2);
+      if (fbRes) return fbRes;
+      return jsonResponse(
+        JSON.stringify({
+          code: "CATALOGUE_READS_BLOCKED",
+          error: UNAVAILABLE_MSG
+        }),
+        503,
+        { "retry-after": "300" }
+      );
+    }
+    let originReserved = false;
+    try {
+      const result = await flights.run(key2, async () => {
+        var _a2, _b2, _c, _d, _e, _f, _g, _h;
+        const consume = rateLimiter.check(clientIp, nowFn(), true);
+        if (!consume.allowed) {
+          throw Object.assign(Error(consume.reason ?? "RATE_LIMITED"), {
+            status: consume.reason === "CAPACITY_EXHAUSTED" ? 503 : 429,
+            retryAfter: String(consume.retryAfterSeconds)
+          });
+        }
+        originReserved = true;
+        const headers = { accept: "application/json" };
+        if (originSecret) headers[ORIGIN_AUTH_HEADER] = originSecret;
+        const response = await fetcher(upstream, {
+          headers,
+          signal: AbortSignal.timeout(2e4)
+        });
         if (!response.ok) {
-          let blocked = response.status === 429;
-          try {
-            blocked || (blocked = (await response.json()).code === "CATALOGUE_READS_BLOCKED");
-          } catch {
+          let isBlocked = response.status === 429;
+          if (!isBlocked) {
+            try {
+              isBlocked = ((_e = await ((_c = (_a2 = response.clone) == null ? void 0 : (_b2 = _a2.call(response)).json) == null ? void 0 : _c.call(_b2)) ?? await ((_d = response.json) == null ? void 0 : _d.call(response))) == null ? void 0 : _e.code) === "CATALOGUE_READS_BLOCKED";
+            } catch {
+            }
           }
-          if (blocked) blockedUntil = Date.now() + 3e4;
+          if (isBlocked) blockedUntil = nowFn() + 3e4;
           return {
-            status: response.status === 400 ? 400 : 503,
-            rowsRead: Number(
-              ((_b = response.headers) == null ? void 0 : _b.get("x-catalogue-rows-read")) ?? NaN
-            ),
+            status: response.status === 400 ? 400 : response.status === 401 ? 401 : 503,
             expires: 0,
-            ...blocked ? { retryAfter: "300" } : {},
+            rowsRead: Number(((_f = response.headers) == null ? void 0 : _f.get("x-catalogue-rows-read")) ?? NaN),
+            ...isBlocked ? { retryAfter: "300" } : {},
             text: JSON.stringify({
-              ...blocked ? { code: "CATALOGUE_READS_BLOCKED" } : {},
-              error: response.status === 400 ? "Invalid catalogue request" : unavailable
+              ...isBlocked ? { code: "CATALOGUE_READS_BLOCKED" } : {},
+              error: response.status === 400 ? "Invalid catalogue request" : response.status === 401 ? "Unauthorized catalogue origin request" : UNAVAILABLE_MSG
             })
           };
         }
-        const bodyStarted = performance.now();
         const value = publicCatalogueView(await response.json(), {
           alreadyPublic: true
         });
         const text = JSON.stringify(value);
-        const now = Date.now();
+        const doneAt = nowFn();
         const age = publicCatalogueCacheAge(
           url.searchParams.get("action") ?? "jobs",
           value,
-          now
+          doneAt
         );
-        cache.set(key2, text, age, now);
+        if (deps.localCache !== false && age > 0) {
+          cache.set(key2, text, age, doneAt);
+        }
         return {
           status: 200,
           text,
-          originMs: performance.now() - originStarted,
-          originTiming: (Object.entries({
-            ...originMetrics,
-            origin_body: performance.now() - bodyStarted
-          }).map(([name, ms]) => `${name};dur=${ms.toFixed(1)}`).join(", ") + ", " + (((_c = response.headers) == null ? void 0 : _c.get("server-timing")) ?? "")).split(",").map((v) => v.trim()).filter((v) => /^[a-z0-9_]+;dur=\d+(?:\.\d+)?$/.test(v)).slice(0, 16).join(", "),
-          expires: now + age,
-          rowsRead: Number(
-            ((_d = response.headers) == null ? void 0 : _d.get("x-catalogue-rows-read")) ?? NaN
-          ),
+          expires: doneAt + age,
+          rowsRead: Number(((_g = response.headers) == null ? void 0 : _g.get("x-catalogue-rows-read")) ?? NaN),
           statements: Number(
-            ((_e = response.headers) == null ? void 0 : _e.get("x-catalogue-statements")) ?? NaN
+            ((_h = response.headers) == null ? void 0 : _h.get("x-catalogue-statements")) ?? NaN
           )
         };
       });
       if (result.status >= 500) {
-        try {
-          const value = await fallback(url);
-          const text = JSON.stringify(value);
-          cache.set(key2, text, 3e4);
-          send({
-            status: 200,
-            text,
-            expires: Date.now() + 3e4,
-            fallback: true,
-            rowsRead: result.rowsRead
-          });
-          return;
-        } catch {
-        }
+        const fbRes = await serveFallback(url, key2);
+        if (fbRes) return fbRes;
       }
-      send(result);
-    } catch (error) {
-      try {
-        const text = JSON.stringify(await fallback(url));
-        send({
-          status: 200,
-          text,
-          expires: Date.now() + 3e4,
-          fallback: true,
-          rowsRead: upstreamAttempted ? void 0 : 0
-        });
-        return;
-      } catch {
-      }
-      send({
-        status: 503,
-        expires: 0,
-        ...error instanceof CatalogueBusyError ? { retryAfter: "1" } : {},
-        text: JSON.stringify({ error: unavailable })
+      const seconds = Math.max(0, Math.floor((result.expires - nowFn()) / 1e3));
+      return jsonResponse(result.text, result.status, {
+        "x-catalogue-cache": "MISS",
+        "x-catalogue-rows-read": Number.isFinite(result.rowsRead) ? String(result.rowsRead) : "unknown",
+        ...result.retryAfter ? { "retry-after": result.retryAfter } : {},
+        ...result.status === 200 && seconds > 0 ? { "cdn-cache-control": `public, s-maxage=${seconds}` } : {}
       });
+    } catch (error) {
+      if (error instanceof CatalogueBusyError) {
+        return jsonResponse(
+          JSON.stringify({ error: "Catalogue busy. Please retry shortly." }),
+          503,
+          { "retry-after": "1" }
+        );
+      }
+      if ((error == null ? void 0 : error.status) === 429 || (error == null ? void 0 : error.status) === 503) {
+        return jsonResponse(
+          JSON.stringify({ error: "Too many catalogue requests." }),
+          error.status,
+          error.retryAfter ? { "retry-after": error.retryAfter } : {}
+        );
+      }
+      if (!originReserved && deps.fallback) ;
+      const fbRes = await serveFallback(url, key2);
+      if (fbRes) return fbRes;
+      return jsonResponse(
+        JSON.stringify({ error: UNAVAILABLE_MSG }),
+        503
+      );
     }
+  };
+}
+function createCatalogueProxy(options = {}) {
+  const gatewayDeps = {
+    fetcher: options.fetcher ?? ((...args) => fetch(...args)),
+    fallback: options.fallback ?? publicSnapshotFallback
+  };
+  if (options.localCache !== void 0) gatewayDeps.localCache = options.localCache;
+  if (options.rateLimiter) gatewayDeps.rateLimiter = options.rateLimiter;
+  if (options.usageBreaker) gatewayDeps.usageBreaker = options.usageBreaker;
+  if (options.requireOriginSecret !== void 0) {
+    gatewayDeps.requireOriginSecret = options.requireOriginSecret;
+  }
+  const handle = createCatalogueGateway(gatewayDeps);
+  return async function handler(req, res) {
+    var _a, _b, _c;
+    const requestStarted = performance.now();
+    res.setHeader("Cache-Control", "no-store");
+    res.setHeader("Content-Type", "application/json");
+    res.setHeader("Vercel-Cache-Tag", "careerradar-public-catalogue");
+    const url = new URL(req.url ?? "/", "https://catalogue.local");
+    const headers = new Headers();
+    for (const [k, v] of Object.entries(req.headers ?? {})) {
+      if (typeof v === "string") headers.set(k, v);
+      else if (Array.isArray(v) && v.length > 0) headers.set(k, v[0]);
+    }
+    const request = new Request(url.toString(), {
+      method: req.method ?? "GET",
+      headers
+    });
+    const clientIp = ((_b = (_a = headers.get("x-vercel-forwarded-for")) == null ? void 0 : _a.split(",")[0]) == null ? void 0 : _b.trim()) ?? ((_c = req.socket) == null ? void 0 : _c.remoteAddress) ?? null;
+    const response = await handle(
+      request,
+      {
+        VITE_PUBLIC_CATALOGUE_URL: process.env.VITE_PUBLIC_CATALOGUE_URL,
+        CATALOGUE_ORIGIN_SECRET: process.env.CATALOGUE_ORIGIN_SECRET,
+        CATALOGUE_ORIGIN_SECRET_NEXT: process.env.CATALOGUE_ORIGIN_SECRET_NEXT
+      },
+      clientIp
+    );
+    const rowsRead = response.headers.get("x-catalogue-rows-read");
+    if (rowsRead !== null) res.setHeader("X-Catalogue-Rows-Read", rowsRead);
+    const cacheStatus = response.headers.get("x-catalogue-cache");
+    if (cacheStatus !== null) res.setHeader("X-Catalogue-Cache", cacheStatus);
+    const fallbackKind = response.headers.get("x-catalogue-fallback");
+    if (fallbackKind !== null) res.setHeader("X-Catalogue-Fallback", fallbackKind);
+    const retryAfter = response.headers.get("retry-after");
+    if (retryAfter !== null) res.setHeader("Retry-After", retryAfter);
+    const allow = response.headers.get("allow");
+    if (allow !== null) res.setHeader("Allow", allow);
+    const cdnControl = response.headers.get("cdn-cache-control");
+    if (cdnControl !== null) {
+      res.setHeader("Vercel-CDN-Cache-Control", cdnControl);
+    }
+    res.setHeader(
+      "Server-Timing",
+      `proxy;dur=${(performance.now() - requestStarted).toFixed(1)}`
+    );
+    res.statusCode = response.status;
+    res.end(await response.text());
   };
 }
 const catalogueProxy = createCatalogueProxy();
