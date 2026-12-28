@@ -13,6 +13,7 @@ import { explicitlyAcceptsFreshers } from "./jobEligibility.ts";
 import { planCrawl } from "./catalogueCrawlPlan.ts";
 import type { FeedJob } from "./jobFeeds.ts";
 import type { HotWriter } from "./publicHotBuilder.ts";
+import { splitBoundedChunks } from "./catalogueWriteTransport.ts";
 export const LAUNCH_CAP = 5000;
 export const INCREMENTAL_SCHEMA = [
   "CREATE TABLE IF NOT EXISTS public_incremental_state(id INTEGER PRIMARY KEY CHECK(id=1),bundle TEXT NOT NULL)",
@@ -51,7 +52,7 @@ export type Clocks = Record<string, { checked: string; expires: string }>;
 const encode = async (v: any) => compressPublicIndex(JSON.stringify(v));
 const decode = async (v: string) => JSON.parse(await expandPublicIndex(v));
 const statements = async (tx: any, ss: S[]) => {
-  for (let i = 0; i < ss.length; i += 50) await tx.batch(ss.slice(i, i + 50));
+  for (const chunk of splitBoundedChunks(ss)) await tx.batch(chunk);
 };
 const eq = (a: any, b: any) => JSON.stringify(a) === JSON.stringify(b);
 /** Explicit one-time setup. No scheduled code calls this function. */

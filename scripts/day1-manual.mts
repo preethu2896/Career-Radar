@@ -11,8 +11,21 @@ import {
   Day1Budget,
   guardedWriter,
 } from "../supabase/functions/_shared/catalogueRunBudget.ts";
-const root = "C:/Users/preet/OneDrive/Desktop/startupss",
-  out = "C:/Users/preet/OneDrive/Desktop/REA/day1-run-20261204";
+const root =
+    process.env.CAREERRADAR_ROOT ?? "C:/Users/preet/OneDrive/Desktop/startupss",
+  out =
+    process.env.CAREERRADAR_DAY1_OUT ??
+    "C:/Users/preet/OneDrive/Desktop/REA/day1-run-20261204";
+let signalAborted = false;
+let abortReason: string | undefined;
+const onTerminateSignal = (sig: string) => {
+  signalAborted = true;
+  abortReason ??= "SIGNAL_" + sig;
+};
+process.once("SIGINT", () => onTerminateSignal("SIGINT"));
+process.once("SIGTERM", () => onTerminateSignal("SIGTERM"));
+const isAborted = () => signalAborted || budgetRef.stopped;
+let budgetRef: { stopped: boolean } = { stopped: false };
 if (!process.argv.includes("--execute-approved-day1"))
   throw Error("EXPLICIT_DAY1_APPROVAL_FLAG_REQUIRED");
 loadEnvFile(root + "/.env.local");
@@ -141,23 +154,38 @@ const critical = async (s: any) => {
   return result;
 };
 const trace: any[] = [];
-const bounded = guardedWriter(raw, budget, (s, r, w, phase) => {
-  trace.push({ ...s, reads: r, writes: w, phase });
-  appendFileSync(
-    out + "/executed-sql-private.jsonl",
-    JSON.stringify({ ...s, reads: r, writes: w, phase }) + "\n",
-    { mode: 0o600 },
-  );
-  if (
-    mirror &&
-    /^(?:INSERT INTO|UPDATE|DELETE FROM|CREATE TABLE IF NOT EXISTS) (?:public_|catalogue_meta)/.test(
-      s.sql,
+const bounded = guardedWriter(
+  raw,
+  budget,
+  (s, r, w, phase) => {
+    trace.push({ ...s, reads: r, writes: w, phase });
+    appendFileSync(
+      out + "/executed-sql-private.jsonl",
+      JSON.stringify({ ...s, reads: r, writes: w, phase }) + "\n",
+      { mode: 0o600 },
+    );
+    if (
+      mirror &&
+      /^(?:INSERT INTO|UPDATE|DELETE FROM|CREATE TABLE IF NOT EXISTS) (?:public_|catalogue_meta)/.test(
+        s.sql,
+      )
     )
-  )
-    mirror.prepare(s.sql).run(...(s.args ?? []));
-  persist();
-});
+      mirror.prepare(s.sql).run(...(s.args ?? []));
+    persist();
+  },
+  {
+    isAborted: () => isAborted(),
+    beforeBatch: async () => {
+      if (armed) await checkGate();
+    },
+    beforeCommit: async () => {
+      if (armed) await checkGate();
+    },
+  },
+);
+budgetRef = budget;
 const checkGate = async () => {
+  if (signalAborted) throw Error(abortReason ?? "SIGNAL_ABORTED");
   budget.reserve(4, 0);
   const r = raw.rowsRead,
     w = raw.rowsWritten;
@@ -172,6 +200,7 @@ const checkGate = async () => {
     throw Error("MANUAL_KILL_SWITCH_ON");
 };
 const execute = async (s: any) => {
+  if (signalAborted) throw Error(abortReason ?? "SIGNAL_ABORTED");
   const sql = typeof s === "string" ? s : s.sql;
   if (
     armed &&
@@ -184,9 +213,9 @@ const execute = async (s: any) => {
 const db: any = {
   execute,
   batch: async (ss: any[]) => {
-    const rows = [];
-    for (const s of ss) rows.push(await execute(s));
-    return rows;
+    if (signalAborted) throw Error(abortReason ?? "SIGNAL_ABORTED");
+    if (armed) await checkGate();
+    return bounded.batch(ss);
   },
   transaction: async () => {
     if (!outer) throw Error("OUTER_ATOMIC_TRANSACTION_REQUIRED");

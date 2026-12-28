@@ -178,12 +178,147 @@ export function statementEnvelope(
     return [20, 32];
   throw Error("UNREVIEWED_SQL_HARD_STOP");
 }
+export const BATCH_READ_RESERVATION = 1200;
+export const BATCH_WRITE_RESERVATION = 4000;
+
+export type TransactionHooks = {
+  beforeBatch?: (info: {
+    index: number;
+    total: number;
+    statements: number;
+  }) => void | Promise<void>;
+  beforeCommit?: () => void | Promise<void>;
+  isAborted?: () => boolean;
+};
+
+export type TransactionOutcome<T> = {
+  status: "confirmed_commit";
+  value: T;
+  measurementKnown: boolean;
+};
+
+export class TransactionError extends Error {
+  readonly outcome:
+    | "confirmed_rollback"
+    | "failed_transaction"
+    | "ambiguous_commit";
+  readonly rollbackConfirmed: boolean;
+  readonly measurementKnown: boolean;
+  readonly causeError: unknown;
+  constructor(
+    message: string,
+    outcome: "confirmed_rollback" | "failed_transaction" | "ambiguous_commit",
+    opts: {
+      rollbackConfirmed?: boolean;
+      measurementKnown?: boolean;
+      cause?: unknown;
+    } = {},
+  ) {
+    super(message);
+    this.name = "TransactionError";
+    this.outcome = outcome;
+    this.rollbackConfirmed = !!opts.rollbackConfirmed;
+    this.measurementKnown = opts.measurementKnown !== false;
+    this.causeError = opts.cause;
+  }
+}
+
+import { splitBoundedChunks } from "./catalogueWriteTransport.ts";
+
+/**
+ * Runs fn inside a single BEGIN IMMEDIATE transaction with abort & commit hooks.
+ * Never silently splits a transaction into independent commits.
+ *
+ * SQLite limitation: an external kill-switch write can block while BEGIN IMMEDIATE
+ * holds the writer lock; an in-flight COMMIT has an unavoidable ambiguity window.
+ */
+export async function inTransaction<T>(
+  db: {
+    transaction: () => Promise<{
+      execute: (s: any) => Promise<any>;
+      batch: (ss: any[]) => Promise<any[]>;
+      commit: () => Promise<void>;
+      rollback: () => Promise<void>;
+    }>;
+    measurementKnown?: boolean;
+    lastCommitStatus?: string;
+  },
+  fn: (tx: any) => Promise<T>,
+  hooks: TransactionHooks = {},
+): Promise<TransactionOutcome<T>> {
+  if (hooks.isAborted?.()) {
+    throw new TransactionError("TRANSACTION_ABORTED_BEFORE_BEGIN", "failed_transaction", {
+      rollbackConfirmed: false,
+      measurementKnown: db.measurementKnown !== false,
+    });
+  }
+  const tx = await db.transaction();
+  let commitStarted = false;
+  try {
+    const value = await fn(tx);
+    if (hooks.isAborted?.()) {
+      throw Error("TRANSACTION_ABORTED_BEFORE_COMMIT");
+    }
+    if (hooks.beforeCommit) {
+      await hooks.beforeCommit();
+    }
+    if (hooks.isAborted?.()) {
+      throw Error("TRANSACTION_ABORTED_BEFORE_COMMIT");
+    }
+    commitStarted = true;
+    await tx.commit();
+    return {
+      status: "confirmed_commit",
+      value,
+      measurementKnown: db.measurementKnown !== false,
+    };
+  } catch (error: any) {
+    if (commitStarted) {
+      const ambiguous =
+        db.lastCommitStatus === "ambiguous" || db.measurementKnown === false;
+      throw new TransactionError(
+        error?.message ?? "COMMIT_FAILED",
+        ambiguous ? "ambiguous_commit" : "failed_transaction",
+        {
+          rollbackConfirmed: false,
+          measurementKnown: db.measurementKnown !== false,
+          cause: error,
+        },
+      );
+    }
+    let rollbackConfirmed = false;
+    try {
+      await tx.rollback();
+      rollbackConfirmed = true;
+    } catch {
+      rollbackConfirmed = false;
+    }
+    throw new TransactionError(
+      error?.message ?? "TRANSACTION_FAILED",
+      rollbackConfirmed ? "confirmed_rollback" : "failed_transaction",
+      {
+        rollbackConfirmed,
+        measurementKnown: db.measurementKnown !== false,
+        cause: error,
+      },
+    );
+  }
+}
+
 export function guardedWriter(
   raw: any,
   budget: Day1Budget,
   onStatement?: (s: any, r: number, w: number, phase: string) => void,
+  hooks: TransactionHooks = {},
 ) {
+  const assertNotAborted = (reason: string) => {
+    if (hooks.isAborted?.()) {
+      budget.stopped = true;
+      throw Error(reason);
+    }
+  };
   const execute = async (s: any) => {
+    assertNotAborted("RUN_ABORTED");
     s = typeof s === "string" ? { sql: s } : s;
     const [r, w] = statementEnvelope(s.sql, s.args ?? []);
     budget.reserve(r, w);
@@ -210,29 +345,102 @@ export function guardedWriter(
     }
     return value;
   };
+  const batch = async (ss: any[]) => {
+    if (!Array.isArray(ss)) throw Error("INVALID_BATCH_STATEMENTS");
+    if (ss.length === 0) return [];
+    const normalized = ss.map((s) => (typeof s === "string" ? { sql: s } : s));
+    // Validate every statement envelope BEFORE splitting or dispatching any chunk.
+    for (const s of normalized) statementEnvelope(s.sql, s.args ?? []);
+    const chunks = splitBoundedChunks(normalized);
+    const out: any[] = [];
+    for (let i = 0; i < chunks.length; i++) {
+      const chunk = chunks[i]!;
+      assertNotAborted("RUN_ABORTED_BEFORE_BATCH");
+      if (hooks.beforeBatch) {
+        await hooks.beforeBatch({
+          index: i,
+          total: chunks.length,
+          statements: chunk.length,
+        });
+      }
+      assertNotAborted("RUN_ABORTED_BEFORE_BATCH");
+      let envR = 0,
+        envW = 0;
+      for (const s of chunk) {
+        const [r, w] = statementEnvelope(s.sql, s.args ?? []);
+        envR += r;
+        envW += w;
+      }
+      // Conservative per-batch reservation floor (1,200 R / 4,000 W).
+      const reserveR = Math.max(BATCH_READ_RESERVATION, envR);
+      const reserveW = Math.max(BATCH_WRITE_RESERVATION, envW);
+      budget.reserve(reserveR, reserveW);
+      const br = raw.rowsRead,
+        bw = raw.rowsWritten;
+      let results: any[] | undefined;
+      let succeeded = false;
+      try {
+        results = await raw.batch(chunk);
+        succeeded = true;
+      } finally {
+        const rr = raw.rowsRead - br,
+          ww = raw.rowsWritten - bw;
+        budget.charge(rr, ww);
+        if (raw.measurementKnown === false) {
+          budget.stopped = true;
+          throw Error("UNKNOWN_USAGE_HARD_STOP");
+        }
+        if (succeeded && results) {
+          for (const s of chunk) onStatement?.(s, 0, 0, budget.phase);
+        }
+        if (rr > reserveR || ww > reserveW) {
+          budget.stopped = true;
+          throw Error("BATCH_COST_ENVELOPE_BREACH");
+        }
+      }
+      out.push(...(results ?? []));
+    }
+    return out;
+  };
   const db: any = {
-    execute,
-    batch: async (ss: any[]) => {
-      const out = [];
-      for (const s of ss) out.push(await execute(s));
-      return out;
+    get measurementKnown() {
+      return raw.measurementKnown;
     },
+    get lastCommitStatus() {
+      return raw.lastCommitStatus;
+    },
+    get lastRollbackStatus() {
+      return raw.lastRollbackStatus;
+    },
+    execute,
+    batch,
     transaction: async () => {
+      assertNotAborted("RUN_ABORTED_BEFORE_BEGIN");
       await execute("BEGIN IMMEDIATE");
       return {
         execute,
-        batch: db.batch,
-        commit: () => execute("COMMIT"),
+        batch,
+        commit: async () => {
+          assertNotAborted("RUN_ABORTED_BEFORE_COMMIT");
+          if (hooks.beforeCommit) await hooks.beforeCommit();
+          assertNotAborted("RUN_ABORTED_BEFORE_COMMIT");
+          return execute("COMMIT");
+        },
         rollback: async () => {
           const r = raw.rowsRead,
             w = raw.rowsWritten;
           await raw.execute("ROLLBACK");
-          const prior = budget.phase;
+          const priorPhase = budget.phase;
+          const priorStopped = budget.stopped;
           budget.phase = "prep";
+          budget.stopped = false;
           try {
             budget.charge(raw.rowsRead - r, raw.rowsWritten - w);
+          } catch {
+            // Keep confirmed rollback status; budget remains stopped below.
           } finally {
-            budget.phase = prior;
+            budget.phase = priorPhase;
+            budget.stopped = priorStopped || budget.stopped;
           }
         },
       };

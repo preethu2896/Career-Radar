@@ -14,8 +14,9 @@
 | TypeScript (`tsc --noEmit`) | PASS (exit 0, Phase R1) |
 | API build & isolation checks | PASS (exit 0, 5 bundles + 2 checks, Phase R1) |
 | Frontend build (`vite build`) | PASS (exit 0, 1813 modules in 7.34s, Phase R1) |
-| Vitest isolated suite | PASS — **87 test files, 642 tests** (0 failed, 0 skipped, 63.97s, Phase R1) |
-| Working tree | Clean before Phase R2 docs |
+| Vitest isolated suite | PASS — **88 test files, 658 tests** (0 failed, 0 skipped, 58.86s, Phase R3B) |
+| `DBOPT-05` bounded batching | IMPL: YES, LOCAL: YES, STAGE: NO, PROD: NO (Phase R3B) |
+| Working tree | Clean after Phase R3B checkpoint |
 | Dependency audit (`npm audit`) | 6 advisories open (1 moderate, 4 high, 1 critical — not auto-fixed) |
 
 ## 2. Five-Stage Verification Separation

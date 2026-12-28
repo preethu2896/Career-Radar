@@ -18,3 +18,9 @@
 
 ## Entry 4 — 2026-12-28 — Phase R2: Separating Reconstructed Specs from Verified Code
 - **Lesson:** When recovering from data loss, never mark a reconstructed specification or historical benchmark as "done." Keep five distinct status columns (`IMPL`, `LOCAL`, `STAGE`, `USER`, `PROD`) and label every reconstructed document clearly so future engineers never confuse historical intent with current verified code.
+
+## Entry 5 — 2026-12-28 — Phase R3B: DBOPT-05 Rollback Accounting Bug Caught by Test
+- **Bug caught:** Inside `guardedWriter`'s `tx.rollback()`, charging the confirmed `ROLLBACK` cost while `budget.stopped` was already `true` threw `CEILING_REACHED_RUN_KILLED` and tricked `inTransaction` into reporting `failed_transaction` instead of `confirmed_rollback`.
+- **Fix:** Save/restore `budget.stopped` around the `ROLLBACK` charge so the real cost is recorded truthfully while keeping the budget halted for future ordinary work.
+- **Additional win:** Enforcing exact UTF-8 serialized `/v2/pipeline` byte length (not JS UTF-16 `.length`) accurately handles multibyte emojis/Unicode and JSON protocol overhead.
+
