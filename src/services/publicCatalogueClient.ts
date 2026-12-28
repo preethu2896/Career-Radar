@@ -30,28 +30,20 @@ export async function catalogueRequest<T>(
     responseCache.set(cacheKey, JSON.stringify(guarded), 30000);
     return guarded as T;
   }
-  const useProxy =
-    import.meta.env.PROD && typeof window !== "undefined" && cacheKey !== null;
+  if (url.href.length > 2000) {
+    throw Error("CATALOGUE_QUERY_TOO_LARGE");
+  }
+  const useProxy = typeof window !== "undefined" && cacheKey !== null;
   const target = useProxy
     ? new URL("/api/catalogue" + url.search, window.location.origin)
     : url;
   const deadline = AbortSignal.timeout(20000);
   const requestSignal = signal ? AbortSignal.any([signal, deadline]) : deadline;
   try {
-    const response = await fetch(
-      url.href.length > 2000 ? catalogueUrl : target,
-      url.href.length > 2000
-        ? {
-            signal: requestSignal,
-            method: "POST",
-            headers: {
-              accept: "application/json",
-              "content-type": "application/json",
-            },
-            body: JSON.stringify({ action, ...values }),
-          }
-        : { signal: requestSignal, headers: { accept: "application/json" } },
-    );
+    const response = await fetch(target, {
+      signal: requestSignal,
+      headers: { accept: "application/json" },
+    });
     if (!response.ok) {
       if (response.status === 400 && values.cursor)
         throw Error("CATALOGUE_CURSOR_EXPIRED");

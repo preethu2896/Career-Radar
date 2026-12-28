@@ -1,0 +1,14 @@
+{
+  "schema": "december-public-browse-policy-v1",
+  "status": "DISABLED_PROPOSED_TEMPORARY_EXCEPTION",
+  "enabled": false,
+  "month": "2026-12",
+  "expiresAt": "2027-01-01T00:00:00Z",
+  "monthlyThresholdReads": 50000000,
+  "planningMarginReads": 50000,
+  "allowedHistoricalPartial": {
+    "requestId": "day1-2026-12-04T09-38-58-963Z-database",
+    "recordedReads": 3683
+  },
+  "note": "Temporary disabled public-browse exception policy distinct from recovery Option C1 and C2. Must NOT auto-extend into January or run against incomplete live usage evidence without explicit owner approval."
+}

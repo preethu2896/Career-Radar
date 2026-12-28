@@ -23,22 +23,18 @@ it("forwards cancellation and allows a failed request to be retried", async () =
   expect(fetcher.mock.calls[0]![1].signal.aborted).toBe(true);
   await expect(catalogueRequest("jobs")).resolves.toEqual({ rows: [] });
 });
-it("sends long saved-company lists in the request body with a deadline", async () => {
-  const fetcher = vi
-    .fn()
-    .mockResolvedValue({ ok: true, json: async () => ({ rows: [] }) });
+it("rejects oversized public queries instead of bypassing the gateway with direct POST", async () => {
+  const fetcher = vi.fn();
   vi.stubGlobal("fetch", fetcher);
   const { catalogueRequest } = await client();
-  await catalogueRequest("companies", {
-    saved: JSON.stringify(
-      Array.from({ length: 100 }, (_, i) => "company-" + i + "x".repeat(20)),
-    ),
-  });
-  expect(fetcher.mock.calls[0]![0]).toBe("https://catalogue.example.test/");
-  expect(fetcher.mock.calls[0]![1]).toMatchObject({
-    method: "POST",
-    signal: expect.any(AbortSignal),
-  });
+  await expect(
+    catalogueRequest("companies", {
+      saved: JSON.stringify(
+        Array.from({ length: 100 }, (_, i) => "company-" + i + "x".repeat(20)),
+      ),
+    }),
+  ).rejects.toThrow("CATALOGUE_QUERY_TOO_LARGE");
+  expect(fetcher).not.toHaveBeenCalled();
 });
 
 it("reuses public browse responses without sharing mutable objects between callers", async () => {

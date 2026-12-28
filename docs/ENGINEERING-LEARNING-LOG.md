@@ -43,6 +43,12 @@
 - **Lesson 2 (Reservation Floor Conflict):** `BATCH_WRITE_RESERVATION = 4000` exceeds `ordinaryAvailableWrites = 460` for `shared`/`prep` control operations; single-statement control writes must stay on `statementEnvelope()`, while source-specific ceilings (`9000`–`9500 W`) fit bounded batch reservations.
 - **Lesson 3 (Custom Roles vs. JWT Issuance):** Creating `NOLOGIN NOINHERIT` roles with RPC-only `EXECUTE` grants enforces strict DB least privilege in PGlite, while Supabase Auth JWT mapping remains a separate hosted verification step.
 
+## Entry 10 — 2026-12-28 — Phase R3G: Origin Auth, Bounded Rate Limiting & Stage A Closure
+- **Lesson 1 (Bypass Removal):** A client-side oversized-query fallback that `POST`s straight to the origin silently bypasses gateway auth, rate limits, and caching. Always fail closed at the gateway boundary (`CATALOGUE_QUERY_TOO_LARGE`).
+- **Lesson 2 (Expiry-First Rate Limit Capacity):** Never clear all active rate-limit buckets when hitting capacity (that lets an attacker reset throttles by flooding fake IPs). Prune only expired entries, then fail closed.
+- **Lesson 3 (Constant-Time Rotation):** Supporting `current` + `next` origin secrets with XOR-accumulating byte comparison enables zero-downtime secret rotation without timing side channels.
+
+
 
 
 

@@ -34,9 +34,14 @@ export function publicCatalogueCacheKey(url: URL): string | null {
   const action = url.searchParams.get("action") ?? "jobs",
     allowed = parameters[action];
   if (!allowed) return null;
-  for (const [key] of url.searchParams)
+  const seen = new Set<string>();
+  for (const [key] of url.searchParams) {
+    if (seen.has(key)) return null;
+    seen.add(key);
     if (key !== "action" && !allowed.includes(key)) return null;
+  }
   const params = new URLSearchParams(url.searchParams);
+  if (params.get("offset") === "0") params.delete("offset");
   for (const key of ["query", "location", "company", "city"])
     if (params.has(key))
       params.set(

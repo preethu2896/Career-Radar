@@ -149,11 +149,18 @@ export function createCatalogueProxy(
       const result = await flights.run(key, async () => {
         upstreamAttempted = true;
         const originStarted = performance.now();
+        const originHeaders: Record<string, string> = {
+          accept: "application/json",
+        };
+        const originSecret = process.env.CATALOGUE_ORIGIN_SECRET?.trim();
+        if (originSecret) {
+          originHeaders["x-careerradar-origin-key"] = originSecret;
+        }
         const { response, metrics: originMetrics } = await timedCatalogueFetch(
           fetcher,
           upstream,
           {
-            headers: { accept: "application/json" },
+            headers: originHeaders,
             signal: AbortSignal.timeout(20000),
           },
         );

@@ -314,9 +314,14 @@ const parameters = {
 function publicCatalogueCacheKey(url) {
   const action = url.searchParams.get("action") ?? "jobs", allowed = parameters[action];
   if (!allowed) return null;
-  for (const [key2] of url.searchParams)
+  const seen = /* @__PURE__ */ new Set();
+  for (const [key2] of url.searchParams) {
+    if (seen.has(key2)) return null;
+    seen.add(key2);
     if (key2 !== "action" && !allowed.includes(key2)) return null;
+  }
   const params = new URLSearchParams(url.searchParams);
+  if (params.get("offset") === "0") params.delete("offset");
   for (const key2 of ["query", "location", "company", "city"])
     if (params.has(key2))
       params.set(
@@ -530,14 +535,21 @@ function createCatalogueProxy(options = {}) {
         return;
       }
       const result = await flights.run(key2, async () => {
-        var _a, _b, _c, _d;
+        var _a, _b, _c, _d, _e;
         upstreamAttempted = true;
         const originStarted = performance.now();
+        const originHeaders = {
+          accept: "application/json"
+        };
+        const originSecret = (_a = process.env.CATALOGUE_ORIGIN_SECRET) == null ? void 0 : _a.trim();
+        if (originSecret) {
+          originHeaders["x-careerradar-origin-key"] = originSecret;
+        }
         const { response, metrics: originMetrics } = await timedCatalogueFetch(
           fetcher,
           upstream,
           {
-            headers: { accept: "application/json" },
+            headers: originHeaders,
             signal: AbortSignal.timeout(2e4)
           }
         );
@@ -551,7 +563,7 @@ function createCatalogueProxy(options = {}) {
           return {
             status: response.status === 400 ? 400 : 503,
             rowsRead: Number(
-              ((_a = response.headers) == null ? void 0 : _a.get("x-catalogue-rows-read")) ?? NaN
+              ((_b = response.headers) == null ? void 0 : _b.get("x-catalogue-rows-read")) ?? NaN
             ),
             expires: 0,
             ...blocked ? { retryAfter: "300" } : {},
@@ -580,13 +592,13 @@ function createCatalogueProxy(options = {}) {
           originTiming: (Object.entries({
             ...originMetrics,
             origin_body: performance.now() - bodyStarted
-          }).map(([name, ms]) => `${name};dur=${ms.toFixed(1)}`).join(", ") + ", " + (((_b = response.headers) == null ? void 0 : _b.get("server-timing")) ?? "")).split(",").map((v) => v.trim()).filter((v) => /^[a-z0-9_]+;dur=\d+(?:\.\d+)?$/.test(v)).slice(0, 16).join(", "),
+          }).map(([name, ms]) => `${name};dur=${ms.toFixed(1)}`).join(", ") + ", " + (((_c = response.headers) == null ? void 0 : _c.get("server-timing")) ?? "")).split(",").map((v) => v.trim()).filter((v) => /^[a-z0-9_]+;dur=\d+(?:\.\d+)?$/.test(v)).slice(0, 16).join(", "),
           expires: now + age,
           rowsRead: Number(
-            ((_c = response.headers) == null ? void 0 : _c.get("x-catalogue-rows-read")) ?? NaN
+            ((_d = response.headers) == null ? void 0 : _d.get("x-catalogue-rows-read")) ?? NaN
           ),
           statements: Number(
-            ((_d = response.headers) == null ? void 0 : _d.get("x-catalogue-statements")) ?? NaN
+            ((_e = response.headers) == null ? void 0 : _e.get("x-catalogue-statements")) ?? NaN
           )
         };
       });

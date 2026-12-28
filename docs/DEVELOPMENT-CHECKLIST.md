@@ -42,7 +42,7 @@
 | DB | Incremental collection & run budget core | YES | YES | UNVERIFIED | N/A | BLOCKED | Surviving baseline; Day 1 aborted |
 | DB | `DBOPT-05` bounded transactional batching (25 / 1 MB) | YES | YES | NO | N/A | NO | Phase R3B (`tests/dbopt05Batching.test.ts`); not prod verified |
 | DB | `DBOPT-06` incremental pipeline simulation & fault tests | YES | YES | NO | N/A | NO | Phase R3D (`day1Eligibility.ts`, `tests/dbopt06Simulation.test.ts`); not prod verified |
-| DB | `DBOPT-08` origin auth, canonical cache keys, circuit breaker | PARTIAL | NO | NO | N/A | NO | Partial `allowedOrigins.ts` only |
+| DB | `DBOPT-08` origin auth, canonical cache keys, circuit breaker | YES | YES | NO | N/A | NO | Phase R3G (`catalogueOriginSecurity.ts`, `december-public-browse-policy.json`, `tests/dbopt08OriginSecurity.test.ts`); not prod verified |
 | DB | `DBOPT-09/10/11` unknown-counter & settled usage safety | YES | YES | NO | N/A | NO | Phase R3C (`tests/dbopt09UsageConcurrency.test.ts`); not prod verified |
 | DB | `DBOPT-12` action-name digits & revised budgets | YES | YES | NO | N/A | NO | Phase R3E (`202612110001_usage_action_digits.sql`, `day1-recovery-budget.json`); migration NOT applied live |
 | DB | `DBOPT-13` append-only recovery auth & atomic transitions | YES | YES | NO | N/A | NO | Phase R3F (`day1RecoveryControl.ts`, `202612120001`, `202612120002`); migrations NOT applied live |

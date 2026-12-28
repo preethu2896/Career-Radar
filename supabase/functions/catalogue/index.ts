@@ -1,3 +1,7 @@
+import {
+  ORIGIN_AUTH_HEADER,
+  verifyOriginSecret,
+} from "../_shared/catalogueOriginSecurity.ts";
 import { queueSettledOriginUsage } from "../_shared/catalogueUsageReporter.ts";
 import { meteredCatalogueReader } from "../_shared/catalogueHttpReader.ts";
 import { shortJobSearchResult } from "../_shared/catalogueSearch.ts";
@@ -27,6 +31,21 @@ Deno.serve(async (request) => {
       status: 405,
       headers,
     });
+  const url = new URL(request.url);
+  // Protect public catalogue reads with server-to-server origin auth (never CORS alone).
+  // Private authenticated action=access keeps its own bearer JWT authentication.
+  if (url.searchParams.get("action") !== "access") {
+    const auth = verifyOriginSecret(request.headers.get(ORIGIN_AUTH_HEADER), {
+      current: Deno.env.get("CATALOGUE_ORIGIN_SECRET"),
+      next: Deno.env.get("CATALOGUE_ORIGIN_SECRET_NEXT"),
+    });
+    if (!auth.ok) {
+      return new Response(
+        JSON.stringify({ error: "Unauthorized catalogue origin request" }),
+        { status: auth.reason === "NOT_CONFIGURED" ? 503 : 401, headers },
+      );
+    }
+  }
   const dbUrl = Deno.env.get("TURSO_DATABASE_URL"),
     token = Deno.env.get("TURSO_AUTH_TOKEN");
   if (!dbUrl || !token)
@@ -34,7 +53,6 @@ Deno.serve(async (request) => {
       status: 503,
       headers,
     });
-  const url = new URL(request.url);
   if (request.method === "POST") {
     try {
       const text = await request.text();
