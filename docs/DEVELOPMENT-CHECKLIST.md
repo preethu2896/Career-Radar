@@ -45,7 +45,7 @@
 | DB | `DBOPT-08` origin auth, canonical cache keys, circuit breaker | PARTIAL | NO | NO | N/A | NO | Partial `allowedOrigins.ts` only |
 | DB | `DBOPT-09/10/11` unknown-counter & settled usage safety | YES | YES | NO | N/A | NO | Phase R3C (`tests/dbopt09UsageConcurrency.test.ts`); not prod verified |
 | DB | `DBOPT-12` action-name digits & revised budgets | YES | YES | NO | N/A | NO | Phase R3E (`202612110001_usage_action_digits.sql`, `day1-recovery-budget.json`); migration NOT applied live |
-| DB | `DBOPT-13` append-only recovery auth & atomic transitions | MISSING | NO | NO | N/A | NO | Pending migrations `202612120001`, `202612120002` |
+| DB | `DBOPT-13` append-only recovery auth & atomic transitions | YES | YES | NO | N/A | NO | Phase R3F (`day1RecoveryControl.ts`, `202612120001`, `202612120002`); migrations NOT applied live |
 | Edge | Cloudflare Worker (`wrangler.jsonc` + Static Assets) | MISSING | NO | HIST | NO | NO | Lost post-`688a58b`; staging URL unverified |
 | Edge | Sharded V2 R2 fallback catalogue | MISSING | NO | NO | NO | NO | Single-snapshot only in `688a58b` |
 | Edge | Internal catalogue dispatch (no self-fetch) | MISSING | NO | NO | NO | NO | Lost post-`688a58b` |

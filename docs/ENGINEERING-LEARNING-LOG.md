@@ -38,6 +38,12 @@
 - **Lesson 2 (`ON CONFLICT DO NOTHING` Limit):** A partial first report (`partial=true`) followed by a complete report (`partial=false`) with the same `request_id` raises `USAGE_ID_CONFLICT` — idempotent insert-only ledgers cannot reconcile incomplete first reports without explicit schema changes.
 - **Lesson 3 (Reader Sealing):** Calling `reader.seal()` when `waitForSettled()` starts prevents late queries from silently executing after the final usage snapshot is taken.
 
+## Entry 9 — 2026-12-28 — Phase R3F: Append-Only Archives, CAS Transitions & Least-Privilege Roles
+- **Lesson 1 (SQLite Immutability):** `BEFORE UPDATE`/`BEFORE DELETE` triggers calling `RAISE(ABORT, ...)` combined with `UNIQUE` constraints on `authorization_id`, `recovery_run_id`, and `prior_run_id` protect control history from accidental overwrites or replays.
+- **Lesson 2 (Reservation Floor Conflict):** `BATCH_WRITE_RESERVATION = 4000` exceeds `ordinaryAvailableWrites = 460` for `shared`/`prep` control operations; single-statement control writes must stay on `statementEnvelope()`, while source-specific ceilings (`9000`–`9500 W`) fit bounded batch reservations.
+- **Lesson 3 (Custom Roles vs. JWT Issuance):** Creating `NOLOGIN NOINHERIT` roles with RPC-only `EXECUTE` grants enforces strict DB least privilege in PGlite, while Supabase Auth JWT mapping remains a separate hosted verification step.
+
+
 
 
 
