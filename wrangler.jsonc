@@ -1,0 +1,40 @@
+{
+  // Reconstructed Phase R4A (2026-12-28). NOT deployed.
+  // CareerRadar historically shares Cloudflare account 385 with Zipora.
+  // Never modify Zipora workers, pages, D1, domains, DNS, or secrets.
+  "name": "careerradar-worker",
+  "main": "server/cloudflareWorker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": [
+      "/api/*",
+      "/mcp",
+      "/.well-known/*",
+      "/oauth/*"
+    ]
+  },
+  // No secrets committed here. Set server-only secrets via wrangler secret put
+  // only after owner authorization.
+  // Private R2 fallback binding prepared (no live bucket created in R4A):
+  // "r2_buckets": [{ "binding": "CATALOGUE_ARCHIVE", "bucket_name": "<APPROVED_PRIVATE_BUCKET>" }]
+  "env": {
+    "staging": {
+      "name": "careerradar-staging",
+      "vars": {
+        "CAREERRADAR_CF_ENV": "staging",
+        "CAREERRADAR_MCP_ENABLED": "false"
+      }
+    },
+    "production": {
+      "name": "careerradar-prod",
+      "vars": {
+        "CAREERRADAR_CF_ENV": "production",
+        "CAREERRADAR_MCP_ENABLED": "false"
+      }
+    }
+  }
+}

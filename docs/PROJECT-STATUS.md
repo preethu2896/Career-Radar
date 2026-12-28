@@ -14,14 +14,15 @@
 | TypeScript (`tsc --noEmit`) | PASS (exit 0, Phase R1) |
 | API build & isolation checks | PASS (exit 0, 5 bundles + 2 checks, Phase R1) |
 | Frontend build (`vite build`) | PASS (exit 0, 1813 modules in 7.34s, Phase R1) |
-| Vitest isolated suite | Verified in Phase R3G (93 files — see commit report) |
+| Vitest isolated suite | Verified in Phase R4A (94 files — see commit report) |
 | `DBOPT-05` bounded batching | IMPL: YES, LOCAL: YES, STAGE: NO, PROD: NO (Phase R3B) |
 | `DBOPT-09/10/11` usage/concurrency | IMPL: YES, LOCAL: YES, STAGE: NO, PROD: NO (Phase R3C) |
 | `DBOPT-06` simulation & eligibility | IMPL: YES, LOCAL: YES, STAGE: NO, PROD: NO (Phase R3D) |
 | `DBOPT-12` action digits & budgets | IMPL: YES, LOCAL: YES, STAGE: NO, PROD: NO (Phase R3E; migration NOT applied live) |
 | `DBOPT-13` recovery auth & roles | IMPL: YES, LOCAL: YES, STAGE: NO, PROD: NO (Phase R3F; migrations NOT applied live) |
 | `DBOPT-08` origin security & breaker | IMPL: YES, LOCAL: YES, STAGE: NO, PROD: NO (Phase R3G; Stage A local recovery complete) |
-| Working tree | Clean after Phase R3G checkpoint |
+| `R4A` Cloudflare Worker & Static Assets | IMPL: YES, LOCAL: YES, STAGE: HIST, PROD: NO (NOT deployed; parallel UI on `frontend/redesign`) |
+| Working tree | Clean after Phase R4A checkpoint |
 | Dependency audit (`npm audit`) | 6 advisories open (1 moderate, 4 high, 1 critical — not auto-fixed) |
 
 ## 2. Five-Stage Verification Separation

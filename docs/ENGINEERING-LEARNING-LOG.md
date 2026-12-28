@@ -48,6 +48,11 @@
 - **Lesson 2 (Expiry-First Rate Limit Capacity):** Never clear all active rate-limit buckets when hitting capacity (that lets an attacker reset throttles by flooding fake IPs). Prune only expired entries, then fail closed.
 - **Lesson 3 (Constant-Time Rotation):** Supporting `current` + `next` origin secrets with XOR-accumulating byte comparison enables zero-downtime secret rotation without timing side channels.
 
+## Entry 11 — 2026-12-28 — Phase R4A: Portable Edge Cores & Breaker-Before-Cache Order
+- **Lesson 1 (Check Order Matters):** A usage circuit breaker or blocked-client check placed *after* cache lookup lets throttled callers or tripped ceilings keep serving cached data. Peek rate limits and verify the circuit breaker *before* cache hits and flight joining, and charge origin-op slots only when a new origin fetch actually starts.
+- **Lesson 2 (Parallel Frontend/Backend Safety):** Keeping frontend redesign strictly on `frontend/redesign` and backend/edge work on `recovery/post-688a58b` prevents merge conflicts and protects approved UI designs.
+
+
 
 
 
