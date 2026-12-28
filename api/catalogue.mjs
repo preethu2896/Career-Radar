@@ -565,12 +565,10 @@ function createCatalogueGateway(deps = {}) {
     if (deps.localCache !== false) {
       const fbHit = fallbackCache.getEntry(key2, now);
       if (fbHit) {
-        const seconds = Math.max(0, Math.floor((fbHit.expires - now) / 1e3));
         return jsonResponse(fbHit.text, 200, {
           "x-catalogue-cache": "FALLBACK",
           "x-catalogue-fallback": "sharded-v2",
-          "x-catalogue-rows-read": "0",
-          ...deps.fallbackCdnCache !== false && seconds > 0 ? { "cdn-cache-control": `public, s-maxage=${seconds}` } : {}
+          "x-catalogue-rows-read": "0"
         });
       }
     }
@@ -585,12 +583,10 @@ function createCatalogueGateway(deps = {}) {
       if (deps.localCache !== false && age > 0) {
         fallbackCache.set(key2, text, age, now);
       }
-      const seconds = Math.max(0, Math.floor(age / 1e3));
       return jsonResponse(text, 200, {
         "x-catalogue-cache": "FALLBACK",
         "x-catalogue-fallback": "sharded-v2",
-        "x-catalogue-rows-read": "0",
-        ...deps.fallbackCdnCache !== false && seconds > 0 ? { "cdn-cache-control": `public, s-maxage=${seconds}` } : {}
+        "x-catalogue-rows-read": "0"
       });
     } catch (err) {
       if (err instanceof FallbackV2Error && err.code === "EMERGENCY_FALLBACK_LIMITED") {

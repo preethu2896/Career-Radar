@@ -106,6 +106,7 @@ describe("Phase R4C — Actual Cloudflare Worker R2, breaker, ops, and shared Ve
     const worker = createCloudflareWorker({
       gatewayDeps: {
         fetcher: vi.fn(async () => new Response("origin down", { status: 503 })),
+        requireUsageEvidence: false,
         now: () => BASE_NOW,
       },
     });

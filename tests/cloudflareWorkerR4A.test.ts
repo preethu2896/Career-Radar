@@ -35,7 +35,6 @@ const baseEnv = (overrides: Partial<WorkerEnv> = {}): WorkerEnv => ({
   ASSETS: makeAssets(),
   VITE_PUBLIC_CATALOGUE_URL: "https://mock.supabase.co/functions/v1/catalogue",
   CATALOGUE_ORIGIN_SECRET: "synthetic-origin-secret",
-  CAREERRADAR_CF_ENV: "staging",
   ...overrides,
 });
 

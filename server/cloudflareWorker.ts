@@ -180,7 +180,9 @@ export function createCloudflareWorker(
 
     const requireUsageEvidence =
       options.gatewayDeps?.requireUsageEvidence ??
-      env.CAREERRADAR_REQUIRE_USAGE_EVIDENCE === "true";
+      (env.CAREERRADAR_REQUIRE_USAGE_EVIDENCE === "true" ||
+        env.CAREERRADAR_CF_ENV === "staging" ||
+        env.CAREERRADAR_CF_ENV === "production");
 
     if (boundRequireEvidence !== requireUsageEvidence) {
       boundRequireEvidence = requireUsageEvidence;

@@ -162,7 +162,8 @@ it.each([429, 503])(
       expect(r.statusCode).toBe(200);
       expect(JSON.parse(r.body).rows).toHaveLength(1);
       expect(r.headers["X-Catalogue-Rows-Read"]).toBe("0");
-      expect(r.headers["Vercel-CDN-Cache-Control"]).toContain("s-maxage=");
+      expect(r.headers["Cache-Control"]).toBe("no-store");
+      expect(r.headers["Vercel-CDN-Cache-Control"]).toBeUndefined();
     }
     expect(fetcher).toHaveBeenCalledTimes(1);
     expect(fallback).toHaveBeenCalledTimes(1);

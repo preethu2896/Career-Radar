@@ -71,6 +71,11 @@
 - **Lesson 2 (Head-Before-Put Is Not Atomic):** Checking `head(manifestKey)` alone leaves a TOCTOU race for two concurrent publishers using the same generation ID. Passing `onlyIf: { etagDoesNotMatch: "*" }` on immutable shard writes guarantees only one publisher succeeds.
 - **Lesson 3 (Real `workerd`/Miniflare Testing):** Bundling with `esbuild`/`wrangler --dry-run` proves syntax, whereas executing the bundle inside real `Miniflare` (`workerd`) verifies Web Standard APIs, bindings, and headers in the actual edge runtime.
 
+## Entry 16 — 2026-12-28 — R5B Final Closure: Official MCP SDK vs Real `workerd` & Fail-Closed Defaults
+- **Lesson 1 (Never Leave Fallback CDN Caching Enabled):** Even a 30-second public CDN header on emergency fallback responses can bypass blocked-client checks, usage circuit breakers, and emergency restrictions. Removing `cdn-cache-control` from fallback responses guarantees `Cache-Control: no-store` on both Cloudflare Workers and Vercel.
+- **Lesson 2 (Default Security Gates ON in Staging/Prod):** Defaulting `requireUsageEvidence` to `true` when `CAREERRADAR_CF_ENV` is `staging` or `production` ensures a missing env var cannot silently disable mandatory budget protection.
+- **Lesson 3 (Official SDK Interoperability Proof):** Running `@modelcontextprotocol/client` (`StreamableHTTPClientTransport`) directly over HTTP against `wrangler dev --local` (`workerd`) proves real protocol interoperability end-to-end without mocks between client and runtime.
+
 
 
 
