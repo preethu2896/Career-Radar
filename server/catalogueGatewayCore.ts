@@ -28,6 +28,7 @@ import {
 } from "../supabase/functions/_shared/catalogueResponseCache.ts";
 import { shortJobSearchResult } from "../supabase/functions/_shared/catalogueSearch.ts";
 import { publicCatalogueView } from "../supabase/functions/_shared/catalogueVisibility.ts";
+import { FallbackV2Error } from "./catalogueFallbackV2.ts";
 
 export type GatewayResult = {
   text: string;
@@ -79,10 +80,58 @@ function jsonResponse(
 export function createCatalogueGateway(deps: GatewayDeps = {}) {
   const fetcher = deps.fetcher ?? fetch;
   const cache = deps.cache ?? new PublicCatalogueCache(8 * 1024 * 1024, 256);
+  const fallbackCache = new PublicCatalogueCache(2 * 1024 * 1024, 64);
   const flights = deps.flights ?? new PublicCatalogueFlights<GatewayResult>();
   const rateLimiter = deps.rateLimiter ?? new BoundedOriginRateLimiter();
   const nowFn = deps.now ?? (() => Date.now());
   let blockedUntil = 0;
+
+  async function serveFallback(url: URL, key: string | null): Promise<Response | null> {
+    if (!deps.fallback) return null;
+    const now = nowFn();
+    if (deps.localCache !== false) {
+      const fbHit = fallbackCache.getEntry(key, now);
+      if (fbHit) {
+        return jsonResponse(fbHit.text, 200, {
+          "x-catalogue-cache": "FALLBACK",
+          "x-catalogue-fallback": "sharded-v2",
+          "x-catalogue-rows-read": "0",
+        });
+      }
+    }
+    try {
+      const raw = await deps.fallback(url);
+      const sanitized = publicCatalogueView(raw, { alreadyPublic: true });
+      const text = JSON.stringify(sanitized);
+      const age = Math.min(
+        30_000,
+        publicCatalogueCacheAge(url.searchParams.get("action") ?? "jobs", sanitized, now),
+      );
+      if (deps.localCache !== false && age > 0) {
+        fallbackCache.set(key, text, age, now);
+      }
+      return jsonResponse(text, 200, {
+        "x-catalogue-cache": "FALLBACK",
+        "x-catalogue-fallback": "sharded-v2",
+        "x-catalogue-rows-read": "0",
+      });
+    } catch (err) {
+      if (err instanceof FallbackV2Error && err.code === "EMERGENCY_FALLBACK_LIMITED") {
+        return jsonResponse(
+          JSON.stringify({
+            code: "EMERGENCY_FALLBACK_LIMITED",
+            error: err.message,
+          }),
+          503,
+          {
+            "x-catalogue-cache": "FALLBACK_LIMITED",
+            "retry-after": String(err.retryAfter ?? 300),
+          },
+        );
+      }
+      return null;
+    }
+  }
 
   return async function handleCatalogueRequest(
     request: Request,
@@ -190,17 +239,8 @@ export function createCatalogueGateway(deps: GatewayDeps = {}) {
 
     // Check upstream provider block window; attempt sanitized fallback if available.
     if (now < blockedUntil) {
-      if (deps.fallback) {
-        try {
-          const text = JSON.stringify(
-            publicCatalogueView(await deps.fallback(url), { alreadyPublic: true }),
-          );
-          return jsonResponse(text, 200, {
-            "x-catalogue-cache": "FALLBACK",
-            "x-catalogue-rows-read": "0",
-          });
-        } catch {}
-      }
+      const fbRes = await serveFallback(url, key);
+      if (fbRes) return fbRes;
       return jsonResponse(
         JSON.stringify({
           code: "CATALOGUE_READS_BLOCKED",
@@ -273,16 +313,9 @@ export function createCatalogueGateway(deps: GatewayDeps = {}) {
         };
       });
 
-      if (result.status >= 500 && deps.fallback) {
-        try {
-          const fb = publicCatalogueView(await deps.fallback(url), {
-            alreadyPublic: true,
-          });
-          return jsonResponse(JSON.stringify(fb), 200, {
-            "x-catalogue-cache": "FALLBACK",
-            "x-catalogue-rows-read": "0",
-          });
-        } catch {}
+      if (result.status >= 500) {
+        const fbRes = await serveFallback(url, key);
+        if (fbRes) return fbRes;
       }
 
       const seconds = Math.max(0, Math.floor((result.expires - nowFn()) / 1000));
@@ -314,17 +347,8 @@ export function createCatalogueGateway(deps: GatewayDeps = {}) {
       if (!originReserved && deps.fallback) {
         // Attempt fallback only when safe.
       }
-      if (deps.fallback) {
-        try {
-          const fb = publicCatalogueView(await deps.fallback(url), {
-            alreadyPublic: true,
-          });
-          return jsonResponse(JSON.stringify(fb), 200, {
-            "x-catalogue-cache": "FALLBACK",
-            "x-catalogue-rows-read": "0",
-          });
-        } catch {}
-      }
+      const fbRes = await serveFallback(url, key);
+      if (fbRes) return fbRes;
       return jsonResponse(
         JSON.stringify({ error: UNAVAILABLE_MSG }),
         503,

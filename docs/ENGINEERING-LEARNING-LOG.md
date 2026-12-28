@@ -52,6 +52,11 @@
 - **Lesson 1 (Check Order Matters):** A usage circuit breaker or blocked-client check placed *after* cache lookup lets throttled callers or tripped ceilings keep serving cached data. Peek rate limits and verify the circuit breaker *before* cache hits and flight joining, and charge origin-op slots only when a new origin fetch actually starts.
 - **Lesson 2 (Parallel Frontend/Backend Safety):** Keeping frontend redesign strictly on `frontend/redesign` and backend/edge work on `recovery/post-688a58b` prevents merge conflicts and protects approved UI designs.
 
+## Entry 12 — 2026-12-28 — Phase R4B: Sharded V2 R2 Fallback & Streaming Gunzip Safety
+- **Lesson 1 (Bounded Streaming Decompression):** Never decompress untrusted or corrupted gzip payloads into an unbounded buffer before checking size. Stream through `DecompressionStream("gzip")` with a strict byte counter that cancels the reader mid-stream on overflow to defeat gzip bombs.
+- **Lesson 2 (Read-Back & Conditional Promotion):** Object storage (R2) does not provide multi-object transactions. Write immutable generation-prefixed shards first, read back and verify SHA-256 + JSON integrity, write the manifest only after all shards pass, and promote `active.json` with ETag-guarded conditional `put` so the previous valid generation survives any failure or concurrent write.
+- **Lesson 3 (Truthful Emergency Mode):** When fallback cannot safely run expensive filters (free-text search, location, work mode, experience, posted date), return `503 EMERGENCY_FALLBACK_LIMITED` with `Retry-After` and `Cache-Control: no-store` rather than misleading empty `200` results.
+
 
 
 
