@@ -1,11 +1,13 @@
 /**
- * Cloudflare Worker entrypoint with Static Assets (Phase R4C, 2026-12-28).
+ * Cloudflare Worker entrypoint with Static Assets (Phase R5A, 2026-12-28).
  *
  * - Zero Node-only imports; Web Standard Request/Response.
- * - Wires the actual Sharded V2 Private R2 fallback reader via adaptCloudflareR2Bucket().
- * - Wires CatalogueUsageCircuitBreaker via createUsageEvidenceFetcher() (or injected breaker).
+ * - Wires Sharded V2 Private R2 fallback via adaptCloudflareR2Bucket().
+ * - Wires CatalogueUsageCircuitBreaker via createUsageEvidenceFetcher().
  * - Wires portable operational API handlers (/api/catalogue-{usage,alerts,purge}).
- * - Keeps /api/assistant, /mcp, /.well-known/*, /oauth/* strictly reserved for Phase R5A.
+ * - Wires lightweight zero-SDK discovery & OAuth 2.1 router (src/mcp/discovery.ts,
+ *   src/mcp/oauthRouter.ts) via server/assistantCore.ts.
+ * - Disables public CDN caching on emergency fallback responses (fallbackCdnCache: false).
  * - Preserves Zipora completely (separate worker name & bindings).
  * - Does NOT deploy or create live R2/KV/D1 resources.
  */
@@ -30,18 +32,26 @@ import {
   createUsageEvidenceFetcher,
   type OpsEnv,
 } from "./catalogueOpsCore.ts";
+import {
+  createAssistantCore,
+  type AssistantCoreOptions,
+} from "./assistantCore.ts";
+import type { OAuthStore } from "../src/mcp/oauthRouter.ts";
 
 export type WorkerEnv = GatewayEnv &
   OpsEnv & {
     ASSETS: { fetch: typeof fetch };
-    /** Private R2 fallback binding (no live bucket created in R4C). */
+    /** Private R2 fallback binding (no live bucket created in R5A). */
     CATALOGUE_ARCHIVE?: CloudflareR2BucketLike;
     /** Server-only HMAC secret (min 32 chars) for sharded V2 fallback cursors. */
     CATALOGUE_FALLBACK_CURSOR_SECRET?: string;
     /** Optional usage evidence RPC URL & server-only token for circuit breaker. */
     USAGE_EVIDENCE_RPC_URL?: string;
     CATALOGUE_USAGE_SECRET?: string;
+    /** Assistant / MCP configuration (disabled by default). */
     CAREERRADAR_MCP_ENABLED?: string;
+    CAREERRADAR_MCP_ORIGIN?: string;
+    CAREERRADAR_MCP_ALLOWED_ORIGINS?: string;
     CAREERRADAR_CF_ENV?: "staging" | "production";
   };
 
@@ -81,18 +91,25 @@ function currentUtcMonth(nowMs: number): string {
   return new Date(nowMs).toISOString().slice(0, 7);
 }
 
+const unconfiguredOAuthStore: OAuthStore = {
+  async call() {
+    throw new Error("OAUTH_STORE_NOT_CONFIGURED");
+  },
+};
+
 export function createCloudflareWorker(
   options: {
     gatewayDeps?: GatewayDeps;
     routes?: WorkerRouteHandlers;
     opsDeps?: WorkerOpsDeps;
+    assistantStore?: OAuthStore;
+    loadProtocol?: AssistantCoreOptions["loadProtocol"];
   } = {},
 ) {
   const defaultUsageHandler = createPortableUsageHandler(options.opsDeps?.usage);
   const defaultAlertsHandler = createPortableAlertsHandler(options.opsDeps?.alerts);
   const defaultPurgeHandler = createPortablePurgeHandler(options.opsDeps?.purge);
 
-  // Per-isolate lazy bindings to avoid re-allocating caches/breakers per request.
   let boundBucket: CloudflareR2BucketLike | undefined;
   let boundCursorSecret: string | undefined;
   let boundFallbackReader:
@@ -103,10 +120,13 @@ export function createCloudflareWorker(
   let boundGateway:
     | ReturnType<typeof createCatalogueGateway>
     | undefined;
+  let boundAssistantKey: string | undefined;
+  let boundAssistant: ReturnType<typeof createAssistantCore> | undefined;
 
   function resolveGateway(env: WorkerEnv) {
     const nowFn = options.gatewayDeps?.now ?? (() => Date.now());
-    const needsFallback = !options.gatewayDeps?.fallback && Boolean(env.CATALOGUE_ARCHIVE);
+    const needsFallback =
+      !options.gatewayDeps?.fallback && Boolean(env.CATALOGUE_ARCHIVE);
     if (
       needsFallback &&
       (boundBucket !== env.CATALOGUE_ARCHIVE ||
@@ -148,6 +168,7 @@ export function createCloudflareWorker(
 
     if (!boundGateway) {
       const deps: GatewayDeps = {
+        fallbackCdnCache: false,
         ...options.gatewayDeps,
       };
       if (!deps.fallback && boundFallbackReader) {
@@ -163,6 +184,29 @@ export function createCloudflareWorker(
     return boundGateway;
   }
 
+  function resolveAssistant(env: WorkerEnv, requestUrl: URL) {
+    const origin =
+      env.CAREERRADAR_MCP_ORIGIN?.trim() || requestUrl.origin;
+    const enabled = env.CAREERRADAR_MCP_ENABLED === "true";
+    const allowedOrigins = (env.CAREERRADAR_MCP_ALLOWED_ORIGINS ?? "")
+      .split(",")
+      .map((v) => v.trim())
+      .filter(Boolean);
+    const cacheKey = `${origin}|${enabled}|${allowedOrigins.join(",")}`;
+    if (!boundAssistant || boundAssistantKey !== cacheKey) {
+      boundAssistantKey = cacheKey;
+      boundAssistant = createAssistantCore({
+        origin,
+        enabled,
+        allowedOrigins,
+        store: options.assistantStore ?? unconfiguredOAuthStore,
+        ...(options.loadProtocol ? { loadProtocol: options.loadProtocol } : {}),
+        ...(options.gatewayDeps?.now ? { now: options.gatewayDeps.now } : {}),
+      });
+    }
+    return boundAssistant;
+  }
+
   return {
     async fetch(request: Request, env: WorkerEnv): Promise<Response> {
       const url = new URL(request.url);
@@ -174,7 +218,7 @@ export function createCloudflareWorker(
         return resolveGateway(env)(request, env, trustedIp);
       }
 
-      // 2. MCP / OAuth / Discovery routes (strictly deferred to Phase R5A).
+      // 2. Lightweight MCP discovery, OAuth 2.1 + PKCE, and /mcp entrypoint.
       if (
         pathname === "/api/assistant" ||
         pathname === "/mcp" ||
@@ -187,13 +231,8 @@ export function createCloudflareWorker(
         if (options.routes?.assistant) {
           return options.routes.assistant(request, env);
         }
-        return noStoreJson(
-          {
-            error: "Assistant API handler reserved for Phase R5A.",
-            code: "ASSISTANT_UNAVAILABLE",
-          },
-          503,
-        );
+        const trustedIp = request.headers.get("cf-connecting-ip");
+        return resolveAssistant(env, url).handle(request, trustedIp);
       }
 
       // 3. Operational API routes (portable zero-Node handlers).

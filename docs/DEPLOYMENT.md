@@ -35,12 +35,12 @@ After pushing commits to `recovery/post-688a58b`:
 
 ## 5. Hosted Staging Preparation Plan (Phase R4C — NOT Executed)
 
-Hosted staging should occur **after** Phase R5A (lightweight edge MCP + internal dispatch) so we do not deploy incomplete architecture repeatedly:
+Hosted staging should occur **after** Phase R5B (dependency-free edge MCP protocol execution) so we do not deploy incomplete architecture repeatedly:
 - **Target staging Worker:** `careerradar-staging` (distinct from Zipora on shared Cloudflare account `385`).
 - **Private R2 binding:** `CATALOGUE_ARCHIVE` bound to a dedicated private staging bucket (never sharing or modifying historical backups or Zipora objects).
 - **Secrets (via `wrangler secret put` only after approval):** `CATALOGUE_ORIGIN_SECRET`, `CATALOGUE_FALLBACK_CURSOR_SECRET`, `CATALOGUE_ALERT_SECRET`, `CATALOGUE_CACHE_PURGE_SECRET`, `CATALOGUE_USAGE_SECRET`.
 - **Fixtures & safety:** Synthetic fixtures only; `CAREERRADAR_MCP_ENABLED=false` initially; `Cache-Control: no-store` and `noindex` on staging.
-- **Budgets & probes:** Cold & warm isolate CPU measurement (median/max vs 10 ms Free target), cold healthy cache miss, cold emergency R2 V2 job-detail read, rate-limit & circuit-breaker checks.
+- **Budgets & probes:** Cold & warm isolate CPU measurement (median/max vs 10 ms Free target), cold healthy cache miss, cold emergency R2 V2 job-detail read, rate-limit & circuit-breaker checks, discovery/OAuth metadata, and isolated official MCP SDK tool interactions.
 - **Cleanup & rollback:** Delete temporary staging credentials/synthetic objects after sign-off; rollback via previous Worker version or deleting `careerradar-staging` only (never touch Zipora or Vercel production).
 - **Gate:** Explicit owner approval required before creating any bucket, setting secrets, or running `wrangler deploy`.
 

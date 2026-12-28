@@ -11,7 +11,7 @@ import {
   HISTORICAL_PARTIAL_REQUEST_ID,
   MONTHLY_PLANNING_READ_CEILING,
   type UsageEvidenceSnapshot,
-} from "./day1RecoveryControl.ts";
+} from "./catalogueUsageConstants.ts";
 
 export const ORIGIN_AUTH_HEADER = "x-careerradar-origin-key";
 export const ORIGIN_RATE_LIMIT_PER_MIN = 120;

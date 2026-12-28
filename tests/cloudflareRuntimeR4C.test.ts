@@ -244,11 +244,11 @@ describe("Phase R4C — Actual Cloudflare Worker R2, breaker, ops, and shared Ve
     expect(purgeOk.status).toBe(200);
     expect((await purgeOk.json()).purged).toBe(true);
 
-    // MCP / OAuth remain truthfully reserved for Phase R5A
+    // Disabled assistant fails closed with no-store via real R5A assistantCore
     const mcpRes = await worker.fetch(new Request("https://x.test/mcp"), env);
     expect(mcpRes.status).toBe(503);
     expect(mcpRes.headers.get("cache-control")).toBe("no-store");
-    expect((await mcpRes.json()).code).toBe("ASSISTANT_UNAVAILABLE");
+    expect((await mcpRes.json()).error).toBe("temporarily_unavailable");
   });
 
   it("delegates Vercel catalogueProxy.ts directly to shared catalogueGatewayCore", async () => {

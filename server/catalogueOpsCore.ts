@@ -7,7 +7,7 @@
  * - Never exposes secrets, usage ledger contents, or alert credentials publicly.
  */
 
-import type { UsageEvidenceSnapshot } from "../supabase/functions/_shared/day1RecoveryControl.ts";
+import type { UsageEvidenceSnapshot } from "../supabase/functions/_shared/catalogueUsageConstants.ts";
 
 const enc = new TextEncoder();
 const dec = new TextDecoder("utf-8", { fatal: true });

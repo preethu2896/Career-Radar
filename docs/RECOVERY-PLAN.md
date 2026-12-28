@@ -67,7 +67,9 @@ Historical recovery options (documented for future owner decision — do NOT exe
   - Portable `Request`/`Response` core (`server/catalogueGatewayCore.ts`) shared by **both** Cloudflare Worker (`server/cloudflareWorker.ts`) and Vercel Node adapter (`server/catalogueProxy.ts`).
   - Sharded V2 private R2 fallback (`server/catalogueFallbackV2.ts`) wired directly into `server/cloudflareWorker.ts` via `adaptCloudflareR2Bucket()` and `CATALOGUE_FALLBACK_CURSOR_SECRET`.
   - Portable operational API adapters (`server/catalogueOpsCore.ts`) wired for `/api/catalogue-usage`, `/api/catalogue-alerts`, and `/api/catalogue-purge`.
-- **Stage C (Next — Phase R5A):** Lightweight edge MCP & OAuth protocol reconstruction + internal catalogue dispatch (no self-fetch).
+- **Stage C (Phase R5A Complete; R5B Next):**
+  - **R5A completed (local):** Lightweight zero-SDK discovery (`src/mcp/discovery.ts`), OAuth 2.1 + PKCE S256 router (`src/mcp/oauthRouter.ts`), 64 KiB MCP / 16 KiB OAuth streaming body limits (`src/mcp/bodyLimit.ts`), JSON-RPC 2.0 validation & single-flight lazy protocol gate (`server/assistantProtocol.ts`), SSRF-proof internal catalogue dispatch (`server/internalCatalogueDispatch.ts`), Worker route integration (`server/cloudflareWorker.ts`), and decoupled `catalogueUsageConstants.ts`.
+  - **R5B next:** Full dependency-free edge MCP protocol execution (`careerradar_status`, `careerradar_search_jobs`, `careerradar_get_job`, `careerradar_get_company`) preserving Node/stdio SDK compatibility.
 - **Mandatory prerequisites before R6 live recovery (NOT optional):**
   1. Wire `executeAtomicRecoveryTransition` into `scripts/day1-manual.mts`.
   2. Integrate bounded read-only preflight (2,000 R / 0 W) and recovery authorization validation.

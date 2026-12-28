@@ -253,7 +253,6 @@ async function publicSnapshotFallback(url) {
   }
   return snapshotRead(data, url);
 }
-new TextEncoder();
 const ORIGIN_AUTH_HEADER = "x-careerradar-origin-key";
 const ORIGIN_RATE_LIMIT_PER_MIN = 120;
 const ORIGIN_RATE_LIMIT_WINDOW_MS = 6e4;
@@ -571,7 +570,7 @@ function createCatalogueGateway(deps = {}) {
           "x-catalogue-cache": "FALLBACK",
           "x-catalogue-fallback": "sharded-v2",
           "x-catalogue-rows-read": "0",
-          ...seconds > 0 ? { "cdn-cache-control": `public, s-maxage=${seconds}` } : {}
+          ...deps.fallbackCdnCache !== false && seconds > 0 ? { "cdn-cache-control": `public, s-maxage=${seconds}` } : {}
         });
       }
     }
@@ -591,7 +590,7 @@ function createCatalogueGateway(deps = {}) {
         "x-catalogue-cache": "FALLBACK",
         "x-catalogue-fallback": "sharded-v2",
         "x-catalogue-rows-read": "0",
-        ...seconds > 0 ? { "cdn-cache-control": `public, s-maxage=${seconds}` } : {}
+        ...deps.fallbackCdnCache !== false && seconds > 0 ? { "cdn-cache-control": `public, s-maxage=${seconds}` } : {}
       });
     } catch (err) {
       if (err instanceof FallbackV2Error && err.code === "EMERGENCY_FALLBACK_LIMITED") {
@@ -658,6 +657,15 @@ function createCatalogueGateway(deps = {}) {
           { "retry-after": "300" }
         );
       }
+    } else if (deps.requireUsageEvidence) {
+      return jsonResponse(
+        JSON.stringify({
+          code: "CATALOGUE_READS_BLOCKED",
+          error: UNAVAILABLE_MSG
+        }),
+        503,
+        { "retry-after": "300" }
+      );
     }
     const upstreamRaw = ((_a = env.VITE_PUBLIC_CATALOGUE_URL) == null ? void 0 : _a.trim()) ?? "";
     const originSecret = ((_b = env.CATALOGUE_ORIGIN_SECRET) == null ? void 0 : _b.trim()) ?? "";

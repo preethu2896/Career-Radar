@@ -48,11 +48,11 @@
 | DB | `DBOPT-13` append-only recovery auth & atomic transitions | YES | YES | NO | N/A | NO | Phase R3F (`day1RecoveryControl.ts`, `202612120001`, `202612120002`); migrations NOT applied live |
 | Edge | Cloudflare Worker (`wrangler.jsonc` + Static Assets) | YES | YES | HIST | NO | NO | Phase R4C: R2 V2, breaker, and portable ops APIs wired (`tests/cloudflareRuntimeR4C.test.ts`); NOT deployed |
 | Edge | Sharded V2 R2 fallback catalogue | YES | YES | NO | NO | NO | Phase R4B/R4C: wired via `adaptCloudflareR2Bucket()` + duplicate-gen guard; isolated mocks only, NOT deployed |
-| Edge | Internal catalogue dispatch (no self-fetch) | MISSING | NO | NO | NO | NO | Lost post-`688a58b` |
-| MCP | Lightweight discovery & OAuth (no full SDK load) | PARTIAL | NO | NO | NO | NO | OAuth exists on Vercel; SDK still bundled |
-| MCP | Dependency-free edge MCP protocol | MISSING | NO | NO | NO | NO | Still uses `@modelcontextprotocol/server` 2.4.0 |
-| Security | IPv4/IPv6 `/64` normalization & bounded rate limit | MISSING | NO | NO | NO | NO | Lost post-`688a58b` |
-| Security | Streaming body limits (64 KiB MCP / 16 KiB OAuth) | PARTIAL | NO | NO | NO | NO | Partial body check in `api/assistant.mjs` |
+| Edge | Internal catalogue dispatch (no self-fetch) | YES | YES | NO | NO | NO | Phase R5A (`internalCatalogueDispatch.ts`, `tests/edgeMcpR5A.test.ts`); SSRF-proof, zero self-fetch |
+| MCP | Lightweight discovery & OAuth (no full SDK load) | YES | YES | NO | NO | NO | Phase R5A (`src/mcp/discovery.ts`, `src/mcp/oauthRouter.ts`, `server/assistantCore.ts`); zero SDK in Worker bundle |
+| MCP | Dependency-free edge MCP protocol | MISSING | NO | NO | NO | NO | Deferred to Phase R5B (full protocol rewrite); Node/Vercel keeps `@modelcontextprotocol/server` 2.4.0 |
+| Security | IPv4/IPv6 `/64` normalization & bounded rate limit | YES | YES | NO | NO | NO | Phase R3G/R4A/R5A (`BoundedOriginRateLimiter`, 2,048 max, expiry-first, fail closed) |
+| Security | Streaming body limits (64 KiB MCP / 16 KiB OAuth) | YES | YES | NO | NO | NO | Phase R5A (`src/mcp/bodyLimit.ts`); cancels oversized streams mid-read, fatal UTF-8, prototype guard |
 | Security | GitHub privacy & `main` branch protection | BLOCKED | NO | N/A | N/A | NO | Repo public, `main` unprotected, Dependabot off |
 | Security | npm audit (6 advisories) | BLOCKED | YES | N/A | N/A | NO | 1 mod, 4 high, 1 crit (no auto-fix) |
 | Launch | SEO (crawlable HTML, sitemap, robots, JSON-LD, llms.txt) | MISSING | NO | NO | NO | NO | Planned only |

@@ -56,6 +56,8 @@ export type GatewayDeps = {
   flights?: PublicCatalogueFlights<GatewayResult>;
   localCache?: boolean;
   requireOriginSecret?: boolean;
+  requireUsageEvidence?: boolean;
+  fallbackCdnCache?: boolean;
   now?: () => number;
 };
 
@@ -97,7 +99,7 @@ export function createCatalogueGateway(deps: GatewayDeps = {}) {
           "x-catalogue-cache": "FALLBACK",
           "x-catalogue-fallback": "sharded-v2",
           "x-catalogue-rows-read": "0",
-          ...(seconds > 0
+          ...(deps.fallbackCdnCache !== false && seconds > 0
             ? { "cdn-cache-control": `public, s-maxage=${seconds}` }
             : {}),
         });
@@ -119,7 +121,7 @@ export function createCatalogueGateway(deps: GatewayDeps = {}) {
         "x-catalogue-cache": "FALLBACK",
         "x-catalogue-fallback": "sharded-v2",
         "x-catalogue-rows-read": "0",
-        ...(seconds > 0
+        ...(deps.fallbackCdnCache !== false && seconds > 0
           ? { "cdn-cache-control": `public, s-maxage=${seconds}` }
           : {}),
       });
@@ -200,6 +202,15 @@ export function createCatalogueGateway(deps: GatewayDeps = {}) {
           { "retry-after": "300" },
         );
       }
+    } else if (deps.requireUsageEvidence) {
+      return jsonResponse(
+        JSON.stringify({
+          code: "CATALOGUE_READS_BLOCKED",
+          error: UNAVAILABLE_MSG,
+        }),
+        503,
+        { "retry-after": "300" },
+      );
     }
 
     const upstreamRaw = env.VITE_PUBLIC_CATALOGUE_URL?.trim() ?? "";

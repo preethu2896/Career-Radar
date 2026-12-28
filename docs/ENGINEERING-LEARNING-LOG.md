@@ -61,6 +61,11 @@
 - **Lesson 1 (Tests Must Prove Real Reachability):** Unit tests that import a module directly prove the module works, not that the production entrypoint uses it. Inspecting `esbuild --metafile` and testing `createCloudflareWorker()` with only `env.CATALOGUE_ARCHIVE` caught transitive imports and proved the real R2, breaker, and ops paths are reachable.
 - **Lesson 2 (Eliminate Security Divergence):** Having Vercel's `catalogueProxy.ts` delegate directly to `catalogueGatewayCore.ts` ensures both platforms enforce the exact same validation, rate limiting, breaker-before-cache order, origin auth, and sanitization rules.
 
+## Entry 14 — 2026-12-28 — Phase R5A: Zero-SDK Discovery, Decoupled Constants & Internal Dispatch
+- **Lesson 1 (Extract Shared Constants Early):** Three constants and one type imported from `day1RecoveryControl.ts` pulled 44.5 KB of Day 1 recovery code into the public Worker bundle. Moving them to `catalogueUsageConstants.ts` removed all three transitive modules instantly.
+- **Lesson 2 (Never Trust Content-Length Alone):** Check declared `Content-Length` to reject huge payloads early, then still read the stream in bounded chunks and call `reader.cancel()` mid-stream when `total > maxBytes`.
+- **Lesson 3 (Internal Dispatch Over Self-Fetch):** Invoking `handleCatalogue()` directly in-process eliminates external subrequests, prevents SSRF via strict action allowlists, and preserves `EMERGENCY_FALLBACK_LIMITED` without triggering global outage backoff for client-specific `400`/`429` errors.
+
 
 
 
