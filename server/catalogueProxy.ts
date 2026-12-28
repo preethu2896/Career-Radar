@@ -21,6 +21,7 @@ export function createCatalogueProxy(
     rateLimiter?: GatewayDeps["rateLimiter"];
     usageBreaker?: GatewayDeps["usageBreaker"];
     requireOriginSecret?: boolean;
+    requireUsageEvidence?: boolean;
   } = {},
 ) {
   const gatewayDeps: GatewayDeps = {
@@ -35,6 +36,11 @@ export function createCatalogueProxy(
   if (options.requireOriginSecret !== undefined) {
     gatewayDeps.requireOriginSecret = options.requireOriginSecret;
   }
+  gatewayDeps.requireUsageEvidence =
+    options.requireUsageEvidence ??
+    (process.env.VERCEL_ENV === "production" ||
+      process.env.VERCEL_ENV === "preview" ||
+      process.env.CAREERRADAR_REQUIRE_USAGE_EVIDENCE === "true");
 
   const handle = createCatalogueGateway(gatewayDeps);
 

@@ -155,10 +155,7 @@ export async function handleOAuthRequest(
       const input = Object.fromEntries(url.searchParams);
       delete input.route;
       if (input.resource !== resource) return oauthError("invalid_target");
-      if (
-        input.code_challenge_method !== undefined &&
-        input.code_challenge_method !== "S256"
-      ) {
+      if (input.code_challenge_method !== "S256") {
         return oauthError("invalid_request");
       }
       validateSafeRedirectUri(input.redirect_uri ?? "");

@@ -1074,12 +1074,17 @@ export async function publishShardedFallbackV2(params: {
   const manifestSha256 = await sha256Hex(manifestBytes);
   const manifestKey = `${prefix}manifest.json`;
 
-  // Write manifest ONLY after every shard passed read-back verification.
+  // Write immutable manifest ONLY after every shard passed read-back verification.
   const manifestPut = await params.bucket.put(manifestKey, manifestBytes, {
     contentType: "application/json",
+    onlyIf: { etagDoesNotMatch: "*" },
   });
   if (!manifestPut) {
-    throw new FallbackV2Error("WRITE_FAILED", "Failed writing generation manifest", 503);
+    throw new FallbackV2Error(
+      "DUPLICATE_GENERATION",
+      `Immutable manifest already exists for generation: ${params.generation}`,
+      409,
+    );
   }
   objectCount++;
 
@@ -1094,16 +1099,27 @@ export async function publishShardedFallbackV2(params: {
     promotedAt: new Date(nowMs).toISOString(),
     expiresAt,
   };
-  const promoteRes = await params.bucket.put(
-    ACTIVE_POINTER_KEY,
-    enc.encode(JSON.stringify(pointer)),
-    {
-      contentType: "application/json",
-      onlyIf: existingPointer
-        ? { etagMatches: existingPointer.etag }
-        : { etagDoesNotMatch: "*" },
-    },
-  );
+  let promoteRes: { etag: string; size: number } | null;
+  try {
+    promoteRes = await params.bucket.put(
+      ACTIVE_POINTER_KEY,
+      enc.encode(JSON.stringify(pointer)),
+      {
+        contentType: "application/json",
+        onlyIf: existingPointer
+          ? { etagMatches: existingPointer.etag }
+          : { etagDoesNotMatch: "*" },
+      },
+    );
+  } catch (err) {
+    // Transport error during conditional promotion leaves an unavoidable ambiguity window:
+    // the storage layer may or may not have persisted active.json. Do NOT retry blindly.
+    throw new FallbackV2Error(
+      "AMBIGUOUS_PROMOTION",
+      `Active generation pointer promotion outcome is unknown; inspect ${ACTIVE_POINTER_KEY} before retrying (${err instanceof Error ? err.message : String(err)})`,
+      503,
+    );
+  }
   if (!promoteRes) {
     throw new FallbackV2Error(
       "CONCURRENT_PUBLICATION",

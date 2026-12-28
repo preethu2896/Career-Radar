@@ -76,6 +76,11 @@
 - **Lesson 2 (Default Security Gates ON in Staging/Prod):** Defaulting `requireUsageEvidence` to `true` when `CAREERRADAR_CF_ENV` is `staging` or `production` ensures a missing env var cannot silently disable mandatory budget protection.
 - **Lesson 3 (Official SDK Interoperability Proof):** Running `@modelcontextprotocol/client` (`StreamableHTTPClientTransport`) directly over HTTP against `wrangler dev --local` (`workerd`) proves real protocol interoperability end-to-end without mocks between client and runtime.
 
+## Entry 17 — 2026-12-28 — R5C Preflight: Cross-Platform Fail-Closed Parity & Ambiguous R2 Promotion
+- **Lesson 1 (Audit Both Platform Adapters):** Hardening `cloudflareWorker.ts` for mandatory usage evidence without also checking `catalogueProxy.ts` left Vercel `preview`/`production` dependent on env flags. Both adapters now default `requireUsageEvidence=true` in protected environments.
+- **Lesson 2 (Ambiguous Pointer Promotion):** If an R2 `put(active.json, ..., { onlyIf })` throws a transport error, the storage layer may or may not have applied the write. Surface it explicitly as `AMBIGUOUS_PROMOTION` (503) so operators inspect `active.json` instead of blindly retrying.
+- **Lesson 3 (Edge-First Validation Parity With SQL):** Comparing `oauthRouter.ts` directly against `supabase/migrations/202611280001_mcp_connections.sql` caught optional vs required `code_challenge_method = "S256"`, saving wasted RPC calls on malformed authorize requests.
+
 
 
 

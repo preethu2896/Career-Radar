@@ -70,11 +70,29 @@ Historical recovery options (documented for future owner decision — do NOT exe
 - **Stage C (Phase R5A & R5B Complete Locally; R5C Hosted Staging Next):**
   - **R5A completed (local):** Lightweight zero-SDK discovery (`src/mcp/discovery.ts`), OAuth 2.1 + PKCE S256 router (`src/mcp/oauthRouter.ts`), 64 KiB MCP / 16 KiB OAuth streaming body limits (`src/mcp/bodyLimit.ts`), JSON-RPC 2.0 validation & single-flight lazy protocol gate (`server/assistantProtocol.ts`), and decoupled `catalogueUsageConstants.ts`.
   - **R5B completed (local):** Dependency-free edge MCP protocol (`src/mcp/edgeErrors.ts`, `src/mcp/edgeProtocol.ts`, `server/assistantEdgeProtocol.ts`), SSRF-proof `internalCatalogueDispatch.ts` wired directly into `cloudflareWorker.ts` (zero self-fetch, zero SDK/zod), conditional immutable R2 shard writes (`onlyIf: { etagDoesNotMatch: "*" }`), and `CAREERRADAR_REQUIRE_USAGE_EVIDENCE` Worker env flag.
-  - **Next (R5C — requires owner approval):** Authorized hosted staging verification on `careerradar-staging` (cold healthy MCP search miss + cold emergency R2 job-detail CPU probes).
+  - **Next (R5C — preflight locally closed; hosted deploy BLOCKED on Cloudflare credentials):** Authorized hosted staging verification on `careerradar-staging` (cold healthy MCP search miss + cold emergency R2 job-detail CPU probes). Requires `CLOUDFLARE_API_TOKEN` scoped to account `ac58e1f864ad3f38f9b2ff72627caff4` without touching Zipora.
 - **Mandatory prerequisites before R6 live recovery (NOT optional):**
   1. Wire `executeAtomicRecoveryTransition` into `scripts/day1-manual.mts`.
   2. Integrate bounded read-only preflight (2,000 R / 0 W) and recovery authorization validation.
   3. Verify publication boundaries, ambiguous commit handling, and post-commit `committed_incomplete` semantics in runner.
   4. Review and verify live Supabase migration state for `202612110001`, `202612120001`, `202612120002`.
   5. Reconcile incomplete December usage evidence ledger and get explicit owner selection of Option C1 vs C2.
+
+## 5. Automatic Job Collection & Source Discovery Roadmap (Post-R6 Milestone — NOT Implemented)
+
+Clarified by owner during R5C (2026-12-28): **CareerRadar must NOT permanently collect jobs from only the initial three Day 1 companies.** Meesho (Lever), InMobi (Greenhouse), and Sarvam AI (Ashby) are controlled recovery/testing sources only.
+
+Historical archive figures requiring validation (**NOT** current active inventory):
+- **272,227** archived jobs
+- **20,513** company records
+- **15,142** source records
+
+Planned post-R6 milestone scope (requires separate owner approval before implementation or live execution):
+1. Validate and reuse surviving historical employer source records.
+2. Automatic collection from all approved, enabled employer sources.
+3. Automatic discovery of additional companies and employer career pages.
+4. Automatic detection of supported recruitment platforms (plus additional permitted platforms).
+5. Source validation, deduplication, and controlled source registration.
+6. Incremental collection, two-consecutive-complete-miss closed-job detection, and 72-hour expired-job visibility enforcement.
+7. Source health monitoring and budget-aware collection scheduling (no arbitrary frequencies or expanded catalogue caps without owner approval).
 
