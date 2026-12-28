@@ -57,3 +57,10 @@
 | Security | npm audit (6 advisories) | BLOCKED | YES | N/A | N/A | NO | 1 mod, 4 high, 1 crit (no auto-fix) |
 | Launch | SEO (crawlable HTML, sitemap, robots, JSON-LD, llms.txt) | MISSING | NO | NO | NO | NO | Planned only |
 | Launch | Payments ($1/$2.50/$9 proposal) | MISSING | NO | NO | NO | NO | Owner approval required |
+
+## Frontend notebook — frontend/redesign
+
+- [x] F1A reference research accepted. Existing brand and homepage locked.
+- [x] F1B isolated foundations and private review built and tested locally. See [frontend standards and verification](FRONTEND-FOUNDATIONS.md).
+- [ ] Owner review of F1B. F2 header/footer and F3 section changes require separate approval.
+- [ ] FE-03 remains incomplete. Hosted staging, real-user and production verification remain open.

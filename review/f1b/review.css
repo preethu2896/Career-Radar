@@ -1,0 +1,173 @@
+body {
+  margin: 0;
+  background: #f4f1e8;
+}
+header,
+footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-block: 20px;
+  color: #15372f;
+}
+header strong {
+  font-size: 20px;
+  letter-spacing: -0.05em;
+}
+header span {
+  font-size: 13px;
+}
+.intro {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  background: #15372f;
+  color: #faf9f4;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.intro > div:first-child {
+  padding: clamp(20px, 4vw, 52px);
+}
+.landscape {
+  background: url("../../public/images/career-radar-hero.webp") center 65% /
+    cover;
+}
+h1,
+h2,
+.display {
+  font: 400 var(--kit-display)/1.05 var(--kit-serif);
+  margin: 0;
+}
+h1 {
+  font-size: clamp(40px, 5vw, 64px);
+  letter-spacing: -0.025em;
+}
+em {
+  font-family: var(--kit-serif);
+}
+.intro em {
+  color: #c8f269;
+}
+.intro p {
+  max-width: 48ch;
+}
+.intro .kit-row {
+  column-gap: 24px;
+}
+.intro a:focus-visible {
+  outline-color: #c8f269;
+}
+a,
+summary {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  text-underline-offset: 4px;
+  color: inherit;
+  font-size: 14px;
+  font-weight: 600;
+}
+summary {
+  display: list-item;
+  line-height: 44px;
+  text-decoration: underline;
+}
+nav {
+  padding-block: 12px;
+  color: #15372f;
+  column-gap: 20px !important;
+}
+section {
+  border-top: 1px solid #dedfd5;
+  padding-block: 32px;
+}
+h2 {
+  font-size: 32px;
+  color: #15372f;
+  margin-bottom: 24px;
+}
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(97px, 1fr));
+  gap: 12px;
+  font-size: 13px;
+}
+.swatches div div {
+  height: 64px;
+  border-radius: 8px;
+  margin-bottom: 8px;
+  border: 1px solid #dedfd5;
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 20px;
+}
+.pair .kit-heading {
+  margin: 12px 0;
+}
+.measure {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 13px;
+}
+.measure span {
+  width: 40px;
+}
+.measure i {
+  height: 8px;
+  background: #204c40;
+}
+fieldset {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  border: none;
+}
+label.kit-label {
+  margin-bottom: 8px;
+}
+form.kit-row {
+  align-items: flex-end;
+}
+form .kit-label {
+  flex: 1 1 230px;
+  min-width: 0;
+  margin: 0;
+}
+footer {
+  padding-bottom: calc(28px + var(--kit-safe));
+}
+@media (max-width: 720px) {
+  .intro,
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .landscape {
+    height: 108px;
+  }
+  section {
+    padding-block: 24px;
+  }
+  .swatches {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+}
+nav a {
+  min-width: 44px;
+  justify-content: center;
+}
+details:not([open]) > :not(summary) {
+  display: none;
+}
+@media (max-width: 480px) {
+  form.kit-row .kit-label,
+  form.kit-row button {
+    flex-basis: 100%;
+  }
+}

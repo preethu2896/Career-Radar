@@ -57,3 +57,5 @@
 
 - `README.md` — Outdated Phase 1 foundation README (preserved as-is; refer to `docs/PROJECT-STATUS.md` for current state)
 - `reports/` — Dataset validation & reconciliation summaries (6 files)
+
+- [Frontend foundations](FRONTEND-FOUNDATIONS.md) — F1A acceptance, F1B standards, review build, preservation evidence and pending approvals.
