@@ -317,70 +317,29 @@ export function guardedWriter(
       throw Error(reason);
     }
   };
-  const execute = async (s: any) => {
-    assertNotAborted("RUN_ABORTED");
-    s = typeof s === "string" ? { sql: s } : s;
-    const [r, w] = statementEnvelope(s.sql, s.args ?? []);
-    budget.reserve(r, w);
-    const br = raw.rowsRead,
-      bw = raw.rowsWritten;
-    let value;
-    let succeeded = false;
-    try {
-      value = await raw.execute(s);
-      succeeded = true;
-    } finally {
-      const rr = raw.rowsRead - br,
-        ww = raw.rowsWritten - bw;
-      budget.charge(rr, ww);
-      if (raw.measurementKnown === false) {
-        budget.stopped = true;
-        throw Error("UNKNOWN_USAGE_HARD_STOP");
-      }
-      if (succeeded) onStatement?.(s, rr, ww, budget.phase);
-      if (rr > r || ww > w) {
-        budget.stopped = true;
-        throw Error("STATEMENT_COST_ENVELOPE_BREACH");
-      }
-    }
-    return value;
+  // Serialize budget reserve + dispatch + charge so concurrent callers cannot
+  // both pass budget.reserve() simultaneously and oversubscribe the ceiling.
+  let budgetTail: Promise<void> = Promise.resolve();
+  const serializeBudget = <T>(fn: () => Promise<T>): Promise<T> => {
+    const task = budgetTail.then(fn, fn);
+    budgetTail = task.then(
+      () => undefined,
+      () => undefined,
+    );
+    return task;
   };
-  const batch = async (ss: any[]) => {
-    if (!Array.isArray(ss)) throw Error("INVALID_BATCH_STATEMENTS");
-    if (ss.length === 0) return [];
-    const normalized = ss.map((s) => (typeof s === "string" ? { sql: s } : s));
-    // Validate every statement envelope BEFORE splitting or dispatching any chunk.
-    for (const s of normalized) statementEnvelope(s.sql, s.args ?? []);
-    const chunks = splitBoundedChunks(normalized);
-    const out: any[] = [];
-    for (let i = 0; i < chunks.length; i++) {
-      const chunk = chunks[i]!;
-      assertNotAborted("RUN_ABORTED_BEFORE_BATCH");
-      if (hooks.beforeBatch) {
-        await hooks.beforeBatch({
-          index: i,
-          total: chunks.length,
-          statements: chunk.length,
-        });
-      }
-      assertNotAborted("RUN_ABORTED_BEFORE_BATCH");
-      let envR = 0,
-        envW = 0;
-      for (const s of chunk) {
-        const [r, w] = statementEnvelope(s.sql, s.args ?? []);
-        envR += r;
-        envW += w;
-      }
-      // Conservative per-batch reservation floor (1,200 R / 4,000 W).
-      const reserveR = Math.max(BATCH_READ_RESERVATION, envR);
-      const reserveW = Math.max(BATCH_WRITE_RESERVATION, envW);
-      budget.reserve(reserveR, reserveW);
+  const execute = (s: any) =>
+    serializeBudget(async () => {
+      assertNotAborted("RUN_ABORTED");
+      s = typeof s === "string" ? { sql: s } : s;
+      const [r, w] = statementEnvelope(s.sql, s.args ?? []);
+      budget.reserve(r, w);
       const br = raw.rowsRead,
         bw = raw.rowsWritten;
-      let results: any[] | undefined;
+      let value;
       let succeeded = false;
       try {
-        results = await raw.batch(chunk);
+        value = await raw.execute(s);
         succeeded = true;
       } finally {
         const rr = raw.rowsRead - br,
@@ -390,27 +349,87 @@ export function guardedWriter(
           budget.stopped = true;
           throw Error("UNKNOWN_USAGE_HARD_STOP");
         }
-        if (succeeded && results) {
-          for (const s of chunk) onStatement?.(s, 0, 0, budget.phase);
-        }
-        if (rr > reserveR || ww > reserveW) {
+        if (succeeded) onStatement?.(s, rr, ww, budget.phase);
+        if (rr > r || ww > w) {
           budget.stopped = true;
-          throw Error("BATCH_COST_ENVELOPE_BREACH");
+          throw Error("STATEMENT_COST_ENVELOPE_BREACH");
         }
       }
-      out.push(...(results ?? []));
-    }
-    return out;
-  };
+      return value;
+    });
+  const batch = (ss: any[]) =>
+    serializeBudget(async () => {
+      if (!Array.isArray(ss)) throw Error("INVALID_BATCH_STATEMENTS");
+      if (ss.length === 0) return [];
+      const normalized = ss.map((s) => (typeof s === "string" ? { sql: s } : s));
+      // Validate every statement envelope BEFORE splitting or dispatching any chunk.
+      for (const s of normalized) statementEnvelope(s.sql, s.args ?? []);
+      const chunks = splitBoundedChunks(normalized);
+      const out: any[] = [];
+      for (let i = 0; i < chunks.length; i++) {
+        const chunk = chunks[i]!;
+        assertNotAborted("RUN_ABORTED_BEFORE_BATCH");
+        if (hooks.beforeBatch) {
+          await hooks.beforeBatch({
+            index: i,
+            total: chunks.length,
+            statements: chunk.length,
+          });
+        }
+        assertNotAborted("RUN_ABORTED_BEFORE_BATCH");
+        let envR = 0,
+          envW = 0;
+        for (const s of chunk) {
+          const [r, w] = statementEnvelope(s.sql, s.args ?? []);
+          envR += r;
+          envW += w;
+        }
+        // Conservative per-batch reservation floor (1,200 R / 4,000 W).
+        const reserveR = Math.max(BATCH_READ_RESERVATION, envR);
+        const reserveW = Math.max(BATCH_WRITE_RESERVATION, envW);
+        budget.reserve(reserveR, reserveW);
+        const br = raw.rowsRead,
+          bw = raw.rowsWritten;
+        let results: any[] | undefined;
+        let succeeded = false;
+        try {
+          results = await raw.batch(chunk);
+          succeeded = true;
+        } finally {
+          const rr = raw.rowsRead - br,
+            ww = raw.rowsWritten - bw;
+          budget.charge(rr, ww);
+          if (raw.measurementKnown === false) {
+            budget.stopped = true;
+            throw Error("UNKNOWN_USAGE_HARD_STOP");
+          }
+          if (succeeded && results) {
+            for (const s of chunk) onStatement?.(s, 0, 0, budget.phase);
+          }
+          if (rr > reserveR || ww > reserveW) {
+            budget.stopped = true;
+            throw Error("BATCH_COST_ENVELOPE_BREACH");
+          }
+        }
+        out.push(...(results ?? []));
+      }
+      return out;
+    });
   const db: any = {
     get measurementKnown() {
       return raw.measurementKnown;
+    },
+    get poisoned() {
+      return raw.poisoned ?? raw.writerBlocked ?? false;
     },
     get lastCommitStatus() {
       return raw.lastCommitStatus;
     },
     get lastRollbackStatus() {
       return raw.lastRollbackStatus;
+    },
+    get recovery() {
+      return raw.recovery;
     },
     execute,
     batch,

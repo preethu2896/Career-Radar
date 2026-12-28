@@ -1,4 +1,4 @@
-import { queueOriginUsage } from "../_shared/catalogueUsageReporter.ts";
+import { queueSettledOriginUsage } from "../_shared/catalogueUsageReporter.ts";
 import { meteredCatalogueReader } from "../_shared/catalogueHttpReader.ts";
 import { shortJobSearchResult } from "../_shared/catalogueSearch.ts";
 import {
@@ -95,15 +95,12 @@ Deno.serve(async (request) => {
           row.key === "public_model" && row.value === "eligible-public-v1",
       );
       if (!ready)
-        queueOriginUsage(
-          {
-            requestId: usageRequestId,
-            at: new Date().toISOString(),
-            action: url.searchParams.get("action") ?? "jobs",
-            rowsRead: db.rowsRead,
-          },
-          Deno.env,
-        );
+        queueSettledOriginUsage({
+          requestId: usageRequestId,
+          action: url.searchParams.get("action") ?? "jobs",
+          reader: db,
+          env: Deno.env,
+        });
       if (!ready)
         return new Response(
           JSON.stringify(
@@ -128,15 +125,12 @@ Deno.serve(async (request) => {
             statements: db.statements,
           }),
         );
-        queueOriginUsage(
-          {
-            requestId: usageRequestId,
-            at: new Date().toISOString(),
-            action: "access",
-            rowsRead: db.rowsRead,
-          },
-          Deno.env,
-        );
+        queueSettledOriginUsage({
+          requestId: usageRequestId,
+          action: "access",
+          reader: db,
+          env: Deno.env,
+        });
         return response;
       }
       const data: any = await catalogueRead(
@@ -180,15 +174,12 @@ Deno.serve(async (request) => {
           statements: db.statements,
         }),
       );
-      queueOriginUsage(
-        {
-          requestId: usageRequestId,
-          at: new Date().toISOString(),
-          action: url.searchParams.get("action") ?? "jobs",
-          rowsRead: db.rowsRead,
-        },
-        Deno.env,
-      );
+      queueSettledOriginUsage({
+        requestId: usageRequestId,
+        action: url.searchParams.get("action") ?? "jobs",
+        reader: db,
+        env: Deno.env,
+      });
       return new Response(text, {
         headers: {
           ...headers,
@@ -199,16 +190,12 @@ Deno.serve(async (request) => {
       });
     } catch (error) {
       if (db)
-        queueOriginUsage(
-          {
-            requestId: usageRequestId,
-            at: new Date().toISOString(),
-            action: url.searchParams.get("action") ?? "jobs",
-            rowsRead: db.rowsRead,
-            measurement: db.measurementKnown ? "complete" : "partial",
-          },
-          Deno.env,
-        );
+        queueSettledOriginUsage({
+          requestId: usageRequestId,
+          action: url.searchParams.get("action") ?? "jobs",
+          reader: db,
+          env: Deno.env,
+        });
       const message = error instanceof Error ? error.message : "UNKNOWN";
       const code =
         /^(?:CATALOGUE_[A-Z0-9_]+|ROWS_READ_UNAVAILABLE|READ_ONLY_TRANSPORT)$/.test(

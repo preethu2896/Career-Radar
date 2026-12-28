@@ -142,8 +142,7 @@ export function meteredCatalogueWriter(url: string, token: string) {
 
   // Monotonic failure latch (true -> false only; never reset by overlapping calls).
   let measurementKnown = true;
-  // Minimal R3B prerequisite: block subsequent ordinary writes after ambiguous/unknown failure.
-  // Full FIFO mutex and recovery-control SQL allowlist belong to R3C.
+  // Poisoned after any unknown/ambiguous failure; blocks all ordinary SQL before dispatch.
   let writerBlocked = false;
   let lastCommitStatus: CommitStatus = "none";
   let lastRollbackStatus: RollbackStatus = "none";
@@ -151,24 +150,55 @@ export function meteredCatalogueWriter(url: string, token: string) {
   const safeCode = (v: unknown) =>
     typeof v === "string" && /^[A-Z0-9_]{1,80}$/.test(v) ? v : "UNCLASSIFIED";
   let inTransaction = false;
+  let activeTxId: symbol | undefined;
   let baton: string | undefined,
     reads = 0,
     writes = 0,
     bytes = 0;
 
-  async function run(ssRaw: PipelineStatement[]) {
+  // FIFO promise-chain mutex: failed operations reject their own caller without
+  // breaking queue settlement for subsequent permitted cleanup/recovery calls.
+  let queueTail: Promise<void> = Promise.resolve();
+  function enqueue<T>(fn: () => Promise<T>): Promise<T> {
+    const runTask = queueTail.then(fn, fn);
+    queueTail = runTask.then(
+      () => undefined,
+      () => undefined,
+    );
+    return runTask;
+  }
+
+  type RunMode = "ordinary" | "rollback" | "recovery_control";
+
+  async function runUnlocked(
+    ssRaw: PipelineStatement[],
+    mode: RunMode = "ordinary",
+    ownerTxId?: symbol,
+  ) {
     if (!Array.isArray(ssRaw)) throw Error("INVALID_BATCH_STATEMENTS");
     if (ssRaw.length === 0) return [];
     const ss = ssRaw.map(normalizeStatement);
     const isExplicitRollback =
       ss.length === 1 && /^ROLLBACK\b/i.test(ss[0]!.sql.trim());
     const isCommit = ss.some((s) => /^COMMIT\b/i.test(s.sql.trim()));
+    const beginsTx = ss.some((s) => /^BEGIN\b/i.test(s.sql.trim()));
 
-    if (writerBlocked && !isExplicitRollback) {
+    // Recheck poisoned state immediately before dispatch (covers already-queued calls).
+    if (mode === "ordinary" && writerBlocked && !isExplicitRollback) {
       throw Error("WRITER_AMBIGUOUS_STATE");
     }
+    if (mode === "recovery_control" && inTransaction) {
+      throw Error("RECOVERY_CONTROL_FORBIDDEN_IN_TRANSACTION");
+    }
+    if (
+      mode === "ordinary" &&
+      activeTxId !== undefined &&
+      ownerTxId !== activeTxId &&
+      !isExplicitRollback
+    ) {
+      throw Error("TRANSACTION_IN_PROGRESS");
+    }
 
-    const beginsTx = ss.some((s) => /^BEGIN\b/i.test(s.sql.trim()));
     const txAfterStart = inTransaction || beginsTx;
     const closing =
       !txAfterStart ||
@@ -210,7 +240,10 @@ export function meteredCatalogueWriter(url: string, token: string) {
       bytes += utf8Encoder.encode(text).length;
       const body = JSON.parse(text);
       baton = closing ? undefined : body.baton;
-      if (closing) inTransaction = false;
+      if (closing) {
+        inTransaction = false;
+        activeTxId = undefined;
+      }
       const results = [];
       if (!Array.isArray(body.results) || body.results.length < ss.length) {
         measurementKnown = false;
@@ -286,6 +319,78 @@ export function meteredCatalogueWriter(url: string, token: string) {
     }
   }
 
+  const run = (ssRaw: PipelineStatement[], ownerTxId?: symbol) =>
+    enqueue(() => runUnlocked(ssRaw, "ordinary", ownerTxId));
+
+  // Narrowly scoped, fixed-SQL recovery-control methods derived from surviving
+  // scripts/day1-manual.mts (lines 194, 628, 707). No generic SQL escape hatch.
+  // Never clears measurementKnown or poisoned state.
+  const recovery = {
+    readControlState: () =>
+      enqueue(async () => {
+        if (inTransaction) throw Error("RECOVERY_CONTROL_FORBIDDEN_IN_TRANSACTION");
+        return (
+          await runUnlocked(
+            [
+              {
+                sql: "SELECT kill_switch,run_id FROM catalogue_day1_control WHERE id=1",
+                args: [],
+              },
+            ],
+            "recovery_control",
+          )
+        )[0];
+      }),
+    recordAbortState: (input: { runId: string; logJson: string }) =>
+      enqueue(async () => {
+        if (
+          typeof input?.runId !== "string" ||
+          input.runId.length === 0 ||
+          input.runId.length > 120 ||
+          typeof input?.logJson !== "string"
+        ) {
+          throw Error("INVALID_RECOVERY_CONTROL_ARGS");
+        }
+        return (
+          await runUnlocked(
+            [
+              {
+                sql: "UPDATE catalogue_day1_control SET kill_switch=1,status='aborted',log_json=? WHERE id=1 AND run_id=?",
+                args: [input.logJson, input.runId],
+              },
+            ],
+            "recovery_control",
+          )
+        )[0];
+      }),
+    recordAwaitingConfirmation: (input: { runId: string; logJson: string }) =>
+      enqueue(async () => {
+        if (
+          typeof input?.runId !== "string" ||
+          input.runId.length === 0 ||
+          input.runId.length > 120 ||
+          typeof input?.logJson !== "string"
+        ) {
+          throw Error("INVALID_RECOVERY_CONTROL_ARGS");
+        }
+        return (
+          await runUnlocked(
+            [
+              {
+                sql: "UPDATE catalogue_day1_control SET kill_switch=1,status='awaiting_first_run_confirmation',log_json=? WHERE id=1 AND run_id=?",
+                args: [input.logJson, input.runId],
+              },
+            ],
+            "recovery_control",
+          )
+        )[0];
+      }),
+    rollback: () =>
+      enqueue(async () => {
+        return (await runUnlocked([{ sql: "ROLLBACK" }], "rollback"))[0];
+      }),
+  };
+
   const adapter: any = {
     get lastFailure() {
       return firstFailure;
@@ -295,6 +400,12 @@ export function meteredCatalogueWriter(url: string, token: string) {
     },
     get writerBlocked() {
       return writerBlocked;
+    },
+    get poisoned() {
+      return writerBlocked;
+    },
+    get inTransaction() {
+      return inTransaction;
     },
     get lastCommitStatus() {
       return lastCommitStatus;
@@ -311,38 +422,49 @@ export function meteredCatalogueWriter(url: string, token: string) {
     get responseBytes() {
       return bytes;
     },
+    recovery,
     execute: async (s: PipelineStatement) => (await run([s]))[0],
-    batch: run,
+    batch: (ss: PipelineStatement[]) => run(ss),
     transaction: async () => {
-      await run([{ sql: "BEGIN IMMEDIATE" }]);
+      const txId = Symbol("tx");
+      await enqueue(async () => {
+        if (writerBlocked) throw Error("WRITER_AMBIGUOUS_STATE");
+        if (activeTxId !== undefined) throw Error("TRANSACTION_IN_PROGRESS");
+        await runUnlocked([{ sql: "BEGIN IMMEDIATE" }], "ordinary", txId);
+        activeTxId = txId;
+      });
       return {
-        execute: adapter.execute,
-        batch: run,
+        execute: async (s: PipelineStatement) => (await run([s], txId))[0],
+        batch: (ss: PipelineStatement[]) => run(ss, txId),
         commit: async () => {
-          await run([{ sql: "COMMIT" }]);
+          await run([{ sql: "COMMIT" }], txId);
         },
         rollback: async () => {
-          await run([{ sql: "ROLLBACK" }]);
+          await enqueue(() => runUnlocked([{ sql: "ROLLBACK" }], "rollback", txId));
         },
       };
     },
     close: async () => {
-      if (baton) {
-        const b = baton;
-        baton = undefined;
-        try {
-          await fetch(endpoint, {
-            method: "POST",
-            headers: {
-              "content-type": "application/json",
-              authorization: "Bearer " + token,
-            },
-            body: JSON.stringify({ baton: b, requests: [{ type: "close" }] }),
-          });
-        } catch {
-          // Do not mask primary errors during cleanup.
+      await enqueue(async () => {
+        if (baton) {
+          const b = baton;
+          baton = undefined;
+          inTransaction = false;
+          activeTxId = undefined;
+          try {
+            await fetch(endpoint, {
+              method: "POST",
+              headers: {
+                "content-type": "application/json",
+                authorization: "Bearer " + token,
+              },
+              body: JSON.stringify({ baton: b, requests: [{ type: "close" }] }),
+            });
+          } catch {
+            // Do not mask primary errors during cleanup.
+          }
         }
-      }
+      });
     },
   };
   return adapter;

@@ -24,3 +24,9 @@
 - **Fix:** Save/restore `budget.stopped` around the `ROLLBACK` charge so the real cost is recorded truthfully while keeping the budget halted for future ordinary work.
 - **Additional win:** Enforcing exact UTF-8 serialized `/v2/pipeline` byte length (not JS UTF-16 `.length`) accurately handles multibyte emojis/Unicode and JSON protocol overhead.
 
+## Entry 6 — 2026-12-28 — Phase R3C: Monotonic Latches, FIFO Queues & Typed Recovery Allowlists
+- **Lesson 1 (Reader Concurrency):** A monotonic `unknownFailure` latch (`false -> true` only) plus `inFlight`/`pending` settlement tracking ensures overlapping successes never hide earlier unknown-counter failures and `queueSettledOriginUsage` always reports the final settled state (`complete | partial | unknown`).
+- **Lesson 2 (FIFO Poisoning):** Serializing writer calls through a promise chain and rechecking `poisoned` immediately before dispatch stops already-queued ordinary operations before they touch the network.
+- **Lesson 3 (Typed Recovery Allowlist):** Replacing generic SQL escape hatches with fixed-SQL typed methods (`readControlState`, `recordAbortState`, `recordAwaitingConfirmation`, `rollback`) prevents arbitrary SQL from slipping past a poisoned writer.
+
+

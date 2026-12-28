@@ -43,7 +43,7 @@
 | DB | `DBOPT-05` bounded transactional batching (25 / 1 MB) | YES | YES | NO | N/A | NO | Phase R3B (`tests/dbopt05Batching.test.ts`); not prod verified |
 | DB | `DBOPT-06` incremental pipeline simulation & fault tests | MISSING | NO | NO | N/A | NO | Lost post-`688a58b` |
 | DB | `DBOPT-08` origin auth, canonical cache keys, circuit breaker | PARTIAL | NO | NO | N/A | NO | Partial `allowedOrigins.ts` only |
-| DB | `DBOPT-09/10/11` unknown-counter & settled usage safety | MISSING | NO | NO | N/A | NO | Spec recovered in `docs/RECOVERY-PLAN.md` |
+| DB | `DBOPT-09/10/11` unknown-counter & settled usage safety | YES | YES | NO | N/A | NO | Phase R3C (`tests/dbopt09UsageConcurrency.test.ts`); not prod verified |
 | DB | `DBOPT-12` action-name digits & revised budgets | MISSING | NO | NO | N/A | NO | Pending migration `202612110001_usage_action_digits.sql` |
 | DB | `DBOPT-13` append-only recovery auth & atomic transitions | MISSING | NO | NO | N/A | NO | Pending migrations `202612120001`, `202612120002` |
 | Edge | Cloudflare Worker (`wrangler.jsonc` + Static Assets) | MISSING | NO | HIST | NO | NO | Lost post-`688a58b`; staging URL unverified |

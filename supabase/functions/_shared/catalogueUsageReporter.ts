@@ -1,10 +1,36 @@
+export type MeasurementState = "complete" | "partial" | "unknown";
+
 export type OriginUsage = {
   requestId: string;
   at: string;
   action: string;
   rowsRead: number;
-  measurement?: string;
+  measurement?: MeasurementState | string;
 };
+
+export type SettleableReader = {
+  waitForSettled: (timeoutMs?: number) => Promise<{
+    settled: boolean;
+    inFlight: number;
+    measurementKnown: boolean;
+    measurementStatus: MeasurementState;
+    knownRowsRead: number;
+  }>;
+};
+
+const MAX_SEEN_REQUEST_IDS = 2000;
+const seenRequestIds = new Set<string>();
+
+function markRequestReported(requestId: string, dedupeSet: Set<string>): boolean {
+  if (dedupeSet.has(requestId)) return false;
+  if (dedupeSet.size >= MAX_SEEN_REQUEST_IDS) {
+    const oldest = dedupeSet.values().next().value;
+    if (oldest !== undefined) dedupeSet.delete(oldest);
+  }
+  dedupeSet.add(requestId);
+  return true;
+}
+
 /** Retry the same id: the durable receiver deduplicates it before counting. */
 export async function reportOriginUsage(
   event: OriginUsage,
@@ -47,11 +73,13 @@ export async function reportOriginUsage(
       requestId: event.requestId,
       action: event.action,
       knownRowsRead: event.rowsRead,
+      measurement: event.measurement ?? "unknown",
       requiresReconciliation: true,
     }),
   );
   return false;
 }
+
 export function queueOriginUsage(
   event: OriginUsage,
   env: { get: (k: string) => string | undefined },
@@ -60,4 +88,65 @@ export function queueOriginUsage(
   const runtime = (globalThis as any).EdgeRuntime;
   if (runtime?.waitUntil) runtime.waitUntil(task);
   else return task;
+}
+
+/**
+ * Waits for all tracked reader operations to settle (bounded by timeoutMs),
+ * takes the final monotonic measurement snapshot, deduplicates by requestId,
+ * and reports usage via EdgeRuntime.waitUntil (or returns the promise in Node).
+ */
+export function queueSettledOriginUsage(
+  opts: {
+    requestId: string;
+    action: string;
+    reader: SettleableReader;
+    env: { get: (k: string) => string | undefined };
+    timeoutMs?: number | undefined;
+    fetcher?: typeof fetch | undefined;
+    dedupeSet?: Set<string> | undefined;
+    at?: string | undefined;
+  },
+): Promise<boolean> | void {
+  const dedupe = opts.dedupeSet ?? seenRequestIds;
+  if (!markRequestReported(opts.requestId, dedupe)) {
+    return;
+  }
+  const task = (async () => {
+    try {
+      const settled = await opts.reader.waitForSettled(opts.timeoutMs ?? 5000);
+      const measurement: MeasurementState = !settled.settled
+        ? settled.knownRowsRead > 0
+          ? "partial"
+          : "unknown"
+        : settled.measurementStatus;
+      return await reportOriginUsage(
+        {
+          requestId: opts.requestId,
+          at: opts.at ?? new Date().toISOString(),
+          action: opts.action,
+          rowsRead: settled.knownRowsRead,
+          measurement,
+        },
+        opts.env,
+        opts.fetcher,
+      );
+    } catch {
+      console.error(
+        JSON.stringify({
+          event: "usage_settlement_failed",
+          requestId: opts.requestId,
+          action: opts.action,
+          measurement: "unknown",
+          requiresReconciliation: true,
+        }),
+      );
+      return false;
+    }
+  })();
+  const runtime = (globalThis as any).EdgeRuntime;
+  if (runtime?.waitUntil) {
+    runtime.waitUntil(task);
+    return;
+  }
+  return task;
 }
