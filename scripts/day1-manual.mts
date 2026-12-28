@@ -11,6 +11,12 @@ import {
   Day1Budget,
   guardedWriter,
 } from "../supabase/functions/_shared/catalogueRunBudget.ts";
+import {
+  MAX_ELIGIBLE_PUBLIC_JOBS,
+  assertFreshnessWindow,
+  computeExpectedEligibleSet,
+  verifyExactEligibilitySet,
+} from "../supabase/functions/_shared/day1Eligibility.ts";
 const root =
     process.env.CAREERRADAR_ROOT ?? "C:/Users/preet/OneDrive/Desktop/startupss",
   out =
@@ -487,12 +493,56 @@ try {
     engine.finalizeIncremental(db),
   );
   log.eligibleTotal = finalized.eligibleJobs;
+  const runClock = new Date().toISOString();
+  const mirrorJobs = mirror
+    .prepare("SELECT id, record_json FROM public_jobs")
+    .all() as Array<{ id: string; record_json: string }>;
+  const actualRows = mirrorJobs.map((row) => {
+    const rec = JSON.parse(row.record_json);
+    return { id: String(row.id), lastCheckedAt: rec.last_checked_at as string };
+  });
+  const freshnessCheck = assertFreshnessWindow(actualRows, runClock);
+  if (freshnessCheck.staleIds.length || freshnessCheck.invalidIds.length) {
+    throw Error("PUBLIC_FRESHNESS_CHECK_FAILED");
+  }
+  const existingForEligibility = (input.existingPublicJobs ?? []).map(
+    (j: any) => ({
+      id: String(j.id),
+      sourceId: String(j.source_id),
+      sourceJobId: String(j.source_job_id),
+      status: String(j.status ?? "OPEN"),
+      missingChecks: Number(j.missing_checks ?? 0),
+      lastCheckedAt: j.last_checked_at,
+    }),
+  );
+  const expectedEligibility = computeExpectedEligibleSet({
+    existingJobs: existingForEligibility,
+    incomingBoards: input.sources.map((s: any) => ({
+      sourceId: s.source.id,
+      checkedAt: s.checkedAt,
+      complete: true,
+      jobs: s.jobs.map((j: any) => ({
+        id: String(j.id ?? `${s.source.id}:${j.source_job_id}`),
+        sourceJobId: String(j.source_job_id),
+      })),
+    })),
+    approvedSourceIds: DAY1.map((s) => s.id),
+    now: runClock,
+    maxEligible: MAX_ELIGIBLE_PUBLIC_JOBS,
+  });
+  const setCheck = verifyExactEligibilitySet(
+    expectedEligibility.expectedIds,
+    actualRows.map((r) => r.id),
+    MAX_ELIGIBLE_PUBLIC_JOBS,
+  );
   if (
-    log.eligibleTotal !==
-      21 + input.sources.reduce((n: number, s: any) => n + s.jobs.length, 0) ||
-    log.eligibleTotal > 5000
-  )
-    throw Error("ELIGIBLE_TOTAL_MISMATCH");
+    log.eligibleTotal !== actualRows.length ||
+    log.eligibleTotal > MAX_ELIGIBLE_PUBLIC_JOBS ||
+    !setCheck.ok
+  ) {
+    log.eligibilityDiff = setCheck;
+    throw Error("ELIGIBLE_ID_SET_MISMATCH");
+  }
   mirror.exec("COMMIT");
   // Preserve the exact raw changes privately, without rereading historical jobs.
   const rawDelta = trace.filter((s) =>
@@ -624,9 +674,9 @@ try {
   };
   if (!verify.ok || page.total !== log.eligibleTotal)
     throw Error("PUBLIC_VERIFICATION_FAILED");
-  await critical({
-    sql: "UPDATE catalogue_day1_control SET kill_switch=1,status='awaiting_first_run_confirmation',log_json=? WHERE id=1 AND run_id=?",
-    args: [JSON.stringify(log), runId],
+  await raw.recovery.recordAwaitingConfirmation({
+    runId,
+    logJson: JSON.stringify(log),
   });
   armed = false;
   await usage(runId + "-database", raw.rowsRead, raw.measurementKnown);
@@ -684,7 +734,8 @@ try {
     }),
   );
 } catch (error: any) {
-  log.status = "aborted";
+  // Never report a post-commit failure as a clean pre-commit rollback.
+  log.status = log.committed ? "committed_incomplete" : "aborted";
   log.providerFailure = raw.lastFailure;
   log.measuredTotalIsLowerBound = !raw.measurementKnown;
   log.errors.push(
@@ -692,20 +743,22 @@ try {
       ? error.message
       : "MANUAL_RUN_FAILED",
   );
-  if (outer) {
+  if (outer && !log.committed) {
     try {
-      await critical("ROLLBACK");
-      log.rolledBack = true;
+      await raw.recovery.rollback();
+      log.rolledBack = raw.lastRollbackStatus === "confirmed";
+      if (!log.rolledBack) log.rollbackNeedsVerification = true;
     } catch {
+      log.rolledBack = false;
       log.rollbackNeedsVerification = true;
     }
     outer = false;
   }
   try {
-    if (controlReady)
-      await critical({
-        sql: "UPDATE catalogue_day1_control SET kill_switch=1,status='aborted',log_json=? WHERE id=1 AND run_id=?",
-        args: [JSON.stringify(log), runId],
+    if (controlReady && !raw.inTransaction)
+      await raw.recovery.recordAbortState({
+        runId,
+        logJson: JSON.stringify(log),
       });
   } catch {
     log.killPersistFailed = true;

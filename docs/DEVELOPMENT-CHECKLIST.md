@@ -41,7 +41,7 @@
 | Backup | R2 single-snapshot archive (685.82 MB, 272k jobs) | YES | YES | HIST | N/A | HIST | `archive-verification.json` (historical 2026-12-04) |
 | DB | Incremental collection & run budget core | YES | YES | UNVERIFIED | N/A | BLOCKED | Surviving baseline; Day 1 aborted |
 | DB | `DBOPT-05` bounded transactional batching (25 / 1 MB) | YES | YES | NO | N/A | NO | Phase R3B (`tests/dbopt05Batching.test.ts`); not prod verified |
-| DB | `DBOPT-06` incremental pipeline simulation & fault tests | MISSING | NO | NO | N/A | NO | Lost post-`688a58b` |
+| DB | `DBOPT-06` incremental pipeline simulation & fault tests | YES | YES | NO | N/A | NO | Phase R3D (`day1Eligibility.ts`, `tests/dbopt06Simulation.test.ts`); not prod verified |
 | DB | `DBOPT-08` origin auth, canonical cache keys, circuit breaker | PARTIAL | NO | NO | N/A | NO | Partial `allowedOrigins.ts` only |
 | DB | `DBOPT-09/10/11` unknown-counter & settled usage safety | YES | YES | NO | N/A | NO | Phase R3C (`tests/dbopt09UsageConcurrency.test.ts`); not prod verified |
 | DB | `DBOPT-12` action-name digits & revised budgets | MISSING | NO | NO | N/A | NO | Pending migration `202612110001_usage_action_digits.sql` |

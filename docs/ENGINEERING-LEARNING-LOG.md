@@ -29,4 +29,9 @@
 - **Lesson 2 (FIFO Poisoning):** Serializing writer calls through a promise chain and rechecking `poisoned` immediately before dispatch stops already-queued ordinary operations before they touch the network.
 - **Lesson 3 (Typed Recovery Allowlist):** Replacing generic SQL escape hatches with fixed-SQL typed methods (`readControlState`, `recordAbortState`, `recordAwaitingConfirmation`, `rollback`) prevents arbitrary SQL from slipping past a poisoned writer.
 
+## Entry 7 — 2026-12-28 — Phase R3D: Dynamic Eligibility Sets & Post-Commit Truthfulness
+- **Lesson 1 (Exact ID Sets vs. Counts):** Checking `eligibleTotal === 21 + incoming` hides swaps where the count matches but the actual job IDs are wrong. Dynamic exact set comparison catches missing IDs, unexpected IDs, duplicates, and stale roles immediately.
+- **Lesson 2 (Post-Commit Failure Semantics):** Once `COMMIT` succeeds, a subsequent backup or cache-purge failure MUST be recorded as `committed_incomplete`, never as a clean pre-commit rollback.
+
+
 
