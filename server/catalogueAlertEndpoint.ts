@@ -98,7 +98,7 @@ export function createCatalogueAlertEndpoint(
       s.topEndpoints.length > 3 ||
       s.topEndpoints.some(
         (e) =>
-          !/^[a-z_/-]{1,80}$/.test(e.endpoint) ||
+          !/^[a-z0-9_/-]{1,80}$/.test(e.endpoint) ||
           !Number.isSafeInteger(e.rowsRead) ||
           e.rowsRead < 0,
       )

@@ -158,7 +158,7 @@ function createCatalogueAlertEndpoint(options = {}) {
       return fail(410, "USE_WIRED_USAGE_LEDGER");
     const s = data.summary, cap = Number(process.env.TURSO_MONTHLY_READ_CAP ?? 5e8);
     if (!s || !/^\d{4}-\d{2}$/.test(s.month) || s.cap !== cap || !Number.isSafeInteger(s.rowsRead) || s.rowsRead < 0 || !Array.isArray(s.topEndpoints) || s.topEndpoints.length > 3 || s.topEndpoints.some(
-      (e) => !/^[a-z_/-]{1,80}$/.test(e.endpoint) || !Number.isSafeInteger(e.rowsRead) || e.rowsRead < 0
+      (e) => !/^[a-z0-9_/-]{1,80}$/.test(e.endpoint) || !Number.isSafeInteger(e.rowsRead) || e.rowsRead < 0
     ))
       return fail(400, "INVALID_SUMMARY");
     s.percentage = 100 * s.rowsRead / s.cap;

@@ -9,7 +9,10 @@ export type OriginUsage = {
 };
 
 export type SettleableReader = {
-  waitForSettled: (timeoutMs?: number) => Promise<{
+  waitForSettled: (
+    timeoutMs?: number,
+    options?: { seal?: boolean | undefined },
+  ) => Promise<{
     settled: boolean;
     inFlight: number;
     measurementKnown: boolean;
@@ -113,7 +116,9 @@ export function queueSettledOriginUsage(
   }
   const task = (async () => {
     try {
-      const settled = await opts.reader.waitForSettled(opts.timeoutMs ?? 5000);
+      const settled = await opts.reader.waitForSettled(opts.timeoutMs ?? 5000, {
+        seal: true,
+      });
       const measurement: MeasurementState = !settled.settled
         ? settled.knownRowsRead > 0
           ? "partial"

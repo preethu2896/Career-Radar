@@ -34,6 +34,7 @@ export function meteredCatalogueReader(
 
   // Monotonic latch: once true, never resets back to false.
   let unknownFailure = false;
+  let sealed = false;
   let inFlight = 0;
   const pending = new Set<Promise<void>>();
   const statementMs: number[] = [];
@@ -55,6 +56,12 @@ export function meteredCatalogueReader(
     },
     get unknownFailure() {
       return unknownFailure;
+    },
+    get sealed() {
+      return sealed;
+    },
+    seal() {
+      sealed = true;
     },
     get measurementKnown() {
       return !unknownFailure;
@@ -80,7 +87,11 @@ export function meteredCatalogueReader(
     get statements() {
       return statements;
     },
-    async waitForSettled(timeoutMs = 5000): Promise<SettledReaderState> {
+    async waitForSettled(
+      timeoutMs = 5000,
+      settleOptions: { seal?: boolean | undefined } = {},
+    ): Promise<SettledReaderState> {
+      if (settleOptions.seal) sealed = true;
       const deadline = Date.now() + Math.max(0, timeoutMs);
       while (pending.size > 0) {
         const remaining = deadline - Date.now();
@@ -126,6 +137,9 @@ export function meteredCatalogueReader(
       statement: string | { sql: string; args?: any[] },
       execOptions: { signal?: AbortSignal | undefined } = {},
     ) {
+      if (sealed) {
+        throw Error("READER_SEALED");
+      }
       const s = typeof statement === "string" ? { sql: statement } : statement;
       if (!/^\s*(SELECT|WITH|EXPLAIN)\b/i.test(s.sql))
         throw Error("READ_ONLY_TRANSPORT");

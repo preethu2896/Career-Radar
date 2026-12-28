@@ -97,7 +97,7 @@ async function recordUsage(event, env = process.env, fetcher = fetch) {
   const month = event.at.slice(0, 7), baseline = month === env.TURSO_READ_BASELINE_MONTH ? Number(env.TURSO_READ_BASELINE ?? 0) : 0;
   if (!env.TURSO_READ_BASELINE_MONTH || !Number.isSafeInteger(baseline) || baseline < 0)
     throw Error("USAGE_BASELINE_REQUIRED");
-  const action = /^[a-z_/-]{1,80}$/.test(event.action) ? event.action : "other";
+  const action = /^[a-z0-9_/-]{1,80}$/.test(event.action) ? event.action : "other";
   let response;
   try {
     response = await fetcher(url, {

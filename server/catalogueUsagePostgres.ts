@@ -39,7 +39,7 @@ export async function recordUsage(
     baseline < 0
   )
     throw Error("USAGE_BASELINE_REQUIRED");
-  const action = /^[a-z_/-]{1,80}$/.test(event.action) ? event.action : "other";
+  const action = /^[a-z0-9_/-]{1,80}$/.test(event.action) ? event.action : "other";
   let response: Response;
   try {
     response = await fetcher(url, {

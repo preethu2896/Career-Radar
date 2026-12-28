@@ -33,5 +33,11 @@
 - **Lesson 1 (Exact ID Sets vs. Counts):** Checking `eligibleTotal === 21 + incoming` hides swaps where the count matches but the actual job IDs are wrong. Dynamic exact set comparison catches missing IDs, unexpected IDs, duplicates, and stale roles immediately.
 - **Lesson 2 (Post-Commit Failure Semantics):** Once `COMMIT` succeeds, a subsequent backup or cache-purge failure MUST be recorded as `committed_incomplete`, never as a clean pre-commit rollback.
 
+## Entry 8 — 2026-12-28 — Phase R3E: DBOPT-12 Action Regex, Additive Migrations & ON CONFLICT Limits
+- **Lesson 1 (Shared Regex Drift):** The digit-rejecting regex `^[a-z_/-]{1,80}$` existed in three places (`catalogueUsagePostgres.ts`, `catalogueAlertEndpoint.ts`, and `202612030001_catalogue_usage_ledger.sql`). Always test TypeScript and SQL contracts together.
+- **Lesson 2 (`ON CONFLICT DO NOTHING` Limit):** A partial first report (`partial=true`) followed by a complete report (`partial=false`) with the same `request_id` raises `USAGE_ID_CONFLICT` — idempotent insert-only ledgers cannot reconcile incomplete first reports without explicit schema changes.
+- **Lesson 3 (Reader Sealing):** Calling `reader.seal()` when `waitForSettled()` starts prevents late queries from silently executing after the final usage snapshot is taken.
+
+
 
 

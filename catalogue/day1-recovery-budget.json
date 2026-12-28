@@ -1,0 +1,54 @@
+{
+  "schema": "day1-recovery-budget-v1",
+  "status": "PROPOSED_DISABLED_NOT_AUTHORIZED",
+  "authorizationEnabled": false,
+  "scheduleApproved": false,
+  "day2Approved": false,
+  "note": "Internal safety ceilings only, NOT actual consumption estimates or billing guarantees. Preserves original catalogue/day1-approval.json untouched. Full append-only authorization deferred to R3F (DBOPT-13).",
+  "sources": {
+    "69ad198e-39cc-4d97-be89-5fb94233c997": {
+      "name": "Meesho",
+      "provider": "LEVER",
+      "reads": 6500,
+      "writes": 9000
+    },
+    "e367c903-b665-4ada-8f4e-d8e3906d23a0": {
+      "name": "InMobi",
+      "provider": "GREENHOUSE",
+      "reads": 7000,
+      "writes": 9500
+    },
+    "812e70f2-f8e9-42fa-9200-1c73fa5c8c38": {
+      "name": "Sarvam AI",
+      "provider": "ASHBY",
+      "reads": 7500,
+      "writes": 9500
+    }
+  },
+  "shared": {
+    "reads": 2000,
+    "writes": 500,
+    "ordinaryAvailableReads": 1970,
+    "ordinaryAvailableWrites": 460,
+    "emergencyReserveReads": 30,
+    "emergencyReserveWrites": 40
+  },
+  "runnerSubtotal": {
+    "reads": 23000,
+    "writes": 28500
+  },
+  "preflightReadOnly": {
+    "reads": 2000,
+    "writes": 0
+  },
+  "overallProposedCeiling": {
+    "reads": 25000,
+    "writes": 28500
+  },
+  "batchLimits": {
+    "maxStatements": 25,
+    "maxBytes": 1000000,
+    "readReservationFloor": 1200,
+    "writeReservationFloor": 4000
+  }
+}
