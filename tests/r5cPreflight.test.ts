@@ -65,16 +65,19 @@ function makeFixture() {
 }
 
 describe("Phase R5C Preflight Safety Gates", () => {
-  it("enforces mandatory usage evidence on Vercel preview/production even when flag is explicitly false", async () => {
+  it("enforces mandatory usage evidence on Vercel even when VERCEL_ENV is missing, malformed, or flag is false", async () => {
+    const prevNodeEnv = process.env.NODE_ENV;
     const prevEnv = process.env.VERCEL_ENV;
     const prevFlag = process.env.CAREERRADAR_REQUIRE_USAGE_EVIDENCE;
     const prevUrl = process.env.VITE_PUBLIC_CATALOGUE_URL;
     process.env.VITE_PUBLIC_CATALOGUE_URL = "https://mock.supabase.co/functions/v1/catalogue";
     process.env.CAREERRADAR_REQUIRE_USAGE_EVIDENCE = "false";
+    process.env.NODE_ENV = "production";
 
     try {
-      for (const vercelEnv of ["preview", "production"]) {
-        process.env.VERCEL_ENV = vercelEnv;
+      for (const vercelEnv of [undefined, "prod-typo", "preview", "production"]) {
+        if (vercelEnv === undefined) delete process.env.VERCEL_ENV;
+        else process.env.VERCEL_ENV = vercelEnv;
         const fetcher = vi.fn(async () => new Response("{}", { status: 200 }));
         const proxy = createCatalogueProxy({ fetcher: fetcher as typeof fetch });
         const { req, res, resHeaders, getBody } = makeNodeReqRes("/api/catalogue?action=jobs");
@@ -86,6 +89,8 @@ describe("Phase R5C Preflight Safety Gates", () => {
         expect(fetcher).not.toHaveBeenCalled();
       }
     } finally {
+      if (prevNodeEnv === undefined) delete process.env.NODE_ENV;
+      else process.env.NODE_ENV = prevNodeEnv;
       if (prevEnv === undefined) delete process.env.VERCEL_ENV;
       else process.env.VERCEL_ENV = prevEnv;
       if (prevFlag === undefined) delete process.env.CAREERRADAR_REQUIRE_USAGE_EVIDENCE;
@@ -95,15 +100,15 @@ describe("Phase R5C Preflight Safety Gates", () => {
     }
   });
 
-  it("cannot bypass mandatory usage evidence in Worker staging/production via CAREERRADAR_REQUIRE_USAGE_EVIDENCE=false", async () => {
+  it("cannot bypass mandatory usage evidence in Worker via missing, malformed, or false env vars", async () => {
     const worker = createCloudflareWorker({
       gatewayDeps: { fetcher: vi.fn(async () => new Response("{}", { status: 200 })) },
     });
-    for (const cfEnv of ["staging", "production"] as const) {
+    for (const cfEnv of [undefined, "prod-typo" as any, "staging" as const, "production" as const]) {
       const env: WorkerEnv = {
         ASSETS: { fetch: vi.fn(async () => new Response("nf", { status: 404 })) as typeof fetch },
         VITE_PUBLIC_CATALOGUE_URL: "https://mock.supabase.co/functions/v1/catalogue",
-        CAREERRADAR_CF_ENV: cfEnv,
+        ...(cfEnv !== undefined ? { CAREERRADAR_CF_ENV: cfEnv } : {}),
         CAREERRADAR_REQUIRE_USAGE_EVIDENCE: "false",
       };
       const res = await worker.fetch(new Request("https://x.test/api/catalogue?action=jobs"), env);

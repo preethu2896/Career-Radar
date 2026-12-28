@@ -395,6 +395,7 @@ describe("Phase R5A — Lightweight Edge MCP, OAuth Discovery, Body Limits & Int
     const worker = createCloudflareWorker({
       gatewayDeps: {
         fetcher: vi.fn(async () => new Response("down", { status: 503 })),
+        requireUsageEvidence: false,
         now: () => BASE_NOW,
       },
     });

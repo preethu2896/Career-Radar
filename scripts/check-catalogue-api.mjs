@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { createCatalogueProxy } from "../api/catalogue.mjs";
 const handler = createCatalogueProxy({
   localCache: true,
+  requireUsageEvidence: false,
   fallback: async () => {
     throw Error("BUNDLE_CHECK_NO_SNAPSHOT");
   },
@@ -70,6 +71,7 @@ try {
   const recovered = response();
   const withFallback = createCatalogueProxy({
     localCache: true,
+    requireUsageEvidence: false,
     fallback: async () => ({
       rows: [{ id: "snapshot-job", status: "OPEN" }],
       total: 1,

@@ -816,7 +816,7 @@ function createCatalogueProxy(options = {}) {
   if (options.requireOriginSecret !== void 0) {
     gatewayDeps.requireOriginSecret = options.requireOriginSecret;
   }
-  gatewayDeps.requireUsageEvidence = options.requireUsageEvidence ?? (process.env.VERCEL_ENV === "production" || process.env.VERCEL_ENV === "preview" || process.env.CAREERRADAR_REQUIRE_USAGE_EVIDENCE === "true");
+  gatewayDeps.requireUsageEvidence = options.requireUsageEvidence ?? process.env.NODE_ENV !== "test";
   const handle = createCatalogueGateway(gatewayDeps);
   return async function handler(req, res) {
     var _a, _b, _c;

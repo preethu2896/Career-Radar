@@ -121,7 +121,11 @@ describe("Phase R5B — Dependency-Free Edge MCP Execution via Real Cloudflare W
 
     const worker = createCloudflareWorker({
       assistantStore: makeStore(),
-      gatewayDeps: { fetcher: upstreamFetcher as typeof fetch, now: () => BASE_NOW },
+      gatewayDeps: {
+        fetcher: upstreamFetcher as typeof fetch,
+        requireUsageEvidence: false,
+        now: () => BASE_NOW,
+      },
     });
     const env: WorkerEnv = {
       ASSETS: { fetch: vi.fn(async () => new Response("nf", { status: 404 })) as typeof fetch },
@@ -315,6 +319,7 @@ describe("Phase R5B — Dependency-Free Edge MCP Execution via Real Cloudflare W
       assistantStore: makeStore(),
       gatewayDeps: {
         fetcher: vi.fn(async () => new Response("origin down", { status: 503 })),
+        requireUsageEvidence: false,
         now: () => BASE_NOW,
       },
     });

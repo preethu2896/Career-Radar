@@ -178,11 +178,11 @@ export function createCloudflareWorker(
       boundGateway = undefined;
     }
 
+    // Always fail closed in real Worker deployments: missing, malformed, or
+    // CAREERRADAR_REQUIRE_USAGE_EVIDENCE="false" env vars cannot disable mandatory
+    // usage evidence. Only explicit code-level injection in isolated tests opts out.
     const requireUsageEvidence =
-      options.gatewayDeps?.requireUsageEvidence ??
-      (env.CAREERRADAR_REQUIRE_USAGE_EVIDENCE === "true" ||
-        env.CAREERRADAR_CF_ENV === "staging" ||
-        env.CAREERRADAR_CF_ENV === "production");
+      options.gatewayDeps?.requireUsageEvidence ?? true;
 
     if (boundRequireEvidence !== requireUsageEvidence) {
       boundRequireEvidence = requireUsageEvidence;

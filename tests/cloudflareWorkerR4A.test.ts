@@ -123,7 +123,7 @@ describe("Phase R4A gateway security integration (origin auth, rate limit, break
       ),
     );
     const worker = createCloudflareWorker({
-      gatewayDeps: { fetcher: originFetch, requireOriginSecret: true },
+      gatewayDeps: { fetcher: originFetch, requireOriginSecret: true, requireUsageEvidence: false },
     });
 
     const missing = await worker.fetch(
@@ -156,7 +156,7 @@ describe("Phase R4A gateway security integration (origin auth, rate limit, break
     );
     const limiter = new BoundedOriginRateLimiter(1, 60_000, 10);
     const worker = createCloudflareWorker({
-      gatewayDeps: { fetcher: originFetch, rateLimiter: limiter, localCache: true },
+      gatewayDeps: { fetcher: originFetch, rateLimiter: limiter, localCache: true, requireUsageEvidence: false },
     });
     const env = baseEnv();
 
@@ -232,6 +232,7 @@ describe("Phase R4A gateway security integration (origin auth, rate limit, break
     const withFallback = createCloudflareWorker({
       gatewayDeps: {
         fetcher: failingFetch,
+        requireUsageEvidence: false,
         fallback: async () => ({
           rows: [{ id: "snap-1", status: "OPEN", application_url: "https://secret.example" }],
           total: 1,
@@ -247,7 +248,7 @@ describe("Phase R4A gateway security integration (origin auth, rate limit, break
     expect((await fbRes.json()).rows[0].application_url).toBeNull();
 
     const noFallback = createCloudflareWorker({
-      gatewayDeps: { fetcher: failingFetch },
+      gatewayDeps: { fetcher: failingFetch, requireUsageEvidence: false },
     });
     const downRes = await noFallback.fetch(
       new Request("https://careerradar.example/api/catalogue?action=jobs"),
