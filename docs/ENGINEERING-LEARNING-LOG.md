@@ -121,6 +121,10 @@
 - **Lesson 2 (Audit Cross-Month Rollover Conditions Early):** `validateRecoveryUsageEvidence()` checks `HISTORICAL_PARTIAL_REQUEST_ID` inside `expectedMonth`. Under Option C2 (January 2027), historical Dec 4 evidence lives in `2026-12`, not `2027-01` — separating `historicalEvidenceMonth` from `currentBillingMonth` prevents a guaranteed Jan 1 preflight rejection.
 - **Lesson 3 (Wrap Manual Migration Runs in `BEGIN; ... COMMIT;`):** None of the 3 pending `.sql` files include explicit transaction wrappers; PostgreSQL supports transactional DDL for `CREATE OR REPLACE FUNCTION`, `CREATE ROLE`, `GRANT`, `REVOKE`, and `NOTIFY pgrst`, so wrapping each migration makes partial failures impossible.
 
+## Entry 26 — 2026-12-29 — R6B-PRECHECK Owner Confirmation: DDL Rollback vs. Independent Data Backups
+- **Lesson:** When a migration only replaces a function, adds a read-only RPC, and creates unused `NOLOGIN NOINHERIT` roles, **DDL rollback** is completely achievable on free-tier Postgres without paid PITR/backups by keeping the exact pre-migration `pg_get_functiondef` output and using `BEGIN; ... COMMIT;`. That does **not** substitute for an independent data backup — keep backup retention explicitly labeled `NOT VERIFIED` and track retention deadlines (`2027-02-01` auto-prune).
+
+
 
 
 

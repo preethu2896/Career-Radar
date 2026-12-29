@@ -239,16 +239,22 @@ Must be completed **before `2027-02-01`** (auto-prune in `record_catalogue_usage
 4. Keep the historical `2026-12` rows untouched in Supabase (never delete or reset `incomplete=true` or relabel `action='other'`).
 
 ### 6.9 Phase R6B-PRECHECK — Closure & Migration Approval Readiness (2026-12-29, Docs Only)
-- **Verdict:** **`BLOCKED` (2 narrow owner confirmations remaining; zero technical code blockers).**
+- **Verdict:** **`READY FOR OWNER APPROVAL`** (technical & security pre-checks passed; **independent private backup retention NOT verified — owner-accepted risk**; zero live migrations executed yet).
 - **Owner-verified live evidence consolidated (`fahvirvrmozvkanmuwnu`, zero mutations):**
-  - All 4 `catalogue_usage_*` tables exist; column defs, PKs, CHECK constraints, indexes, and both existing RPC bodies retrieved (raw DDL not pasted in chat, so parity is functionally consistent rather than byte-for-byte diffed here).
+  - All 4 `catalogue_usage_*` tables exist with **RLS enabled**.
+  - **Direct ACLs:** `PUBLIC` (`grantee = 0`), `anon`, and `authenticated` have **no grants**; `postgres` and `service_role` preserved.
+  - **Effective table privileges (12/12 rows expected):** `anon` and `authenticated` = `false` (`SELECT`/`INSERT`/`UPDATE`/`DELETE`); `service_role` = `true` for all four.
+  - Column defs, PKs, CHECK constraints, indexes, and both existing RPC bodies retrieved (raw DDL not pasted in chat).
   - `record_catalogue_usage` still uses old regex `^[a-z_/-]{1,80}$` (confirms `day1_manual` incompatibility); `ack_catalogue_usage_alert` exists (`SECURITY DEFINER`, `search_path = public, pg_temp`, `anon/auth=false`, `svc=true` from R6B-INSPECT).
   - `get_catalogue_usage_evidence` absent; 3 custom roles absent.
   - December 2026 ledger: **79 total rows** (`67` events + `1` monthly total + `10` endpoint totals + `1` alert claim), `8,695` recorded reads reconciled **exactly** against endpoint totals, `3,683` partial reads, `incomplete=true`.
-- **2 remaining confirmations required before executing migrations:**
-  1. Results of Queries **2, 3, 4, 5, and 10** (`rls_enabled = true` on all 4 tables, no unintended `pg_policies`, zero `PUBLIC` [`grantee = 0`] / `anon` / `authenticated` table or function privileges).
-  2. Confirmation that all 4 December export files (79 rows total) AND the retrieved `record_catalogue_usage` rollback DDL are durably saved privately outside Supabase (never committed to public GitHub).
-- **Turso independence:** Migrations `202612110001`, `202612120001`, `202612120002` touch zero Turso resources/quotas and **can safely run before January 1** once the 2 confirmations above pass.
+- **Owner backup decision & free-tier rollback assessment (NO paid upgrade required for DDL rollback):**
+  - **Independent private backup retention:** **NOT VERIFIED** (owner explicitly declined downloading an independent private copy at this stage and acknowledged the risk).
+  - **Free-tier Supabase caveat:** Free plan does not provide automated downloadable daily backups or Point-in-Time Recovery (PITR).
+  - **Safe DDL rollback established:** Migrations `202612110001`, `202612120001`, and `202612120002` do **not** alter, truncate, or delete any table rows. Rollback uses: (a) the previously retrieved `public.record_catalogue_usage` definition for `202612110001`, (b) `DROP FUNCTION IF EXISTS public.get_catalogue_usage_evidence(text, bigint, bigint, integer);` for `202612120001`, and (c) `REVOKE` + empty `pg_auth_members` check + `DROP ROLE` for `202612120002`. Wrap each migration and rollback inside `BEGIN; ... COMMIT;`.
+  - **Note on remaining unitemized detail:** `pg_policies` (Query 3) and function-level `PUBLIC` ACL via `aclexplode` (Query 10) were not itemized separately in chat, though pending migrations explicitly execute `REVOKE ALL ON FUNCTION ... FROM PUBLIC, anon, authenticated`.
+  - **Auto-prune reminder:** `2026-12` detail rows in `catalogue_usage_events` remain eligible for automatic pruning starting **`2027-02-01`**.
+- **Turso independence:** Migrations `202612110001`, `202612120001`, `202612120002` touch zero Turso resources/quotas and **can safely run before January 1** once explicitly approved by the owner.
 - **Transactional execution requirement:** Current `.sql` files omit explicit `BEGIN; ... COMMIT;`; wrap each migration individually inside `BEGIN; ... COMMIT;` when executing manually so function + ACL updates commit atomically (`202612110001` -> `202612120001` -> `202612120002`). **Never** blindly re-run `202612030001`.
 - **Production impact:** Zero changes to public browsing, Clerk auth, candidate profiles, resumes, 3-free-unlock tables, retired saving/tracking tables, or existing `catalogue_usage_*` rows. Brief catalog metadata lock during `CREATE OR REPLACE FUNCTION` on `record_catalogue_usage` (ms-scale).
 - **Remaining live-execution wiring for `day1RecoveryAdapter.ts` (post-migrations, Option C2 January):**
