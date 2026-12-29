@@ -46,11 +46,11 @@
 | DB | `DBOPT-09/10/11` unknown-counter & settled usage safety | YES | YES | NO | N/A | NO | Phase R3C (`tests/dbopt09UsageConcurrency.test.ts`); not prod verified |
 | DB | `DBOPT-12` action-name digits & revised budgets | YES | YES | NO | N/A | NO | Phase R3E (`202612110001_usage_action_digits.sql`, `day1-recovery-budget.json`); migration NOT applied live |
 | DB | `DBOPT-13` append-only recovery auth & atomic transitions | YES | YES | NO | N/A | NO | Phase R3F (`day1RecoveryControl.ts`, `202612120001`, `202612120002`); migrations NOT applied live |
-| Edge | Cloudflare Worker (`wrangler.jsonc` + Static Assets) | YES | YES | HIST | NO | NO | Phase R4C: R2 V2, breaker, and portable ops APIs wired (`tests/cloudflareRuntimeR4C.test.ts`); NOT deployed |
-| Edge | Sharded V2 R2 fallback catalogue | YES | YES | NO | NO | NO | Phase R4B/R4C: wired via `adaptCloudflareR2Bucket()` + duplicate-gen guard; isolated mocks only, NOT deployed |
-| Edge | Internal catalogue dispatch (no self-fetch) | YES | YES | NO | NO | NO | Phase R5A (`internalCatalogueDispatch.ts`, `tests/edgeMcpR5A.test.ts`); SSRF-proof, zero self-fetch |
-| MCP | Lightweight discovery & OAuth (no full SDK load) | YES | YES | NO | NO | NO | Phase R5A (`src/mcp/discovery.ts`, `src/mcp/oauthRouter.ts`, `server/assistantCore.ts`); zero SDK in Worker bundle |
-| MCP | Dependency-free edge MCP protocol | YES | YES | NO | NO | NO | Phase R5B (`edgeProtocol.ts`, `edgeErrors.ts`, `assistantEdgeProtocol.ts`, `tests/edgeMcpR5B.test.ts`); zero SDK/zod |
+| Edge | Cloudflare Worker (`wrangler.jsonc` + Static Assets) | YES | YES | YES | NO | NO | R5C-OPT: private `careerradar-staging` v`b2916775` (rollback `8b0ea182`, `bb2b0535`); prod bundle 18 zero-dep modules |
+| Edge | Sharded V2 R2 fallback catalogue | YES | YES | YES | NO | NO | R5C-OPT: `r5c-staging/` prefix (104 objs, 17,568 B); cold list `4/5/9 ms`, cold job `4/5/6 ms` CPU; 502 pre-existing objs untouched |
+| Edge | Internal catalogue dispatch (no self-fetch) | YES | YES | YES | NO | NO | R5C-OPT: `internalInvocationsDelta` verified, `externalFetchCount = 0` across all hosted invocations |
+| MCP | Lightweight discovery & OAuth (no full SDK load) | YES | YES | YES | NO | NO | R5C-OPT: discovery `0/0/0 ms` CPU, `intDelta = 0`; invalid/expired/revoked tokens all 401 + `www-authenticate` |
+| MCP | Dependency-free edge MCP protocol | YES | YES | YES | NO | NO | R5C-OPT: official `@modelcontextprotocol/client@2.4.0` populated search (47 total, 5+5 disjoint, redacted, `<= 9 ms` CPU) |
 | Security | IPv4/IPv6 `/64` normalization & bounded rate limit | YES | YES | NO | NO | NO | Phase R3G/R4A/R5A (`BoundedOriginRateLimiter`, 2,048 max, expiry-first, fail closed) |
 | Security | Streaming body limits (64 KiB MCP / 16 KiB OAuth) | YES | YES | NO | NO | NO | Phase R5A (`src/mcp/bodyLimit.ts`); cancels oversized streams mid-read, fatal UTF-8, prototype guard |
 | Security | GitHub privacy & `main` branch protection | BLOCKED | NO | N/A | N/A | NO | Repo public, `main` unprotected, Dependabot off |

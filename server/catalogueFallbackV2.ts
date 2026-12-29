@@ -216,12 +216,17 @@ function fromBase64Url(input: string): Uint8Array {
   return out;
 }
 
+const HEX_LUT = Array.from({ length: 256 }, (_, i) => i.toString(16).padStart(2, "0"));
+
 export async function sha256Hex(bytes: Uint8Array): Promise<string> {
-  const copy = new Uint8Array(bytes);
-  const digest = await crypto.subtle.digest("SHA-256", copy);
-  return [...new Uint8Array(digest)]
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
+  const input =
+    bytes.byteOffset === 0 && bytes.byteLength === bytes.buffer.byteLength
+      ? (bytes as Uint8Array<ArrayBuffer>)
+      : new Uint8Array(bytes);
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", input));
+  let hex = "";
+  for (let i = 0; i < digest.length; i++) hex += HEX_LUT[digest[i]!]!;
+  return hex;
 }
 
 export function deterministicBucket(value: string, bucketCount: number): number {
@@ -292,11 +297,20 @@ export async function gunzipBounded(
       503,
     );
   }
-  const copy = new Uint8Array(compressed);
   try {
-    const decompressedStream = new Blob([copy])
-      .stream()
-      .pipeThrough(new DecompressionStream("gzip"));
+    const input =
+      compressed.byteOffset === 0 && compressed.byteLength === compressed.buffer.byteLength
+        ? (compressed as Uint8Array<ArrayBuffer>)
+        : new Uint8Array(compressed);
+    const source = new ReadableStream<BufferSource>({
+      start(controller) {
+        controller.enqueue(input);
+        controller.close();
+      },
+    });
+    const decompressedStream = source.pipeThrough(
+      new DecompressionStream("gzip") as unknown as TransformStream<BufferSource, Uint8Array>,
+    );
     return await readBoundedStream(
       decompressedStream,
       maxDecodedBytes,
@@ -420,6 +434,7 @@ function manifestIntegrityPayload(manifest: Omit<FallbackV2Manifest, "manifestIn
 export async function validateFallbackV2Manifest(
   manifest: unknown,
   nowMs = Date.now(),
+  options?: { skipIntegrityRehash?: boolean },
 ): Promise<FallbackV2Manifest> {
   if (!manifest || typeof manifest !== "object") {
     throw new FallbackV2Error("INVALID_MANIFEST", "Manifest must be an object", 503);
@@ -494,14 +509,16 @@ export async function validateFallbackV2Manifest(
     seenKeys.add(ref.key);
   }
 
-  const { manifestIntegrity, ...rest } = m;
-  const computed = await sha256Hex(enc.encode(manifestIntegrityPayload(rest)));
-  if (computed !== manifestIntegrity) {
-    throw new FallbackV2Error(
-      "CHECKSUM_MISMATCH",
-      "Manifest integrity checksum mismatch",
-      503,
-    );
+  if (!options?.skipIntegrityRehash) {
+    const { manifestIntegrity, ...rest } = m;
+    const computed = await sha256Hex(enc.encode(manifestIntegrityPayload(rest)));
+    if (computed !== manifestIntegrity) {
+      throw new FallbackV2Error(
+        "CHECKSUM_MISMATCH",
+        "Manifest integrity checksum mismatch",
+        503,
+      );
+    }
   }
   return m;
 }
@@ -558,6 +575,11 @@ export class ShardLruCache {
   }
 }
 
+const cursorKeyCache = new Map<string, CryptoKey>();
+const queryHashCache = new Map<string, string>();
+const MAX_CURSOR_KEY_CACHE = 8;
+const MAX_QUERY_HASH_CACHE = 32;
+
 async function importCursorKey(secret: string | undefined): Promise<CryptoKey> {
   if (!secret || secret.length < MIN_CURSOR_SECRET_LENGTH) {
     throw new FallbackV2Error(
@@ -566,13 +588,21 @@ async function importCursorKey(secret: string | undefined): Promise<CryptoKey> {
       503,
     );
   }
-  return crypto.subtle.importKey(
+  const cached = cursorKeyCache.get(secret);
+  if (cached) return cached;
+  const imported = await crypto.subtle.importKey(
     "raw",
     enc.encode(secret),
     { name: "HMAC", hash: "SHA-256" },
     false,
     ["sign", "verify"],
   );
+  if (cursorKeyCache.size >= MAX_CURSOR_KEY_CACHE) {
+    const oldest = cursorKeyCache.keys().next().value;
+    if (oldest !== undefined) cursorKeyCache.delete(oldest);
+  }
+  cursorKeyCache.set(secret, imported);
+  return imported;
 }
 
 async function fallbackQueryHash(
@@ -581,8 +611,16 @@ async function fallbackQueryHash(
   limit: number,
 ): Promise<string> {
   const canonical = `action=${action}&limit=${limit}&sort=${sort}`;
+  const cached = queryHashCache.get(canonical);
+  if (cached) return cached;
   const digest = await crypto.subtle.digest("SHA-256", enc.encode(canonical));
-  return toBase64Url(new Uint8Array(digest));
+  const out = toBase64Url(new Uint8Array(digest));
+  if (queryHashCache.size >= MAX_QUERY_HASH_CACHE) {
+    const oldest = queryHashCache.keys().next().value;
+    if (oldest !== undefined) queryHashCache.delete(oldest);
+  }
+  queryHashCache.set(canonical, out);
+  return out;
 }
 
 export async function signFallbackCursor(
@@ -1228,15 +1266,16 @@ export function createShardedFallbackV2Reader(options: {
       throw new FallbackV2Error("MISSING_MANIFEST", "Fallback manifest object missing", 503);
     }
     const manBytes = await readBoundedStream(manObj.body, MAX_MANIFEST_BYTES, "MANIFEST_TOO_LARGE");
-    if (
-      pointer.manifestSha256 &&
-      (await sha256Hex(manBytes)) !== pointer.manifestSha256
-    ) {
-      throw new FallbackV2Error(
-        "CHECKSUM_MISMATCH",
-        "Manifest SHA-256 does not match active pointer",
-        503,
-      );
+    let pointerHashVerified = false;
+    if (pointer.manifestSha256) {
+      if ((await sha256Hex(manBytes)) !== pointer.manifestSha256) {
+        throw new FallbackV2Error(
+          "CHECKSUM_MISMATCH",
+          "Manifest SHA-256 does not match active pointer",
+          503,
+        );
+      }
+      pointerHashVerified = true;
     }
     let raw: unknown;
     try {
@@ -1244,7 +1283,11 @@ export function createShardedFallbackV2Reader(options: {
     } catch {
       throw new FallbackV2Error("INVALID_MANIFEST", "Manifest JSON malformed", 503);
     }
-    const validated = await validateFallbackV2Manifest(raw, nowMs);
+    const validated = await validateFallbackV2Manifest(
+      raw,
+      nowMs,
+      pointerHashVerified ? { skipIntegrityRehash: true } : undefined,
+    );
     if (validated.generation !== pointer.generation) {
       throw new FallbackV2Error(
         "CROSS_GENERATION_REFERENCE",
@@ -1445,10 +1488,15 @@ export function createShardedFallbackV2Reader(options: {
         const rows: any[] = [];
         let foundAfter = afterId === undefined;
         let hasMore = false;
+        const cutoffMs = nowMs - FRESHNESS_WINDOW_MS;
+        const maxFutureMs = nowMs + 5 * 60_000;
         for (const ref of shardRefs) {
           const shard = await readVerifiedJson<any[]>(ref);
-          const freshShard = filterFreshJobs(shard, nowMs);
-          for (const item of freshShard) {
+          for (const item of shard) {
+            const checked = Date.parse(String(item?.last_checked_at ?? ""));
+            if (!Number.isFinite(checked) || checked < cutoffMs || checked > maxFutureMs) {
+              continue;
+            }
             if (!foundAfter) {
               if (String(item.id) === afterId) foundAfter = true;
               continue;

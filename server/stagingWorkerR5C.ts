@@ -196,6 +196,14 @@ function makeSyntheticCatalogueData(nowMs: number) {
   return { companies, jobs };
 }
 
+let cachedSyntheticTemplate: { companies: ReturnType<typeof makeSyntheticCatalogueData>["companies"]; jobs: ReturnType<typeof makeSyntheticCatalogueData>["jobs"] } | null = null;
+function getSyntheticTemplate(nowMs: number) {
+  if (!cachedSyntheticTemplate) {
+    cachedSyntheticTemplate = makeSyntheticCatalogueData(nowMs);
+  }
+  return cachedSyntheticTemplate;
+}
+
 function handleSyntheticUpstream(
   url: URL,
   nowMs: number,
@@ -211,11 +219,13 @@ function handleSyntheticUpstream(
       { status: 503, headers: { "content-type": "application/json" } },
     );
   }
-  const { companies, jobs } = makeSyntheticCatalogueData(nowMs);
+  const { companies, jobs } = getSyntheticTemplate(nowMs);
   const action = url.searchParams.get("action") ?? "jobs";
   const q = (url.searchParams.get("query") ?? url.searchParams.get("q") ?? "").trim().toLowerCase();
   const limit = Math.min(50, Math.max(1, Number(url.searchParams.get("limit") ?? 20) || 20));
-  const offset = Math.max(0, Number(url.searchParams.get("offset") ?? 0) || 0);
+  const cursorRaw = url.searchParams.get("cursor");
+  const offsetRaw = cursorRaw !== null ? Number(cursorRaw) : Number(url.searchParams.get("offset") ?? 0);
+  const offset = Number.isSafeInteger(offsetRaw) && offsetRaw >= 0 ? offsetRaw : 0;
 
   if (action === "job") {
     const id = url.searchParams.get("id") ?? "";
@@ -237,8 +247,12 @@ function handleSyntheticUpstream(
   }
 
   if (action === "company") {
-    const slug = url.searchParams.get("slug") ?? url.searchParams.get("id") ?? "";
-    const found = companies.find((c) => c.slug === slug || c.id === slug);
+    const id = url.searchParams.get("id") ?? "";
+    const path = url.searchParams.get("path") ?? "";
+    const slug = url.searchParams.get("slug") ?? "";
+    const found = companies.find(
+      (c) => (id && c.id === id) || (path && c.profilePath === path) || (slug && c.slug === slug),
+    );
     if (!found) {
       return new Response(JSON.stringify({ error: "Not found" }), {
         status: 404,
@@ -249,7 +263,7 @@ function handleSyntheticUpstream(
     return new Response(
       JSON.stringify({
         company: { ...found, openJobsCount: openJobs.length },
-        jobs: openJobs.slice(0, 10),
+        rows: openJobs.slice(0, 10),
         total: openJobs.length,
       }),
       {
@@ -265,7 +279,7 @@ function handleSyntheticUpstream(
   if (action === "companies") {
     return new Response(
       JSON.stringify({
-        companies: companies.map((c) => ({
+        rows: companies.map((c) => ({
           ...c,
           openJobsCount: jobs.filter((j) => j.company_id === c.id).length,
         })),
@@ -292,7 +306,7 @@ function handleSyntheticUpstream(
   const page = filtered.slice(offset, offset + limit);
   return new Response(
     JSON.stringify({
-      jobs: page,
+      rows: page,
       total: filtered.length,
       nextCursor: offset + limit < filtered.length ? String(offset + limit) : null,
       facets: { companies: companies.length },
@@ -644,7 +658,9 @@ export default {
       CAREERRADAR_CF_ENV: "staging",
     };
 
+    const internalBefore = worker.getInternalCatalogueInvocations();
     const rawResponse = await worker.fetch(request, mappedEnv);
+    const internalAfter = worker.getInternalCatalogueInvocations();
     const finalResponse = applyStagingHeaders(rawResponse);
 
     if (r5cTag) {
@@ -658,7 +674,8 @@ export default {
           status: finalResponse.status,
           cache: finalResponse.headers.get("x-catalogue-cache"),
           fallback: finalResponse.headers.get("x-catalogue-fallback"),
-          internalInvocations: worker.getInternalCatalogueInvocations(),
+          internalInvocations: internalAfter,
+          internalInvocationsDelta: internalAfter - internalBefore,
           protocolInitialized: worker.isProtocolInitialized(),
           externalFetchCount: externalFetchCounter.count,
         }),

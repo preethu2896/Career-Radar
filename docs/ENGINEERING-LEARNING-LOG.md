@@ -86,6 +86,11 @@
 - **Lesson 2 (Real Hosted CPU Beats Local Estimates):** Cloudflare Workers Observability Telemetry (`workers/observability/telemetry/query`) showed exact server-side CPU: cold healthy MCP search (`2 / 3 / 3 ms`) and cold emergency R2 job detail (`5 / 6 / 7 ms`) both comfortably passed the 10 ms Free CPU target, while cold emergency R2 listing (`9 / 15 / 18 ms`) exceeded 10 ms (soft-succeeded `ok`) due to cold manifest validation (104 entries) + `DecompressionStream` + HMAC cursor signing.
 - **Lesson 3 (Fail-Closed Origin Headers & Resource Prefix Isolation):** A mismatched staging origin header (`x-catalogue-origin-secret` vs `ORIGIN_AUTH_HEADER = x-careerradar-origin-key`) immediately triggered safe emergency R2 fallback during the first pass, proving fail-safe degradation. Scoping `CATALOGUE_PRIVATE_R2` to `r5c-staging/` physically protected all 502 existing staging objects.
 
+## Entry 19 — 2026-12-28 — R5C-OPT: Evidence-Driven Edge CPU Optimization & Populated MCP Search
+- **Lesson 1 (Always Assert Body Content, Not Just `isError: false`):** Checking only `isError: false` masked an empty `jobs: []` list caused by our staging mock returning `{ jobs }` instead of the real gateway contract `{ rows }`. Always assert row counts, IDs, filter accuracy, disjoint pagination, and redaction.
+- **Lesson 2 (Cut Redundant Crypto & Allocations Before Compromising Validation):** Zero-copy `sha256Hex` with a 256-entry hex LUT, direct `ReadableStream` decompression (no `Blob` copy), bounded HMAC `CryptoKey` + query-hash caches, skipping the duplicate manifest canonical-JSON re-hash *only* when `pointer.manifestSha256` already cryptographically matched raw bytes, and early-exit freshness checking cut hosted cold emergency R2 listing CPU from `9/15/18 ms` to `4/5/9 ms` (`3x` faster median) while preserving every integrity, freshness, checksum, and redaction guarantee.
+- **Lesson 3 (Pinpoint Cold Spikes With Per-Request Deltas):** Logging `internalInvocationsDelta` alongside timestamp-ordered events proved the `11 ms` SDK spike was `careerradar_search_jobs` (first cold gateway + upstream call in isolate), NOT initialization. Caching the synthetic fixture template and optimizing the gateway brought the full SDK session down to `0/1/9 ms`.
+
 
 
 
