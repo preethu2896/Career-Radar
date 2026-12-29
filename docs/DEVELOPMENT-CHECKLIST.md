@@ -13,7 +13,13 @@
 - [x] Failed-video static poster fallback and primary CTA to /jobs.
 - [x] Affected frontend tests 7/7 pass after transfer optimizations. Prior full suite 649/649 remains applicable.
 - [x] Owner verified active Production Ready/Current deployment HZEreE2hnWUT1QxPbV8ZMyXu27Vv at 688a58b and retained rollback options. Owner can restore that specific deployment manually.
-- [ ] Merge and production verification.
+- [x] Frontend source checkpoint d2855621ff3eb716fb224f0ab8ca48bc4755fe45 remotely retained.
+- [x] Merge 7eaaa9f1e2a68cc9861da2c760b4120e5f47da12 pushed and verified on main.
+- [x] GitHub Vercel success for deployment FXbnM6T2wS5VGuZzz682inZsKgGq.
+- [x] Production https://career-radar-eta.vercel.app desktop 1440x900 and mobile 390x844 Chromium smoke checks. Three characters, playing meadow video, zero horizontal overflow, working desktop pointer actions, mobile menu and CTA to /jobs, no page or HTTP errors observed. Screenshots and recordings at private review /production/.
+- [x] Backend and previous frontend branches remain unchanged by this task.
+- [x] Owner-provided rollback target HZEreE2hnWUT1QxPbV8ZMyXu27Vv at 688a58b retained. No rollback performed.
+- [x] Hero integration milestone closed for engineering delivery. Entire landing page remains incomplete.
 - [ ] Physical iPhone acceptance.
 - [ ] F3A company marquee design approval.
 
@@ -26,3 +32,5 @@ The layered canvas rig retains the approved artwork and choreography. React moun
 Known limitation: the inherited numeric canvas rig currently retains dynamic JavaScript types under a TypeScript nocheck directive. The surrounding application typecheck and browser lifecycle checks pass. Further type annotation can be undertaken without visual changes.
 
 Final transfer investigation removed the obsolete hero landscape request and replaced repeated 604 KB logo downloads with a 192px, approximately 15 KB display derivative. Original logo master remains retained. No character artwork or layout change.
+
+Hosted evidence is from actual production navigation. Authenticated Vercel dashboard verification was supplied by the owner, not independently performed by Codex. Physical iPhone/Safari and authenticated protected-application-link testing remain pending. Next milestone is F3A company logo marquee design review only. This post-deployment documentation is retained on the frontend branch to avoid a duplicate production deployment solely for reporting.
