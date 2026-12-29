@@ -116,6 +116,12 @@
 - **Lesson 3 (Inspect `grantee = 0` via `aclexplode` for True `PUBLIC` ACLs):** `202612030001` revoked table grants from `anon, authenticated` but omitted `PUBLIC`. Using `LEFT JOIN LATERAL aclexplode(coalesce(c.relacl, acldefault('r', c.relowner)))` exposes `grantee = 0` (`PUBLIC`) reliably without triggering role-lookup errors.
 - **Lesson 4 (Injected `fetcher` Beats `globalThis.fetch` Swapping):** Adding optional `fetcher = fetch` to `meteredCatalogueWriter` eliminates global fetch races across concurrent isolated tests and cleanly separates `readToken` (preflight) from `writeToken` (recovery writer).
 
+## Entry 25 — 2026-12-29 — R6B-PRECHECK Closure: Evidence Completeness, Cross-Month Checks & Transactional DDL
+- **Lesson 1 ("Query Ran" Is Not "Backup Stored"):** Confirming a SELECT export returned 79 rows does not establish durable backup retention. Keep the migration gate `BLOCKED` until the files and the original `record_catalogue_usage` rollback DDL are stored privately outside Supabase with verified checksums.
+- **Lesson 2 (Audit Cross-Month Rollover Conditions Early):** `validateRecoveryUsageEvidence()` checks `HISTORICAL_PARTIAL_REQUEST_ID` inside `expectedMonth`. Under Option C2 (January 2027), historical Dec 4 evidence lives in `2026-12`, not `2027-01` — separating `historicalEvidenceMonth` from `currentBillingMonth` prevents a guaranteed Jan 1 preflight rejection.
+- **Lesson 3 (Wrap Manual Migration Runs in `BEGIN; ... COMMIT;`):** None of the 3 pending `.sql` files include explicit transaction wrappers; PostgreSQL supports transactional DDL for `CREATE OR REPLACE FUNCTION`, `CREATE ROLE`, `GRANT`, `REVOKE`, and `NOTIFY pgrst`, so wrapping each migration makes partial failures impossible.
+
+
 
 
 

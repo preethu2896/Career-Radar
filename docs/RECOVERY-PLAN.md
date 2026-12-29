@@ -237,3 +237,28 @@ Must be completed **before `2027-02-01`** (auto-prune in `record_catalogue_usage
 2. Store exports **privately** (encrypted personal storage / password manager attachment / private backup outside git) — **NEVER** commit them to `preethu2896/Career-Radar` (public repo!).
 3. Verify SHA-256 checksums of all 4 exported files and record ONLY checksums + row counts (not raw data) in private notes.
 4. Keep the historical `2026-12` rows untouched in Supabase (never delete or reset `incomplete=true` or relabel `action='other'`).
+
+### 6.9 Phase R6B-PRECHECK — Closure & Migration Approval Readiness (2026-12-29, Docs Only)
+- **Verdict:** **`BLOCKED` (2 narrow owner confirmations remaining; zero technical code blockers).**
+- **Owner-verified live evidence consolidated (`fahvirvrmozvkanmuwnu`, zero mutations):**
+  - All 4 `catalogue_usage_*` tables exist; column defs, PKs, CHECK constraints, indexes, and both existing RPC bodies retrieved (raw DDL not pasted in chat, so parity is functionally consistent rather than byte-for-byte diffed here).
+  - `record_catalogue_usage` still uses old regex `^[a-z_/-]{1,80}$` (confirms `day1_manual` incompatibility); `ack_catalogue_usage_alert` exists (`SECURITY DEFINER`, `search_path = public, pg_temp`, `anon/auth=false`, `svc=true` from R6B-INSPECT).
+  - `get_catalogue_usage_evidence` absent; 3 custom roles absent.
+  - December 2026 ledger: **79 total rows** (`67` events + `1` monthly total + `10` endpoint totals + `1` alert claim), `8,695` recorded reads reconciled **exactly** against endpoint totals, `3,683` partial reads, `incomplete=true`.
+- **2 remaining confirmations required before executing migrations:**
+  1. Results of Queries **2, 3, 4, 5, and 10** (`rls_enabled = true` on all 4 tables, no unintended `pg_policies`, zero `PUBLIC` [`grantee = 0`] / `anon` / `authenticated` table or function privileges).
+  2. Confirmation that all 4 December export files (79 rows total) AND the retrieved `record_catalogue_usage` rollback DDL are durably saved privately outside Supabase (never committed to public GitHub).
+- **Turso independence:** Migrations `202612110001`, `202612120001`, `202612120002` touch zero Turso resources/quotas and **can safely run before January 1** once the 2 confirmations above pass.
+- **Transactional execution requirement:** Current `.sql` files omit explicit `BEGIN; ... COMMIT;`; wrap each migration individually inside `BEGIN; ... COMMIT;` when executing manually so function + ACL updates commit atomically (`202612110001` -> `202612120001` -> `202612120002`). **Never** blindly re-run `202612030001`.
+- **Production impact:** Zero changes to public browsing, Clerk auth, candidate profiles, resumes, 3-free-unlock tables, retired saving/tracking tables, or existing `catalogue_usage_*` rows. Brief catalog metadata lock during `CREATE OR REPLACE FUNCTION` on `record_catalogue_usage` (ms-scale).
+- **Remaining live-execution wiring for `day1RecoveryAdapter.ts` (post-migrations, Option C2 January):**
+  1. Remove `LIVE_RECOVERY_ADAPTER_NOT_ENABLED_IN_R6A` in `scripts/day1-manual.mts` ONLY after explicit owner authorization + enabled `day1-recovery-approval.json`.
+  2. Async Hrana `executeAtomicRecoveryTransition` against live Turso (current `deps.db` is sync `SqlExecutor`).
+  3. Wire real `runImportStatements` calling `incrementalCatalogue.ts` stages (replacing optional default stub).
+  4. Wire real `buildBackupBytes` calling `scripts/incrementalBackup.ts`.
+  5. Wire concrete `@aws-sdk/client-s3` `RecoveryR2Client` (`IfNoneMatch: "*"` immutable staging put).
+  6. Wire live ATS `collectFeed` (`jobFeeds.ts`) with full-board visible-ID coverage (`20..100` jobs).
+  7. Wire post-commit `drainPurgeOutbox` + public `/api/catalogue` read-back + operational alerts.
+  8. **Cross-month fix:** Split `historicalEvidenceMonth = "2026-12"` from `currentBillingMonth = "2027-01"` (currently `validateRecoveryUsageEvidence` requires `HISTORICAL_PARTIAL_REQUEST_ID` inside `expectedMonth`).
+  9. Confirm `TURSO_READ_BASELINE_MONTH = "2027-01"` / `TURSO_READ_BASELINE = 0` on fresh Jan 1 reset.
+
