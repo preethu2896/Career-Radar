@@ -368,7 +368,7 @@ function Landing({
           >
             <img
               className="cr-navbar-mark"
-              src="/careerradar-logo.png"
+              src="/hero/logo.png"
               width={28}
               height={28}
               alt=""
@@ -426,7 +426,7 @@ function Landing({
             Your CareerRadar account and private data have been deleted.
           </p>
         ) : null}
-        <section className="hero" ref={heroRef}>
+        <section id="scene" className="hero" ref={heroRef}>
           <div className="hero-copy">
             <div className="kicker">
               <span className="kicker-line" />

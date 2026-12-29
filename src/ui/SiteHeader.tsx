@@ -142,7 +142,7 @@ export function SiteHeader({
         >
           <img
             className="cr-navbar-mark"
-            src="/careerradar-logo.png"
+            src="/hero/logo.png"
             width={28}
             height={28}
             alt=""

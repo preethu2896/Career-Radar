@@ -55,3 +55,4 @@
 #motion-access:focus{transform:none;outline:2px solid #15372f;outline-offset:-3px}
 #motion-setting{background:transparent;text-decoration:underline}
 @media(prefers-reduced-motion:reduce){#motion-access,#motion-setting{display:none}}
+#scene{background-image:var(--field)}
