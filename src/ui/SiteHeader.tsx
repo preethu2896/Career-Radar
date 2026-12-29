@@ -142,7 +142,7 @@ export function SiteHeader({
         >
           <img
             className="cr-navbar-mark"
-            src="/careerradar-logo.png"
+            src="/hero/logo.png"
             width={28}
             height={28}
             alt=""
@@ -189,7 +189,12 @@ export function SiteHeader({
           </a>
         </nav>
         <div className="sf-account">
-          <a href="/pricing">Pricing</a>
+          <a
+            href="/pricing"
+            aria-current={path === "/pricing" ? "page" : undefined}
+          >
+            Pricing
+          </a>
           {account.userId ? (
             <details ref={menu} className="sf-account-menu">
               <summary aria-label="Profile menu">
