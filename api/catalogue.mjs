@@ -540,6 +540,7 @@ class FallbackV2Error extends Error {
 }
 new TextEncoder();
 new TextDecoder("utf-8", { fatal: true });
+Array.from({ length: 256 }, (_, i) => i.toString(16).padStart(2, "0"));
 const UNAVAILABLE_MSG = "The jobs and companies catalogue is temporarily unavailable. Please try again later.";
 function jsonResponse(body, status, extraHeaders = {}) {
   return new Response(body, {
