@@ -64,5 +64,8 @@
 - [x] F1B isolated foundations and private review built and tested locally. See [frontend standards and verification](FRONTEND-FOUNDATIONS.md).
 - [x] Owner accepted F1B implementation and local verification.
 - [x] Targeted review and private comparisons completed. Hero and footer locked. See [revised roadmap](FRONTEND-TARGETED-REVIEW.md).
-- [ ] Approve F2 header only. Homepage sections and dedicated pricing require individual approval. Payments require separate authorization.
+- [x] F2 Alternative A approved and implemented with compact navigation and a three-line menu icon.
+- [x] F2 local header checks and five-size visual comparisons completed. See [F2 evidence and limits](FRONTEND-TARGETED-REVIEW.md#f2-direct-navigation).
+- [ ] Owner acceptance of F2 and authenticated browser verification remain open.
+- [ ] Review one section at a time after F2 acceptance. Homepage sections and dedicated pricing require individual approval. Payments require separate authorization.
 - [ ] FE-03 remains incomplete. Hosted staging, real-user and production verification remain open.

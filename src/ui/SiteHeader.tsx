@@ -189,7 +189,12 @@ export function SiteHeader({
           </a>
         </nav>
         <div className="sf-account">
-          <a href="/pricing">Pricing</a>
+          <a
+            href="/pricing"
+            aria-current={path === "/pricing" ? "page" : undefined}
+          >
+            Pricing
+          </a>
           {account.userId ? (
             <details ref={menu} className="sf-account-menu">
               <summary aria-label="Profile menu">

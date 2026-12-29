@@ -1,6 +1,6 @@
 # CareerRadar targeted frontend review
 
-F1B accepted at 660e8a4cd73b2eacd063d82215bc714adce115f0. Review only. This plan supersedes the approval queue in FRONTEND-FOUNDATIONS.md. No UI change approved. The existing website is the foundation. Keep the landscape, logo, exact colours, DM Sans, Instrument Serif and limited CareerRadar Inter. Adopt F1B controls locally as individual changes are approved.
+F1B accepted at 660e8a4cd73b2eacd063d82215bc714adce115f0. This plan supersedes the approval queue in FRONTEND-FOUNDATIONS.md. Only the F2 header was approved for implementation. Earlier proposals below are historical review notes. The existing website is the foundation. Keep the landscape, logo, exact colours, DM Sans, Instrument Serif and limited CareerRadar Inter. Adopt F1B controls locally as individual changes are approved.
 
 ## Homepage in existing order and separate pricing review
 
@@ -77,7 +77,7 @@ No horizontal document overflow in current or proposed pages or gallery at these
 
 ## Revised implementation order
 
-1. F1B accepted. F2 header only after approval. Keep both locks.
+1. F1B accepted. F2 header implemented, awaiting acceptance. Keep both locks.
 2. F3 approve individual corrections to marquee, explanation, walkthrough, trust, invitation and FAQ. Absorb the old separate walkthrough pass. Keep closing action.
 3. Review homepage membership once, then dedicated pricing, sharing the approved plan source. No payments.
 4. Jobs listing, search and autocomplete, filters, sorting, pagination and job details. Preserve context and address 320px obstruction.
@@ -89,3 +89,15 @@ No horizontal document overflow in current or proposed pages or gallery at these
 10. Final acceptance after staging, real-user and separately approved production evidence. FE-03 remains open.
 
 Preserve individual decisions and capture before and after for each approved change. No speculative tools, new routes, automatic redesign, backend synchronization, merge or deployment.
+
+## F2 direct navigation
+
+The owner selected Alternative A from the three header studies. Keep the single floating ribbon, one Jobs destination, Companies, the homepage walkthrough, Pricing, Our approach and existing account actions. At 875px and below the menu uses 16px DM Sans and 48px rows. A 24px three-line icon switches to a 22px close icon within a 44px target. Below 561px the primary label shortens to Jobs. Pricing identifies the current page where the existing product header displays that link. No changes to authentication, hero, footer, payment, backend or other page content.
+
+### Local evidence
+
+- Base efd4918a9ea190d1375d1ada6a5990456a3200db. TypeScript with no emit and the Vite frontend build passed. Seven selected Vitest files passed 64 tests, including isolated account state rendering. Account test doubles are restricted to tests.
+- Chromium at 1440×900, 1280×800, 768×1024, 390×844 and 320×568. Seven signed-out destinations per size. Measured visible targets of at least 44px with no overlap or document overflow. Verified menu state, keyboard access, Escape, focus restoration, outside tap, resize and navigation. The landing scroll regression ran with local Chromium and adjusted viewport coverage.
+- Private F2 gallery and 35 PNGs outside the application. Compared existing and built pages with the same cached brand fonts, motion reduced and images decoded. Each isolated hero and footer pair matched pixel for pixel. The previous 768px layout used desktop links and has no open menu capture.
+- The existing navbar exceptions script failed its signup height assertion at 320×568 on both builds. Direct comparisons using cached brand fonts measured 631px on both. A supplemental run continued past the height assertion but timed out waiting for the onboarding login redirect. Without Supabase configuration the existing protected-auth hook exits before redirecting. Direct onboarding and profile visits behaved the same before and after. Leave those issues for the auth review.
+- Real account actions, physical devices, Safari, Firefox, staging, real-user and production verification are pending. No acceptance implied. After owner acceptance, review the company marquee alone with original screenshots, references, three distinct interactive studies and an explicit owner decision.

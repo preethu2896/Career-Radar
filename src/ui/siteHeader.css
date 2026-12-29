@@ -328,4 +328,7 @@
 .cr-site-navbar .sf-account-menu>div{max-height:calc(100dvh - 80px);overflow-y:auto;}
 
 .cr-deletion-success{max-width:1120px;margin:90px auto 0;padding:16px 24px;color:#15372f;background:#edf1e8;}
-.landing-nav .mobile-nav-panel{max-height:calc(100dvh - 100px);overflow-y:auto;}
+.cr-site-navbar .sf-account > a[href="/pricing"][aria-current="page"] {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
