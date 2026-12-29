@@ -81,6 +81,11 @@
 - **Lesson 2 (Ambiguous Pointer Promotion):** If an R2 `put(active.json, ..., { onlyIf })` throws a transport error, the storage layer may or may not have applied the write. Surface it explicitly as `AMBIGUOUS_PROMOTION` (503) so operators inspect `active.json` instead of blindly retrying.
 - **Lesson 3 (Edge-First Validation Parity With SQL):** Comparing `oauthRouter.ts` directly against `supabase/migrations/202611280001_mcp_connections.sql` caught optional vs required `code_challenge_method = "S256"`, saving wasted RPC calls on malformed authorize requests.
 
+## Entry 18 — 2026-12-28 — R5C Hosted Staging Verification & Real Cloudflare CPU Evidence
+- **Lesson 1 (Never Rely on `NODE_ENV=test` for Security Defaults):** Removing the `NODE_ENV !== "test"` fallback in `server/catalogueProxy.ts` guarantees mandatory usage evidence cannot be bypassed on Vercel by a misconfigured environment variable. Tests now opt out explicitly via code-level `{ requireUsageEvidence: false }`.
+- **Lesson 2 (Real Hosted CPU Beats Local Estimates):** Cloudflare Workers Observability Telemetry (`workers/observability/telemetry/query`) showed exact server-side CPU: cold healthy MCP search (`2 / 3 / 3 ms`) and cold emergency R2 job detail (`5 / 6 / 7 ms`) both comfortably passed the 10 ms Free CPU target, while cold emergency R2 listing (`9 / 15 / 18 ms`) exceeded 10 ms (soft-succeeded `ok`) due to cold manifest validation (104 entries) + `DecompressionStream` + HMAC cursor signing.
+- **Lesson 3 (Fail-Closed Origin Headers & Resource Prefix Isolation):** A mismatched staging origin header (`x-catalogue-origin-secret` vs `ORIGIN_AUTH_HEADER = x-careerradar-origin-key`) immediately triggered safe emergency R2 fallback during the first pass, proving fail-safe degradation. Scoping `CATALOGUE_PRIVATE_R2` to `r5c-staging/` physically protected all 502 existing staging objects.
+
 
 
 

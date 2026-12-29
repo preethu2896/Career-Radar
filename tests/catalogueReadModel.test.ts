@@ -209,7 +209,7 @@ it("only caches sanitized public success responses at the CDN and forwards no ac
     }),
   });
   vi.stubGlobal("fetch", fetcher);
-  const handler = createCatalogueProxy();
+  const handler = createCatalogueProxy({ requireUsageEvidence: false });
   const res = response();
   await handler(
     {
@@ -227,7 +227,7 @@ it("only caches sanitized public success responses at the CDN and forwards no ac
   });
 });
 it("rejects private and POST requests at the public proxy and never CDN-caches provider failures", async () => {
-  const handler = createCatalogueProxy();
+  const handler = createCatalogueProxy({ requireUsageEvidence: false });
   vi.stubEnv(
     "VITE_PUBLIC_CATALOGUE_URL",
     "https://project.supabase.co/functions/v1/catalogue",

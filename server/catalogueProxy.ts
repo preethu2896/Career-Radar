@@ -36,8 +36,7 @@ export function createCatalogueProxy(
   if (options.requireOriginSecret !== undefined) {
     gatewayDeps.requireOriginSecret = options.requireOriginSecret;
   }
-  gatewayDeps.requireUsageEvidence =
-    options.requireUsageEvidence ?? process.env.NODE_ENV !== "test";
+  gatewayDeps.requireUsageEvidence = options.requireUsageEvidence ?? true;
 
   const handle = createCatalogueGateway(gatewayDeps);
 

@@ -52,6 +52,7 @@ process.env.VITE_PUBLIC_CATALOGUE_URL =
   "https://local-load.supabase.co/functions/v1/catalogue";
 const handler = createCatalogueProxy({
   localCache: true,
+  requireUsageEvidence: false,
   fallback: async () => {
     throw Error("FALLBACK_DISABLED_FOR_LOAD_MEASUREMENT");
   },

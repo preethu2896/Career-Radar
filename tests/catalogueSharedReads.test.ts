@@ -48,7 +48,7 @@ function fixture() {
     }),
   }));
   vi.stubGlobal("fetch", fetcher);
-  return { handler: createCatalogueProxy(), fetcher };
+  return { handler: createCatalogueProxy({ requireUsageEvidence: false }), fetcher };
 }
 it("serves 1000 simultaneous identical visits with one upstream request, then reuses the sanitized result", async () => {
   const { handler, fetcher } = fixture();

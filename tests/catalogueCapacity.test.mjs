@@ -145,7 +145,7 @@ it.each([429, 503])(
         url,
       ),
     );
-    const handler = createCatalogueProxy({ fetcher, fallback });
+    const handler = createCatalogueProxy({ fetcher, fallback, requireUsageEvidence: false });
     const response = () => ({
       statusCode: 200,
       headers: {},

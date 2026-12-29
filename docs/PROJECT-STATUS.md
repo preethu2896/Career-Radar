@@ -26,7 +26,7 @@
 | `R4C` Worker R2/ops wiring & shared Vercel proxy | IMPL: YES, LOCAL: YES, STAGE: NO, PROD: NO (Vercel `preview`/`production` default `requireUsageEvidence=true`) |
 | `R5A` Lightweight edge MCP, OAuth, body limits & dispatch | IMPL: YES, LOCAL: YES, STAGE: NO, PROD: NO (early PKCE `S256` required in R5C preflight) |
 | `R5B` Dependency-free edge MCP execution & closure | IMPL: YES, LOCAL: YES, STAGE: NO, PROD: NO (official SDK client passed against real local `workerd` + R2) |
-| `R5C` Hosted staging verification | IMPL: N/A, LOCAL: PREFLIGHT PASS, STAGE: **BLOCKED** (missing `CLOUDFLARE_API_TOKEN` in VM) |
+| `R5C` Hosted staging verification | IMPL: YES (`server/stagingWorkerR5C.ts` + Item 12 `NODE_ENV=test` bypass removed), LOCAL: PASS, STAGE: **PARTIAL PASS** (deployed privately to `careerradar-staging` `bb2b0535`, 171 reqs / 0 errors; official MCP SDK + 12 scenarios verified; **cold healthy MCP search 2/3/3 ms PASS**, **cold emergency R2 job detail 5/6/7 ms PASS**, **cold emergency R2 list 9/15/18 ms exceeds 10 ms Free CPU target**; Zipora untouched at 1 req), USER: NO, PROD: NO |
 | Post-R6 Roadmap | Automatic source discovery & expansion planned (NOT implemented; 272,227/20,513/15,142 historical archive figures unvalidated) |
 | Working tree | Clean after R5C Preflight checkpoint |
 | Dependency audit (`npm audit`) | 6 advisories open (1 moderate, 4 high, 1 critical — not auto-fixed) |

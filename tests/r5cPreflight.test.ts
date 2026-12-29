@@ -75,18 +75,22 @@ describe("Phase R5C Preflight Safety Gates", () => {
     process.env.NODE_ENV = "production";
 
     try {
-      for (const vercelEnv of [undefined, "prod-typo", "preview", "production"]) {
-        if (vercelEnv === undefined) delete process.env.VERCEL_ENV;
-        else process.env.VERCEL_ENV = vercelEnv;
-        const fetcher = vi.fn(async () => new Response("{}", { status: 200 }));
-        const proxy = createCatalogueProxy({ fetcher: fetcher as typeof fetch });
-        const { req, res, resHeaders, getBody } = makeNodeReqRes("/api/catalogue?action=jobs");
-        await proxy(req, res);
+      for (const nodeEnv of ["production", "test", "development", undefined]) {
+        if (nodeEnv === undefined) delete process.env.NODE_ENV;
+        else process.env.NODE_ENV = nodeEnv;
+        for (const vercelEnv of [undefined, "prod-typo", "preview", "production"]) {
+          if (vercelEnv === undefined) delete process.env.VERCEL_ENV;
+          else process.env.VERCEL_ENV = vercelEnv;
+          const fetcher = vi.fn(async () => new Response("{}", { status: 200 }));
+          const proxy = createCatalogueProxy({ fetcher: fetcher as typeof fetch });
+          const { req, res, resHeaders, getBody } = makeNodeReqRes("/api/catalogue?action=jobs");
+          await proxy(req, res);
 
-        expect(res.statusCode).toBe(503);
-        expect(resHeaders["cache-control"]).toBe("no-store");
-        expect(JSON.parse(getBody()).code).toBe("CATALOGUE_READS_BLOCKED");
-        expect(fetcher).not.toHaveBeenCalled();
+          expect(res.statusCode).toBe(503);
+          expect(resHeaders["cache-control"]).toBe("no-store");
+          expect(JSON.parse(getBody()).code).toBe("CATALOGUE_READS_BLOCKED");
+          expect(fetcher).not.toHaveBeenCalled();
+        }
       }
     } finally {
       if (prevNodeEnv === undefined) delete process.env.NODE_ENV;
