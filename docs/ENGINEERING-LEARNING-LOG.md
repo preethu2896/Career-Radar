@@ -100,6 +100,11 @@
 - **Lesson 1 (Validate Inspection SQL Offline Before Live Reads):** Running `EXPLAIN QUERY PLAN` against `catalogue/schema.sql` caught wrong column assumptions (`name`/`status`/`last_checked_at` on `catalogue_sources`), missing `public_jobs` before Day 1 schema apply, and that even covering-index `COUNT(*)` on `catalogue_jobs` bills 1 row read per matching entry in libSQL.
 - **Lesson 2 (Trace Advisories to Root Package & Runtime Bundle):** All 5 production `npm audit` findings stem from a single transitive tree (`@vercel/blob@2.9.0`), with zero reachability in the Cloudflare Worker bundle, Windows-only `cross-spawn`, and safe `zod@4.6.7` already used at top level. Always separate runtime exposure from raw advisory counts before upgrading majors.
 
+## Entry 22 — 2026-12-28 — R6B-INSPECT Live Turso Read-Only Verification (`162 R / 0 W`)
+- **Lesson 1 (Always Decode JWT Scope Claims Before Connecting):** Offline JWT decoding caught an accidental `a="rw"` token before any network call; switching to a true `a="ro"` token enforced immutability at the database boundary.
+- **Lesson 2 (Use Maintained State Rows Instead of Full-Table Counts):** Reading the single `public_catalogue_state` row (`1` read, `0` writes) confirmed exact live public state (`21` jobs, `1` company `10a Labs`, generation `93573a7c...`) without scanning `public_jobs` or `catalogue_jobs`.
+- **Lesson 3 (Confirm Historical Expectations Against Live Evidence):** Live `catalogue_day1_control` confirmed `kill_switch=1`, `status="aborted"`, `rolledBack=1`, `run_id="day1-2026-12-04T09-38-58-963Z"`, `errors=["UNKNOWN_USAGE_HARD_STOP"]`, and `catalogue_day1_control_archive` absent — matching our reconstructed R6A transition contract verbatim.
+
 
 
 

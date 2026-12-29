@@ -135,7 +135,14 @@ Strict chronological order (all additive, `SECURITY DEFINER SET search_path = pu
 - **Do NOT assume January 1 reset has already occurred** (current UTC date is `2026-12-29`; ~3 days before `2027-01-01`).
 
 **Proposed bounded read-only Turso inspection (verified against `catalogue/schema.sql` via `EXPLAIN QUERY PLAN`; hard stop: 2,000 reads / 0 writes):**
-- R6B-INSPECT live status (`2026-12-29T05:01Z`): **BLOCKED — NO Turso or Supabase credentials set in VM** (`TURSO_*`, `SUPABASE_*`, `VITE_SUPABASE_URL`, `DATABASE_URL` all `UNSET`). Known Supabase project ref from repo: `fahvirvrmozvkanmuwnu` (`https://fahvirvrmozvkanmuwnu.supabase.co`).
+- R6B-INSPECT live Turso status (`2026-12-29T05:16Z`): **COMPLETED (`162 / 2,000` reads, `0` writes)** using verified `a="ro"` database-specific token (`db_id: 01a20e88-d001-7ec4-8ca6-cea77c34cf5a`, `libsql://careerradar-preetham2819.aws-ap-south-1.turso.io`, expires `2027-01-05T05:15:05Z`). Earlier `a="rw"` token was rejected before any query.
+  - Live `catalogue_day1_control` (`Q1` + `Q5`, 2 R): `id=1`, `kill_switch=1` (ON), `run_id="day1-2026-12-04T09-38-58-963Z"`, `status="aborted"`, `committed=0`, `rolledBack=1`, `scheduleInstalled=0`, `day2Approved=0`, `errors=["UNKNOWN_USAGE_HARD_STOP"]`.
+  - Live schema (`Q2`, 139 R): `catalogue_day1_control_archive` = **NOT present** (created safely by `executeAtomicRecoveryTransition` in R6B); `public_jobs` & `public_catalogue_state` = **present**.
+  - Live `catalogue_meta` (`Q3`, 14 R): `public_origin="production"`, `public_generation="93573a7c-0a9f-452e-8d89-a30e6f28ec68"`, `import_state="ready"`, `public_set_count="490"`, `worker_last_run` = `2026-11-25T10:40:05.498Z` (automatic worker stopped since Nov 25), `catalogue_setup_run.sha256` = `9112b9e2...` (matches R2 archive verification).
+  - Live 3 approved sources (`Q4`, 6 R, zero protected URLs read): Meesho (`LEVER`, `meesho`, `enabled=1`, `snapshot_count=48`), InMobi (`GREENHOUSE`, `inmobi`, `enabled=1`, `snapshot_count=67`), Sarvam AI (`ASHBY`, `sarvam`, `enabled=1`, `snapshot_count=39`); all `last_error=null`, last success `2026-11-24`.
+  - Live `public_catalogue_state` (`Q6`, 1 R): `generation="93573a7c-0a9f-452e-8d89-a30e6f28ec68"`, **21 live public jobs** (`1..21`), **1 company** (`10a Labs`, added `2026-11-24T17:22:22.194Z`). Note: row contains internal `cursorSecret` (redacted, never printed/committed).
+  - Owner-reported Turso Free dashboard (`2026-12-29`): Reads `8.04M / 500M` (`1.61%`), Writes `1,394,480 / 10M` (`13.94%`), Storage `1.87 GB / 5 GB` (`37.4%`), reset January 1.
+- R6B-INSPECT live Supabase status: **PENDING** (known project ref `fahvirvrmozvkanmuwnu`; no credentials set in VM).
 1. `Q1_control_row` (`SEARCH catalogue_day1_control USING INTEGER PRIMARY KEY`, max `1 R / 0 W`):
    `SELECT id, kill_switch, run_id, status, allowed_ids FROM catalogue_day1_control WHERE id = 1;`
 2. `Q2_schema_inventory` (`SCAN sqlite_master`, est. `15–50 R / 0 W`; confirms whether `catalogue_day1_control_archive` and `public_jobs` exist before querying them):

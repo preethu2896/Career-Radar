@@ -39,7 +39,7 @@
 | Product | Retired save/follow/tracking features | YES | YES | UNVERIFIED | UNVERIFIED | UNVERIFIED | Retired in `14c6af9` (`202612020001_retire_saved_tracker.sql`) |
 | Access | 3 free distinct apply-link unlocks (DB-enforced) | YES | YES | UNVERIFIED | UNVERIFIED | UNVERIFIED | `202611260001_application_access.sql`, `applicationAccess.test.ts` |
 | Backup | R2 single-snapshot archive (685.82 MB, 272k jobs) | YES | YES | HIST | N/A | HIST | `archive-verification.json` (historical 2026-12-04) |
-| DB | Incremental collection & run budget core | YES | YES | UNVERIFIED | N/A | BLOCKED | Surviving baseline; Day 1 aborted |
+| DB | Incremental collection & run budget core | YES | YES | UNVERIFIED | N/A | BLOCKED | R6B-INSPECT Turso verified (`162 R / 0 W`): `kill_switch=1`, `aborted`, `rolledBack=1`, `21` live jobs / `10a Labs`, archive absent; Option C2 awaiting Jan 1 reset |
 | DB | `DBOPT-05` bounded transactional batching (25 / 1 MB) | YES | YES | NO | N/A | NO | Phase R3B (`tests/dbopt05Batching.test.ts`); not prod verified |
 | DB | `DBOPT-06` incremental pipeline simulation & fault tests | YES | YES | NO | N/A | NO | Phase R3D (`day1Eligibility.ts`, `tests/dbopt06Simulation.test.ts`); not prod verified |
 | DB | `DBOPT-08` origin auth, canonical cache keys, circuit breaker | YES | YES | NO | N/A | NO | Phase R3G (`catalogueOriginSecurity.ts`, `december-public-browse-policy.json`, `tests/dbopt08OriginSecurity.test.ts`); not prod verified |
