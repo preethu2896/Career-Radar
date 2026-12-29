@@ -90,40 +90,6 @@ a {
 .brand-light .brand-dot {
   background: var(--lime);
 }
-.landing-nav {
-  align-items: center;
-  display: flex;
-  justify-content: space-between;
-  margin: 0 auto;
-  max-width: 1240px;
-  padding: 25px 28px;
-}
-.landing-links {
-  display: flex;
-  gap: 34px;
-  margin-left: 120px;
-}
-.landing-links a {
-  color: #656b64;
-  font-size: 13px;
-  transition: color 0.2s ease;
-}
-.landing-links a:hover {
-  color: var(--ink);
-}
-.landing-actions {
-  align-items: center;
-  display: flex;
-  gap: 22px;
-}
-.text-button {
-  background: transparent;
-  border: 0;
-  color: var(--ink);
-  font-size: 13px;
-  padding: 8px 0;
-}
-.nav-cta,
 .primary-button,
 .dark-button {
   align-items: center;
@@ -135,22 +101,9 @@ a {
     transform 0.2s ease,
     background 0.2s ease;
 }
-.nav-cta {
-  background: var(--deep);
-  border-radius: 999px;
-  color: white;
-  font-size: 12px;
-  padding: 12px 17px;
-}
-.nav-cta:hover,
 .dark-button:hover {
   background: #265948;
   transform: translateY(-2px);
-}
-.mobile-menu {
-  display: none;
-  background: none;
-  border: 0;
 }
 .hero {
   align-items: center;
@@ -2130,10 +2083,6 @@ h2 {
   padding: 11px 15px;
 }
 @media (max-width: 900px) {
-  .landing-links {
-    gap: 17px;
-    margin-left: 0;
-  }
   .hero {
     grid-template-columns: 1fr;
     margin-top: 30px;
@@ -2163,16 +2112,6 @@ h2 {
   }
 }
 @media (max-width: 680px) {
-  .landing-nav {
-    padding: 19px 20px;
-  }
-  .landing-links,
-  .landing-actions {
-    display: none;
-  }
-  .mobile-menu {
-    display: block;
-  }
   .hero {
     margin-top: 28px;
     padding: 0 20px 42px;
@@ -2434,29 +2373,125 @@ h2 {
 
 /* Hero art direction: original Career Radar landscape, kept isolated from the app shell. */
 .landing { position: relative; }
+/* Direct navigation stays independent of the landscape and the product header. */
 .landing-nav {
-  background: rgba(255, 255, 252, .96);
-  border: 1px solid rgba(31, 55, 46, .08);
-  border-radius: 999px;
-  box-shadow: 0 12px 28px rgba(27, 46, 38, .12);
+  --nav-shadow: 0 8px 26px rgba(21,55,47,.13), 0 1px 2px rgba(21,55,47,.06);
+  position: fixed;
+  z-index: 30;
   left: 50%;
-  margin: 0;
-  position: absolute;
-  top: 20px;
+  top: max(22px, env(safe-area-inset-top));
   transform: translateX(-50%);
-  min-height: 68px;
-  padding: 12px 18px 12px 24px;
-  width: min(920px, calc(100% - 48px));
-  z-index: 10;
+  width: min(960px, calc(100% - 48px));
+  padding: 10px 11px 10px 23px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 99px;
+  background: rgba(250,249,244,.97);
+  box-shadow: var(--nav-shadow);
+  font: 500 14px/1.2 "DM Sans", sans-serif;
+  color: var(--deep);
+  transition: transform .2s ease, opacity .16s ease, visibility .2s ease;
 }
-.landing-links {
-  flex: 1;
-  gap: 27px;
-  justify-content: center;
-  margin-left: 0;
+.landing-nav :is(a, button, summary) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
 }
-.landing-actions { gap: 16px; }
-.nav-cta { padding: 11px 15px; }
+.landing-nav button {
+  background: transparent;
+  color: inherit;
+  border: 0;
+  padding: 0;
+}
+.landing-nav :focus-visible {
+  outline: 2px solid var(--deep);
+  outline-offset: 2px;
+}
+.landing-links, .landing-actions {
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 2.1vw, 34px);
+}
+.landing-links a, .landing-account .text-button { position: relative; }
+.landing-links a::after, .landing-account .text-button::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 6px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .22s;
+}
+.landing-links a:is(:hover, :focus-visible, [aria-current])::after,
+.landing-account .text-button:is(:hover, :focus-visible)::after { transform: scaleX(1); }
+.landing-nav .nav-cta {
+  background: var(--deep);
+  border-radius: 50px;
+  color: var(--surface);
+  padding: 0 18px;
+  transition: background .2s;
+}
+.nav-cta span { margin-right: 4px; }
+.nav-cta svg { margin-left: 10px; transition: transform .24s; }
+.nav-cta:hover { background: var(--deep-2); }
+.nav-cta:hover svg { transform: translateX(3px); }
+.landing-links svg, .landing-account .text-button svg,
+.landing-nav .mobile-menu, .mobile-nav-panel { display: none; }
+@media (max-width: 875px) {
+  .landing-nav { max-width: 650px; padding: 7px 8px 7px 16px; }
+  .landing-links, .landing-account { display: none; }
+  .landing-actions { gap: 6px; }
+  .landing-nav .mobile-menu { display: flex; justify-content: center; }
+  .mobile-nav-panel {
+    position: absolute;
+    top: calc(100% + 9px);
+    right: 0;
+    display: grid;
+    width: min(390px, 100%);
+    background: var(--surface);
+    box-shadow: var(--nav-shadow);
+    border-radius: 23px;
+    padding: 8px 20px;
+    font: 500 16px/1.35 "DM Sans", sans-serif;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    max-height: calc(100dvh - 110px - env(safe-area-inset-bottom));
+    animation: landing-unfold .27s ease-out;
+  }
+  .mobile-nav-panel :is(a, button) {
+    min-height: 48px;
+    justify-content: space-between;
+  }
+  .mobile-nav-panel a { border-bottom: 1px solid var(--line); }
+  .mobile-nav-panel a[aria-current] { text-decoration: underline; text-underline-offset: 4px; }
+}
+@keyframes landing-unfold {
+  from { opacity: 0; transform: translateY(-7px); }
+}
+@media (max-width: 560px) {
+  .landing-nav {
+    top: max(14px, env(safe-area-inset-top));
+    width: calc(100% - 28px);
+    font-size: 13px;
+  }
+  .landing-nav .nav-cta { padding: 0 14px; text-transform: capitalize; }
+  .nav-cta span { display: none; }
+  .nav-cta svg { margin-left: 6px; }
+}
+@media (max-width: 360px) {
+  .landing-nav { padding-left: 10px; }
+  .landing-nav .nav-cta { padding: 0 11px; }
+  .landing-actions { gap: 0; }
+  .landing-nav .brand { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-nav, .landing-links a::after, .landing-account .text-button::after,
+  .landing-nav .nav-cta, .nav-cta svg { transition: none; }
+  .mobile-nav-panel { animation: none; }
+}
 .hero {
   align-items: center;
   background: #c7d8d3 url('/images/career-radar-hero.webp') center center / cover no-repeat;
@@ -2535,48 +2570,8 @@ h2 {
 .hero-art { display: none; }
 .proof-strip { background: rgba(244, 241, 232, .95); position: relative; }
 
-.mobile-nav-panel {
-  background: rgba(255, 255, 252, .98);
-  border: 1px solid rgba(31, 55, 46, .1);
-  border-radius: 18px;
-  box-shadow: 0 14px 30px rgba(27, 46, 38, .14);
-  display: grid;
-  gap: 4px;
-  left: 0;
-  padding: 10px;
-  position: absolute;
-  right: 0;
-  top: calc(100% + 10px);
-}
-.mobile-nav-panel a,
-.mobile-nav-link,
-.mobile-nav-cta {
-  align-items: center;
-  background: transparent;
-  border: 0;
-  border-radius: 10px;
-  color: var(--ink);
-  cursor: pointer;
-  display: flex;
-  font-size: 13px;
-  justify-content: space-between;
-  padding: 12px 13px;
-  text-align: left;
-  width: 100%;
-}
-.mobile-nav-panel a:hover,
-.mobile-nav-link:hover,
-.mobile-nav-panel a:focus-visible,
-.mobile-nav-link:focus-visible { background: #f1f4ed; }
-.mobile-nav-cta {
-  background: var(--deep);
-  color: #fff;
-  margin-top: 5px;
-  width: 100%;
-}
 
 @media (max-width: 680px) {
-  .landing-nav { min-height: 58px; padding: 9px 13px 9px 18px; top: 12px; width: calc(100% - 32px); }
   .hero {
     background-position: 61% center;
     min-height: 100svh;
@@ -3925,9 +3920,8 @@ button:not(:disabled):active { transform: translateY(1px); }
 
 @media(max-width:680px) and (max-height:650px){.auth-page-compact .auth-intro{display:none}}
 /* Landing navigation follows the direction of the reader's scroll. */
-.landing-nav{position:fixed;z-index:30;transition:transform .2s ease,opacity .16s ease,visibility .2s ease}
 .landing-nav.is-scroll-hidden{transform:translate(-50%,calc(-100% - 32px));opacity:0;visibility:hidden;pointer-events:none}
-@media(prefers-reduced-motion:reduce){.landing-nav{transition:none}}
+
 
 /* Narrow blurred seams blend landing sections without softening their content. */
 .career-landing-content > section { position: relative; }

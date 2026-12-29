@@ -1,0 +1,57 @@
+@font-face{font-display:swap;font-family:'DM Sans';src:url(/hero/1.woff)}@font-face{font-display:swap;font-family:'DM Sans';font-weight:500 900;src:url(/hero/2.woff)}@font-face{font-display:swap;font-family:'Instrument Serif';src:url(/hero/5.woff)}@font-face{font-display:swap;font-family:'Instrument Serif';font-style:italic;src:url(/hero/4.woff)}
+#scene{height:100svh;min-height:565px;display:block;padding:0;position:relative;isolation:isolate;overflow:hidden;background:#fff4e2 var(--field) center /100% 100% no-repeat}
+#scene:before,#scene:after,#scene .hero-art,#scene .kicker,#scene .hero-note{display:none}
+#scene .hero-copy{position:absolute;inset:14% 0 auto;margin:0 auto;padding:0;width:100%;max-width:none;text-align:center;transform:none;z-index:3}
+#scene h1{font:400 min(9.7svh,7.2vw)/1 'Instrument Serif';letter-spacing:-.04em;margin:0;max-width:none;color:#15372f;white-space:nowrap}
+#scene h1 em{display:block;font:italic 1.1em/1.08 'Instrument Serif';letter-spacing:-.035em;color:#204c40}
+#scene .hero-sub{font:400 clamp(16px,2svh,21px)/1.38 'DM Sans';margin:1.6svh auto 0;max-width:34em;color:#202722;text-wrap:balance}
+#scene .hero-actions{display:flex;justify-content:center;margin:2.4svh auto 0}
+#cast button,#trail{position:absolute;top:0;left:0;padding:0;background:none;border:0;cursor:pointer;transform-origin:50% 70%;width:25%;will-change:transform}
+#cast button{top:62%;left:10%}#cast button:nth-child(2){left:40%;width:20%}#cast button:last-child{left:67%}
+#cast img,#cast canvas{display:block;width:100%}
+#cast button:before{content:'';position:absolute;inset:87% 0 0;background:radial-gradient(ellipse,#201c0cca,transparent 69%);z-index:-1}#cast button:last-child:before{display:none}#trail{pointer-events:none}
+@media(max-aspect-ratio:1/1){
+#scene{background-size:100% 100%;background-position:center}
+#scene .hero-copy{top:14%}
+#scene h1{font-size:min(13.5vw,7.4svh);line-height:.99}
+#scene h1 span{display:block}
+#scene .hero-sub{font-size:clamp(14px,4vw,18px);width:92%;max-width:29em}
+#scene .hero-actions{margin-top:2svh}
+}
+#scene{padding:0!important;border:0}#cast{position:absolute;inset:0}#scene .hero-copy{pointer-events:none}#scene .hero-actions button{pointer-events:auto}
+#cast button{transition:none!important;animation:none!important}#scene .hero-actions{margin-top:1.8svh} @media(max-width:540px){#scene .hero-copy{top:max(86px,14%)}#scene .hero-sub{font-size:clamp(14px,3.95vw,17px)}}
+#scene{--field:url(/hero/field.webp)}
+#scene h1 em{color:#50682c}
+#scene .hero-actions .primary-button{color:#202722;background:#ef715f;min-height:44px}
+#cast button:before{display:none}
+#cast button{transform-origin:50% 95%;outline-offset:3px}
+#cast button:focus-visible,#motion-access:focus-visible{outline:3px solid #15372f}
+.shade{position:absolute;top:0;left:0;width:180px;height:36px;background:radial-gradient(ellipse,#291a08cf,transparent 70%);pointer-events:none;transform-origin:left top}
+.career-final-cta{content-visibility:auto;contain-intrinsic-size:auto 667px}
+@media(max-width:600px){
+#scene{--field:url(/hero/phone.webp)}
+#scene .hero-copy{top:max(81px,12.8%)}
+#scene .hero-sub{margin-top:1.1svh}
+#scene h1{font-size:min(13.3vw,6.95svh)}
+}
+@media(prefers-reduced-motion:reduce){.patch,#motion-access{display:none}}
+#scene{--bw:100vw}
+#cast button:disabled{pointer-events:none}
+@media(max-width:600px) and (min-height:740px){
+ #scene .hero-copy{top:16svh}
+ #scene .hero-sub{margin-top:2.2svh}
+ #scene .hero-actions{margin-top:3.2svh}
+}
+.shade{opacity:0}
+#cast button:not([data-phase]){visibility:hidden}
+@media(prefers-reduced-motion:reduce){#cast button:not([data-phase]){visibility:visible}}
+#scene video{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;opacity:0;transition:opacity .4s}
+#scene video.playing{opacity:1}
+#scene.quiet *{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){#scene video,#motion-access{display:none}}
+@media(hover:none),(pointer:coarse){#cast button{pointer-events:none}}
+#motion-access,#motion-setting{font:500 14px 'DM Sans';color:#15372f;min-height:44px;background:#faf9f4;border:0;padding:0 14px;cursor:pointer}
+#motion-access{position:absolute;top:0;left:0;z-index:9;transform:translateY(-120%)}
+#motion-access:focus{transform:none;outline:2px solid #15372f;outline-offset:-3px}
+#motion-setting{background:transparent;text-decoration:underline}
+@media(prefers-reduced-motion:reduce){#motion-access,#motion-setting{display:none}}

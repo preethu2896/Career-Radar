@@ -1,0 +1,292 @@
+/* Import only where adopted. The wrapper is mandatory, including in review. */
+.cr-kit {
+  --kit-ink: var(--ink, #202722);
+  --kit-muted: var(--cr-muted, #58665f);
+  --kit-paper: var(--paper, #f4f1e8);
+  --kit-surface: var(--surface, #faf9f4);
+  --kit-primary: var(--deep, #15372f);
+  --kit-hover: var(--deep-2, #204c40);
+  --kit-line: var(--line, #dedfd5);
+  --kit-danger: #b42318;
+  --kit-ring: #287e6d;
+  --kit-xs: 4px;
+  --kit-sm: 8px;
+  --kit-md: 12px;
+  --kit-lg: 16px;
+  --kit-xl: 24px;
+  --kit-xxl: 32px;
+  --kit-section: 48px;
+  --kit-control: 44px;
+  --kit-icon: 18px;
+  --kit-radius: 8px;
+  --kit-panel: 12px;
+  --kit-shadow: var(--shadow, 0 12px 30px rgba(28, 50, 43, 0.08));
+  --kit-width: 1200px;
+  --kit-reading: 68ch;
+  --kit-gutter: var(--kit-xxl);
+  --kit-columns: 12;
+  --kit-safe: env(safe-area-inset-bottom, 0px);
+  --kit-display: var(--type-display, 40px);
+  --kit-section-type: var(--type-section, 24px);
+  --kit-title: var(--type-title, 16px);
+  --kit-body: var(--type-body, 15px);
+  --kit-action: var(--type-control, 14px);
+  --kit-meta: var(--type-meta, 13px);
+  --kit-serif: "Instrument Serif", Georgia, serif;
+  color: var(--kit-ink);
+  font:
+    400 var(--kit-body)/1.625 "DM Sans",
+    ui-sans-serif,
+    system-ui,
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+.cr-kit :where(*, *::before, *::after) {
+  box-sizing: border-box;
+}
+.cr-kit .kit-wrap {
+  max-width: var(--kit-width);
+  margin-inline: auto;
+  padding-inline: max(var(--kit-gutter), env(safe-area-inset-left))
+    max(var(--kit-gutter), env(safe-area-inset-right));
+}
+.cr-kit .kit-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--kit-columns), minmax(0, 1fr));
+  gap: var(--kit-lg);
+}
+.cr-kit .kit-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--kit-sm);
+  align-items: center;
+}
+.cr-kit .kit-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--kit-md);
+}
+.cr-kit .kit-heading {
+  font: 400 var(--kit-section-type)/1.2 var(--kit-serif);
+  color: var(--kit-primary);
+  margin: 0;
+}
+.cr-kit .kit-title {
+  font-size: var(--kit-title);
+  line-height: 1.375;
+  font-weight: 700;
+  margin: 0;
+}
+.cr-kit :focus-visible {
+  outline: 3px solid var(--kit-ring);
+  outline-offset: 3px;
+}
+.cr-kit :where(button, input, select, summary) {
+  font: inherit;
+  color: inherit;
+  accent-color: var(--kit-primary);
+}
+.cr-kit
+  :where(button, summary, select, input[type="checkbox"], input[type="radio"]) {
+  cursor: pointer;
+}
+.cr-kit :where(.kit-button, .kit-chip, .kit-input, .kit-option) {
+  display: inline-flex;
+  gap: var(--kit-sm);
+  align-items: center;
+  justify-content: center;
+  min-height: var(--kit-control);
+  min-width: min(100%, var(--kit-control));
+  max-width: 100%;
+  padding: var(--kit-sm) var(--kit-lg);
+  border: 1px solid var(--kit-primary);
+  border-radius: var(--kit-radius);
+  font-size: var(--kit-action);
+  line-height: 1.4;
+  font-weight: 600;
+  color: var(--kit-primary);
+  background: var(--kit-surface);
+}
+.cr-kit .kit-button svg {
+  width: var(--kit-icon);
+  height: var(--kit-icon);
+  flex: none;
+}
+.cr-kit :is(.kit-primary, .kit-chip[aria-pressed="true"]) {
+  background: var(--kit-primary);
+  color: var(--kit-surface);
+}
+.cr-kit .kit-text {
+  border-color: transparent;
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cr-kit .kit-danger {
+  color: var(--kit-danger);
+  border-color: currentColor;
+}
+.cr-kit .kit-icon {
+  padding: var(--kit-sm);
+}
+.cr-kit :is(.kit-button, .kit-chip):enabled:hover {
+  background: var(--kit-paper);
+  color: var(--kit-primary);
+}
+.cr-kit .kit-danger:enabled:hover {
+  background: var(--kit-danger);
+  color: var(--kit-surface);
+}
+.cr-kit :is(.kit-primary, .kit-chip[aria-pressed="true"]):enabled:hover {
+  background: var(--kit-hover);
+  color: var(--kit-surface);
+}
+.cr-kit :is(.kit-button, .kit-chip):active:enabled {
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+.cr-kit :disabled {
+  background: var(--kit-paper);
+  border-color: var(--kit-line);
+  color: var(--kit-muted);
+  cursor: not-allowed;
+  opacity: 1;
+}
+.cr-kit .kit-input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding-inline: var(--kit-md);
+  font-weight: 400;
+  font-size: 16px;
+  border-color: var(--kit-muted);
+}
+.cr-kit .kit-input[aria-invalid="true"] {
+  border-color: var(--kit-danger);
+}
+.cr-kit .kit-label {
+  display: grid;
+  gap: var(--kit-xs);
+  font-weight: 600;
+  font-size: var(--kit-action);
+}
+.cr-kit .kit-option {
+  padding-inline: var(--kit-xs);
+  border: 0;
+  background: none;
+  font-weight: 400;
+}
+.cr-kit .kit-option input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  flex: none;
+}
+.cr-kit .kit-badge {
+  display: inline-block;
+  background: var(--kit-paper);
+  color: var(--kit-primary);
+  padding: var(--kit-xs) var(--kit-sm);
+  font-size: var(--kit-meta);
+  border-radius: var(--kit-xs);
+}
+.cr-kit .kit-card {
+  background: var(--kit-surface);
+  border: 1px solid var(--kit-line);
+  border-radius: var(--kit-panel);
+  padding: var(--kit-lg);
+  min-width: 0;
+}
+.cr-kit .kit-error {
+  color: var(--kit-danger);
+}
+.cr-kit .kit-note {
+  color: var(--kit-muted);
+  font-size: var(--kit-meta);
+}
+.cr-kit .kit-dialog {
+  width: min(460px, calc(100% - 32px));
+  max-width: 100%;
+  max-height: 85dvh;
+  padding: var(--kit-xl);
+  border: 1px solid var(--kit-line);
+  border-radius: var(--kit-panel);
+  color: inherit;
+  background: var(--kit-surface);
+  box-shadow: var(--kit-shadow);
+  overscroll-behavior: contain;
+}
+.cr-kit .kit-dialog::backdrop {
+  background: rgba(28, 50, 43, 0.55);
+}
+.cr-kit .kit-tip {
+  position: relative;
+  display: inline-flex;
+}
+.cr-kit [role="tooltip"] {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  z-index: 2;
+  background: var(--kit-primary);
+  color: var(--kit-surface);
+  padding: var(--kit-sm);
+  width: min(200px, 65vw);
+  border-radius: var(--kit-radius);
+  font-size: var(--kit-meta);
+}
+.cr-kit .loading-skeleton .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+.cr-kit .loading-skeleton .skeleton-line {
+  display: block;
+  background: var(--kit-line);
+  height: 12px;
+  margin-block: var(--kit-sm);
+  border-radius: var(--kit-xs);
+}
+.cr-kit .loading-skeleton .skeleton-line-title {
+  width: 60%;
+  height: 20px;
+}
+@media (max-width: 1023px) {
+  .cr-kit {
+    --kit-columns: 8;
+    --kit-gutter: 24px;
+  }
+}
+@media (max-width: 639px) {
+  .cr-kit {
+    --kit-columns: 4;
+    --kit-gutter: 16px;
+    --kit-display: 30px;
+  }
+  .cr-kit .kit-sheet {
+    margin: auto 0 0;
+    width: 100%;
+    border-radius: var(--kit-panel) var(--kit-panel) 0 0;
+    padding: var(--kit-lg) max(16px, env(safe-area-inset-right))
+      calc(16px + var(--kit-safe)) max(16px, env(safe-area-inset-left));
+  }
+}
+@media (max-width: 359px) {
+  .cr-kit {
+    --kit-gutter: 12px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cr-kit :is(.kit-button, .kit-chip) {
+    transition:
+      background-color 120ms,
+      color 120ms;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cr-kit :is(.kit-button, .kit-chip, .skeleton-line) {
+    animation: none;
+    transition: none;
+  }
+}

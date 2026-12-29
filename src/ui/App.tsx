@@ -1,5 +1,8 @@
+import { mountHero } from "./heroAnimation.js";
+import "./hero.css";
 import {
   ArrowRight,
+  ArrowUpRight,
   Check,
   Globe2,
   LineChart,
@@ -9,7 +12,14 @@ import {
   X,
   Zap,
 } from "lucide-react";
-import { lazy, Suspense, useCallback, useEffect, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import handUrl from "../../hand.webp";
 import { signOut } from "../services/auth.js";
 import { parseCompanyProfilePath } from "../services/companyProfileUrls.js";
@@ -164,6 +174,13 @@ function Logo({ light = false }: { light?: boolean }) {
   );
 }
 
+const landingLinks = [
+  ["/companies", "Companies"],
+  ["#how-it-works", "How it works"],
+  ["/pricing", "Pricing"],
+  ["/about#what-we-do", "Our approach"],
+] as const;
+
 function Landing({
   onEnter,
   onLogin,
@@ -189,7 +206,15 @@ function Landing({
       setLogoutBusy(false);
     }
   };
+  const heroRef = useRef<HTMLElement>(null);
+  useEffect(() => heroRef.current ? mountHero(heroRef.current, handUrl) : undefined, []);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const nav = useRef<HTMLElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const profile = useRef<HTMLDetailsElement>(null);
+  const [inGuide, setInGuide] = useState(
+    () => window.location.hash === "#how-it-works",
+  );
   const [landingNavHidden, setLandingNavHidden] = useState(false);
 
   useEffect(() => {
@@ -212,7 +237,8 @@ function Landing({
       if (
         y < 80 ||
         mobileNavOpen ||
-        document.querySelector(".landing-nav :focus-visible")
+        profile.current?.open ||
+        nav.current?.querySelector(":focus-visible")
       ) {
         movement = 0;
         direction = 0;
@@ -241,25 +267,105 @@ function Landing({
   }, [showNavigation, mobileNavOpen]);
 
   useEffect(() => {
-    if (!mobileNavOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMobileNavOpen(false);
+    const compact = window.matchMedia("(max-width: 875px)");
+    const close = () => {
+      setMobileNavOpen(false);
+      if (profile.current) profile.current.open = false;
     };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [mobileNavOpen]);
+    const dismissOutside = (event: Event) => {
+      if (event.target instanceof Node && !nav.current?.contains(event.target))
+        close();
+    };
+    const updateHash = () =>
+      setInGuide(window.location.hash === "#how-it-works");
+    compact.addEventListener("change", close);
+    window.addEventListener("hashchange", updateHash);
+    document.addEventListener("pointerdown", dismissOutside);
+    document.addEventListener("focusin", dismissOutside);
+    return () => {
+      compact.removeEventListener("change", close);
+      window.removeEventListener("hashchange", updateHash);
+      document.removeEventListener("pointerdown", dismissOutside);
+      document.removeEventListener("focusin", dismissOutside);
+    };
+  }, []);
+
+  const links = landingLinks.map(([href, label]) => (
+    <a
+      key={href}
+      href={href}
+      aria-current={
+        href === "#how-it-works" && inGuide ? "location" : undefined
+      }
+      onClick={() => setMobileNavOpen(false)}
+    >
+      {label}
+      <ArrowRight size={18} aria-hidden="true" />
+    </a>
+  ));
+  const accountLinks = (
+    <>
+      <a href="/profile">Profile</a>
+      <a href="/settings">Settings</a>
+      <a href="/settings#settings-subscription">Subscription</a>
+      <button disabled={logoutBusy} onClick={() => void logout()}>
+        {logoutBusy ? "Signing out…" : "Sign out"}
+      </button>
+      {logoutError && (
+        <p className="cr-error" role="alert">
+          {logoutError}
+        </p>
+      )}
+    </>
+  );
+  const signIn = landingAccount.loading ? (
+    <span
+      className="cr-account-pending"
+      role="status"
+      aria-label="Loading account"
+    />
+  ) : landingAccount.error ? (
+    <button className="text-button" onClick={landingAccount.retry}>
+      Retry account
+    </button>
+  ) : (
+    <button className="text-button" onClick={onLogin}>
+      Sign in <ArrowUpRight size={18} aria-hidden="true" />
+    </button>
+  );
 
   return (
     <div id="top" className="landing">
       {showNavigation ? (
         <nav
+          ref={nav}
+          aria-label="Main navigation"
           className={
             "landing-nav" + (landingNavHidden ? " is-scroll-hidden" : "")
           }
           aria-hidden={landingNavHidden}
           onFocusCapture={() => setLandingNavHidden(false)}
+          onKeyDown={(event) => {
+            if (event.key !== "Escape") return;
+            if (mobileNavOpen) {
+              setMobileNavOpen(false);
+              toggle.current?.focus();
+            } else if (profile.current?.open) {
+              profile.current.open = false;
+              profile.current.querySelector("summary")?.focus();
+            }
+          }}
         >
-          <a className="brand-home" href="/" aria-label="Career Radar jobs">
+          <a
+            className="brand-home"
+            href="/"
+            aria-label="CareerRadar home"
+            onClick={() => {
+              setMobileNavOpen(false);
+              if (profile.current) profile.current.open = false;
+            }}
+            aria-current="page"
+          >
             <img
               className="cr-navbar-mark"
               src="/careerradar-logo.png"
@@ -271,128 +377,43 @@ function Landing({
             />
             <Logo />
           </a>
-          <div className="landing-links">
-            <a href="/jobs">Jobs</a>
-            <a href="/companies">Companies</a>
-            <a href="/about#what-we-do">Our approach</a>
-          </div>
+          <div className="landing-links">{links}</div>
           <div className="landing-actions">
-            {landingAccount.userId ? (
-              <details className="sf-account-menu">
-                <summary aria-label="Profile menu">Profile</summary>
-                <div>
-                  <a href="/profile">Profile</a>
-                  <a href="/settings">Settings</a>
-                  <a href="/settings#settings-subscription">Subscription</a>
-                  <button disabled={logoutBusy} onClick={() => void logout()}>
-                    {logoutBusy ? "Signing out…" : "Sign out"}
-                  </button>
-                  {logoutError ? (
-                    <p className="cr-error" role="alert">
-                      {logoutError}
-                    </p>
-                  ) : null}
-                </div>
-              </details>
-            ) : landingAccount.loading ? (
-              <span
-                className="cr-account-pending"
-                role="status"
-                aria-label="Loading account"
-              />
-            ) : landingAccount.error ? (
-              <button className="text-button" onClick={landingAccount.retry}>
-                Retry account
-              </button>
-            ) : (
-              <button className="text-button" onClick={onLogin}>
-                Sign in
-              </button>
-            )}
-            <button className="nav-cta" onClick={onEnter}>
-              Explore jobs <ArrowRight size={15} />
+            <div className="landing-account">
+              {landingAccount.userId ? (
+                <details ref={profile} className="sf-account-menu">
+                  <summary aria-label="Profile menu">Profile</summary>
+                  <div>{accountLinks}</div>
+                </details>
+              ) : (
+                signIn
+              )}
+            </div>
+            <a className="nav-cta" href="/jobs">
+              <span>Explore </span>jobs{" "}
+              <ArrowRight size={18} aria-hidden="true" />
+            </a>
+            <button
+              ref={toggle}
+              className="mobile-menu"
+              aria-label={
+                mobileNavOpen ? "Close navigation" : "Open navigation"
+              }
+              aria-expanded={mobileNavOpen}
+              aria-controls={mobileNavOpen ? "landing-menu" : undefined}
+              onClick={() => setMobileNavOpen((open) => !open)}
+            >
+              {mobileNavOpen ? (
+                <X size={22} aria-hidden="true" />
+              ) : (
+                <Menu size={24} aria-hidden="true" />
+              )}
             </button>
           </div>
-          <button
-            className="mobile-menu"
-            aria-label={mobileNavOpen ? "Close navigation" : "Open navigation"}
-            aria-expanded={mobileNavOpen}
-            onClick={() => setMobileNavOpen((open) => !open)}
-          >
-            {mobileNavOpen ? <X size={20} /> : <Menu size={20} />}
-          </button>
           {mobileNavOpen && (
-            <div className="mobile-nav-panel">
-              <a href="/jobs" onClick={() => setMobileNavOpen(false)}>
-                Jobs
-              </a>
-              <a
-                href="/about#what-we-do"
-                onClick={() => setMobileNavOpen(false)}
-              >
-                Our approach
-              </a>
-              <a
-                href="/about#how-it-works"
-                onClick={() => setMobileNavOpen(false)}
-              >
-                How it works
-              </a>
-              {landingAccount.userId ? (
-                <>
-                  <a href="/profile" className="mobile-nav-link">
-                    Profile
-                  </a>
-                  <a href="/settings" className="mobile-nav-link">
-                    Settings
-                  </a>
-                  <a
-                    href="/settings#settings-subscription"
-                    className="mobile-nav-link"
-                  >
-                    Subscription
-                  </a>
-                  <button
-                    className="mobile-nav-link"
-                    disabled={logoutBusy}
-                    onClick={() => void logout()}
-                  >
-                    {logoutBusy ? "Signing out…" : "Sign out"}
-                  </button>
-                </>
-              ) : landingAccount.loading ? (
-                <span
-                  className="cr-account-pending"
-                  role="status"
-                  aria-label="Loading account"
-                />
-              ) : landingAccount.error ? (
-                <button
-                  className="mobile-nav-link"
-                  onClick={landingAccount.retry}
-                >
-                  Retry account
-                </button>
-              ) : (
-                <button
-                  className="mobile-nav-link"
-                  onClick={() => {
-                    setMobileNavOpen(false);
-                    onLogin();
-                  }}
-                >
-                  Sign in
-                </button>
-              )}
-              <button
-                className="mobile-nav-cta"
-                onClick={() => {
-                  setMobileNavOpen(false);
-                  onEnter();
-                }}
-              >
-                Explore jobs <ArrowRight size={15} />
-              </button>
+            <div id="landing-menu" className="mobile-nav-panel">
+              {links}
+              {landingAccount.userId ? accountLinks : signIn}
             </div>
           )}
         </nav>
@@ -405,7 +426,7 @@ function Landing({
             Your CareerRadar account and private data have been deleted.
           </p>
         ) : null}
-        <section className="hero">
+        <section className="hero" ref={heroRef}>
           <div className="hero-copy">
             <div className="kicker">
               <span className="kicker-line" />
@@ -519,7 +540,7 @@ function Landing({
           </div>
           <div
             className="career-final-hand"
-            style={{ backgroundImage: `url(${handUrl})` }}
+
             aria-hidden="true"
           />
         </section>
