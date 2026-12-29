@@ -17,6 +17,14 @@ import {
   computeExpectedEligibleSet,
   verifyExactEligibilitySet,
 } from "../supabase/functions/_shared/day1Eligibility.ts";
+import {
+  executeAtomicRecoveryTransition,
+  parseRecoveryCliArgs,
+  runBoundedRecoveryPreflight,
+  validateRecoveryApproval,
+  validateRecoveryBudget,
+} from "../supabase/functions/_shared/day1RecoveryControl.ts";
+import { runDay1RecoveryFlow } from "../supabase/functions/_shared/day1RecoveryRunner.ts";
 const root =
     process.env.CAREERRADAR_ROOT ?? "C:/Users/preet/OneDrive/Desktop/startupss",
   out =
@@ -32,7 +40,29 @@ process.once("SIGINT", () => onTerminateSignal("SIGINT"));
 process.once("SIGTERM", () => onTerminateSignal("SIGTERM"));
 const isAborted = () => signalAborted || budgetRef.stopped;
 let budgetRef: { stopped: boolean } = { stopped: false };
-if (!process.argv.includes("--execute-approved-day1"))
+const cliMode = parseRecoveryCliArgs(process.argv);
+if (cliMode.isRecoveryExecution && cliMode.isOrdinaryDay1Execution) {
+  throw Error("CONFLICTING_EXECUTION_FLAGS");
+}
+if (cliMode.isRecoveryExecution) {
+  const recoveryApproval = JSON.parse(
+    await readFile(root + "/catalogue/day1-recovery-approval.json", "utf8"),
+  );
+  const recoveryBudget = JSON.parse(
+    await readFile(root + "/catalogue/day1-recovery-budget.json", "utf8"),
+  );
+  validateRecoveryBudget(recoveryBudget);
+  validateRecoveryApproval(recoveryApproval, recoveryBudget, {
+    requireEnabled: true,
+  });
+  // Fail closed until an approved R6B live adapter wires bounded preflight,
+  // executeAtomicRecoveryTransition, and CAS publication explicitly.
+  void executeAtomicRecoveryTransition;
+  void runBoundedRecoveryPreflight;
+  void runDay1RecoveryFlow;
+  throw Error("LIVE_RECOVERY_ADAPTER_NOT_ENABLED_IN_R6A");
+}
+if (!cliMode.isOrdinaryDay1Execution)
   throw Error("EXPLICIT_DAY1_APPROVAL_FLAG_REQUIRED");
 loadEnvFile(root + "/.env.local");
 loadEnvFile(root + "/.env.turso.local");

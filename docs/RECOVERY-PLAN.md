@@ -96,3 +96,79 @@ Planned post-R6 milestone scope (requires separate owner approval before impleme
 6. Incremental collection, two-consecutive-complete-miss closed-job detection, and 72-hour expired-job visibility enforcement.
 7. Source health monitoring and budget-aware collection scheduling (no arbitrary frequencies or expanded catalogue caps without owner approval).
 
+## 6. Phase R6A — Live Recovery Preparation Plan (2026-12-29, NOT Executed)
+
+> **NO live database reads, mutations, migrations, collection runs, schedule changes, or production deployments were executed in R6A.** All items below require explicit owner approval before execution.
+
+### 6.1 Runner Wiring & Local Verification
+- Extracted `supabase/functions/_shared/day1RecoveryRunner.ts` (`runDay1RecoveryFlow`) wiring `executeAtomicRecoveryTransition`, `runBoundedRecoveryPreflight`, `validateRecoveryApproval`, `validateRecoveryBudget`, and `validateRecoveryUsageEvidence`.
+- Wired `scripts/day1-manual.mts` to parse `--execute-approved-day1-recovery` via `parseRecoveryCliArgs` and validate `catalogue/day1-recovery-approval.json` + `catalogue/day1-recovery-budget.json` **before** calling `loadEnvFile` or opening any DB connection. Fails closed by default (`authorizationEnabled: false`).
+- Preserved historical `catalogue/day1-approval.json` untouched; `kill_switch` stays `1`, schedules OFF, `day2Approved: false`.
+- **Hosted vs Local Scale Distinction:** R5C-OPT hosted Cloudflare CPU acceptance (`<= 9 ms`) used **171 synthetic jobs** (`r5c-staging/`). **5,000-job verification remains local only.**
+
+### 6.2 Proposed Supabase Migration Order & Verification SQL (DO NOT APPLY YET)
+Strict chronological order (all additive, `SECURITY DEFINER SET search_path = public, pg_temp`, `REVOKE ALL FROM PUBLIC, anon, authenticated`):
+1. `supabase/migrations/202612110001_usage_action_digits.sql`
+   - Widens `record_catalogue_usage` `p_action` regex to `^[a-z0-9_/-]{1,80}$` (accepts `day1_manual`).
+   - Preserves signature, `FOR UPDATE` locking, `USAGE_ID_CONFLICT`, 1-month pruning, and `service_role`-only execute.
+   - Note: `REVOKE ALL ... FROM PUBLIC, anon, authenticated; GRANT EXECUTE ... TO service_role` — run **before** `202612120002` so custom role grants are clean.
+2. `supabase/migrations/202612120001_usage_evidence_rpc.sql`
+   - Adds `STABLE` read-only `get_catalogue_usage_evidence(p_month, p_baseline, p_cap, p_limit DEFAULT 20)` bounded to `p_limit` `1..50` with `truncated` flag.
+   - Review note: malformed `p_month` returns `{"month": null, "rowsRead": null, ...}` rather than raising; TypeScript validators (`validateRecoveryUsageEvidence` and `CatalogueUsageCircuitBreaker`) reject `null` / mismatched month fail-closed.
+   - Future index suggestion (not applied): partial index on `catalogue_usage_events(month, at, request_id) WHERE partial = true`.
+3. `supabase/migrations/202612120002_usage_least_privilege_roles.sql`
+   - Creates idempotent `NOLOGIN NOINHERIT` roles (`catalogue_usage_reader`, `catalogue_usage_recorder`, `catalogue_usage_alert_acker`), revokes direct table access, grants function-level `EXECUTE` per role + `service_role`.
+   - Prerequisite verified: `ack_catalogue_usage_alert(text, smallint)` already exists in `202612030001_catalogue_usage_ledger.sql`.
+   - Custom-role JWT issuance is NOT enabled or claimed production-ready yet; keep `service_role` server-only until Auth/PostgREST verification.
+- Preserves existing auth, candidate profiles, resumes, and 3-free-unlock entitlement tables completely untouched.
+- Post-migration read-only verification SQL (requires owner approval to run on live Supabase):
+  - Check applied rows in `supabase_migrations.schema_migrations`.
+  - Check `pg_proc.prosecdef`, `proconfig` (`search_path`), and `has_function_privilege('anon'|'authenticated'|'service_role', ..., 'EXECUTE')` for all three RPCs.
+  - Check `pg_roles` for the three `NOLOGIN NOINHERIT` roles and `has_table_privilege` = `false` on all `catalogue_usage_*` tables.
+  - Confirm `SELECT * FROM public.get_catalogue_usage_evidence('2026-12', 0, 125000000, 50)` returns `incomplete` and partial events accurately without mutating any row.
+
+### 6.3 Surviving Usage Evidence & Bounded Read-Only Turso Inspection Plan
+**Historical December evidence (NOT live provider measurements):**
+- Confirmed ledger lower bound: `46` events, `8,581` recorded reads (`3` Day 1 events: `815`, `3,683`, `196` = `4,694` reads lower bound).
+- Partial event ID: `day1-2026-12-04T09-38-58-963Z-database` (`3,683` reads; `incomplete: true`).
+- Unknown: exact missing provider-side reads/writes from aborted Dec 4 attempt and December dashboard/ledger overlap.
+- **Do NOT assume January 1 reset has already occurred** (current UTC date is `2026-12-29`; ~3 days before `2027-01-01`).
+
+**Proposed bounded read-only Turso inspection (hard stop: 2,000 reads / 0 writes):**
+1. Control row (`est. 1 R / 0 W`): `SELECT id, kill_switch, run_id, status, allowed_ids FROM catalogue_day1_control WHERE id = 1;`
+2. Archive check (`est. 1–5 R / 0 W`): `SELECT name FROM sqlite_master WHERE type='table' AND name='catalogue_day1_control_archive';`
+3. Catalogue generation & meta (`est. <= 20 R / 0 W`): `SELECT key, value FROM catalogue_meta LIMIT 20;`
+4. Public eligible count (`est. 1–50 R / 0 W`): `SELECT COUNT(*) AS eligible_count FROM public_jobs;`
+5. Source registry for 3 approved IDs (`est. 3–10 R / 0 W`): `SELECT id, name, provider, enabled, status, last_checked_at FROM catalogue_sources WHERE id IN (?, ?, ?);`
+6. Job count per approved source (`est. <= 500 R / 0 W`, optional only if needed after provider dashboard check): verify via indexed `source_id` count only.
+- **Total expected reads:** `~30–600 R` (hard stop at `2,000 R / 0 W`). Check Turso dashboard directly for billing-period reads, writes, and storage first (**0 DB reads**).
+
+### 6.4 Option C1 vs Option C2 Recommendation
+- **Option C1 (December recovery):** Reconcile Dec 4 unknown usage inside December (`2026-12`) and execute under `25,000 R / 28,500 W` before Jan 1. **Risk:** Only ~3 UTC days remain; December ledger is marked `incomplete` with unresolved dashboard/ledger overlap, leaving tight time margin for careful migration + reconciliation.
+- **Option C2 (January recovery — RECOMMENDED):** Wait ~3 days for the `2027-01-01` UTC Turso monthly counter reset while keeping `kill_switch=1` and schedules OFF; perform read-only live inspection + Supabase migrations during Dec 29–31; verify `2026-12` historical partial evidence remains preserved intact (never deleted or cleared); then authorize Day 1 recovery in `2027-01` under a fresh, strictly metered `25,000 R / 28,500 W` ceiling (`2,000 R / 0 W` preflight + `23,000 R / 28,500 W` runner).
+- **Important:** Do NOT assume January has already reset; verify provider dashboard billing cycle on or after `2027-01-01T00:00Z` before authorizing any live run.
+
+### 6.5 Controlled 3-Source Collection Recovery (NOT Permanent Limit)
+Validation sources only: **Meesho** (Lever, `69ad198e-39cc-4d97-be89-5fb94233c997`), **InMobi** (Greenhouse, `e367c903-b665-4ada-8f4e-d8e3906d23a0`), **Sarvam AI** (Ashby, `812e70f2-f8e9-42fa-9200-1c73fa5c8c38`).
+- Full-board validation (`20–100` jobs, visible ID coverage), 72-hour public freshness window, two consecutive complete-board misses before closure, max `5,000` eligible public jobs cap, kill switch ON and schedules OFF until separately approved.
+
+### 6.6 Temporary R5C Resource Inventory (Preserved — Do NOT Delete Yet)
+- Cloudflare Worker `careerradar-staging`: live version `b2916775-23bf-4d84-8117-8729321fcf9a` (rollback versions preserved: `8b0ea182-4eba-4b37-832f-df17ed872e36` Dec 16 v#39, `bb2b0535-9e2d-4187-adbb-b39ae4978908` R5C pass #2).
+- Private R2 prefix `careerradar-staging-fallback/r5c-staging/` (`r5c-staging-gen-001`, 104 objects, `17,568 B`). Pre-existing 502 objects (`2,878,069 B`) and `careerradar-backups` (3 objects, `685,822,936 B`) untouched.
+- Scoped staging secrets: existing Dec 16 secrets preserved + 3 ephemeral `R5C_*` secrets.
+- Cleanup recommendation (separate owner decision): delete `r5c-staging/` prefix only after R6 staging tests finish, and keep rollback `8b0ea182` until final production Worker cutover.
+
+### 6.7 Automatic Source Discovery & Collection Roadmap (10 Milestones, Post-R6 — NOT Implemented)
+Historical archive snapshot (verified 2026-12-04 in `catalogue/archive-storage.md`, SHA-256 `9112b9e2...`, `685,817,808 B`): **272,227 archived jobs, 20,513 company records, 15,142 source records, 6 metadata rows**. **These are historical archive counts, NOT current active inventory.**
+1. Validate & recover surviving historical employer source records against current ATS endpoints.
+2. Automatically discover new employers (seed registries, startup/tech directories, permitted public datasets).
+3. Automatically identify official employer career pages (robots/rate-limit compliant, domain-verified).
+4. Detect supported ATS platforms (Lever, Greenhouse, Ashby, plus permitted future adapters).
+5. Validate & deduplicate candidate sources (domain + canonical board ID; reject aggregators/duplicates).
+6. Controlled registration of approved eligible sources with per-source safety metadata.
+7. Incremental collection of new & updated jobs inside bounded transactional batches & monthly budgets.
+8. Closed/expired job detection (two consecutive complete-board misses + 72-hour public freshness window).
+9. Automatic source health monitoring (zero-result, partial-board, HTTP error, and drift quarantine + alerts).
+10. Budget-aware platform expansion & scheduling (never exceed Free-tier ceilings without explicit owner approval).
+
+

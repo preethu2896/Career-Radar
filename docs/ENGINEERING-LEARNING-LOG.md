@@ -91,6 +91,11 @@
 - **Lesson 2 (Cut Redundant Crypto & Allocations Before Compromising Validation):** Zero-copy `sha256Hex` with a 256-entry hex LUT, direct `ReadableStream` decompression (no `Blob` copy), bounded HMAC `CryptoKey` + query-hash caches, skipping the duplicate manifest canonical-JSON re-hash *only* when `pointer.manifestSha256` already cryptographically matched raw bytes, and early-exit freshness checking cut hosted cold emergency R2 listing CPU from `9/15/18 ms` to `4/5/9 ms` (`3x` faster median) while preserving every integrity, freshness, checksum, and redaction guarantee.
 - **Lesson 3 (Pinpoint Cold Spikes With Per-Request Deltas):** Logging `internalInvocationsDelta` alongside timestamp-ordered events proved the `11 ms` SDK spike was `careerradar_search_jobs` (first cold gateway + upstream call in isolate), NOT initialization. Caching the synthetic fixture template and optimizing the gateway brought the full SDK session down to `0/1/9 ms`.
 
+## Entry 20 — 2026-12-28 — R6A: Cursor Boundary Ordering, Pointer Hash Hardening & Recovery Runner Wiring
+- **Lesson 1 (Check Cursor `afterId` Before Per-Row Freshness Skips):** When `action=jobs` checked row freshness before flipping `foundAfter`, an individually expired boundary row (`afterId`) could drop the entire rest of the page. Always advance the cursor boundary first, then skip expired rows so expired items are never returned while remaining fresh rows paginate cleanly.
+- **Lesson 2 (Never Treat Falsy Hash Strings as Absent):** `if (pointer.manifestSha256)` silently skipped raw-byte verification on `""`. Checking `pointer.manifestSha256 !== undefined` and validating against `/^[a-f0-9]{64}$/` closes that gap fail-closed.
+- **Lesson 3 (Separate Commit Ambiguity From Rollback & `committed_incomplete`):** `day1RecoveryRunner.ts` models `ambiguous_commit` (never retry, never claim rollback, record partial/unknown usage), `committed_incomplete` (confirmed commit + failed post-commit publication/usage), and pre-commit rollback (`confirmed` vs `unconfirmed`) as strictly distinct outcomes, keeping `kill_switch=1` throughout.
+
 
 
 

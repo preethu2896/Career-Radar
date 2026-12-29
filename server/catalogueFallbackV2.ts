@@ -1267,7 +1267,17 @@ export function createShardedFallbackV2Reader(options: {
     }
     const manBytes = await readBoundedStream(manObj.body, MAX_MANIFEST_BYTES, "MANIFEST_TOO_LARGE");
     let pointerHashVerified = false;
-    if (pointer.manifestSha256) {
+    if (pointer.manifestSha256 !== undefined) {
+      if (
+        typeof pointer.manifestSha256 !== "string" ||
+        !VALID_SHA256_RE.test(pointer.manifestSha256)
+      ) {
+        throw new FallbackV2Error(
+          "INVALID_MANIFEST",
+          "Active pointer manifestSha256 is malformed",
+          503,
+        );
+      }
       if ((await sha256Hex(manBytes)) !== pointer.manifestSha256) {
         throw new FallbackV2Error(
           "CHECKSUM_MISMATCH",
@@ -1493,12 +1503,12 @@ export function createShardedFallbackV2Reader(options: {
         for (const ref of shardRefs) {
           const shard = await readVerifiedJson<any[]>(ref);
           for (const item of shard) {
-            const checked = Date.parse(String(item?.last_checked_at ?? ""));
-            if (!Number.isFinite(checked) || checked < cutoffMs || checked > maxFutureMs) {
-              continue;
-            }
             if (!foundAfter) {
               if (String(item.id) === afterId) foundAfter = true;
+              continue;
+            }
+            const checked = Date.parse(String(item?.last_checked_at ?? ""));
+            if (!Number.isFinite(checked) || checked < cutoffMs || checked > maxFutureMs) {
               continue;
             }
             if (rows.length < limit) {

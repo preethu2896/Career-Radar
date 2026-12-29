@@ -45,9 +45,9 @@
 | DB | `DBOPT-08` origin auth, canonical cache keys, circuit breaker | YES | YES | NO | N/A | NO | Phase R3G (`catalogueOriginSecurity.ts`, `december-public-browse-policy.json`, `tests/dbopt08OriginSecurity.test.ts`); not prod verified |
 | DB | `DBOPT-09/10/11` unknown-counter & settled usage safety | YES | YES | NO | N/A | NO | Phase R3C (`tests/dbopt09UsageConcurrency.test.ts`); not prod verified |
 | DB | `DBOPT-12` action-name digits & revised budgets | YES | YES | NO | N/A | NO | Phase R3E (`202612110001_usage_action_digits.sql`, `day1-recovery-budget.json`); migration NOT applied live |
-| DB | `DBOPT-13` append-only recovery auth & atomic transitions | YES | YES | NO | N/A | NO | Phase R3F (`day1RecoveryControl.ts`, `202612120001`, `202612120002`); migrations NOT applied live |
+| DB | `DBOPT-13` append-only recovery auth & atomic transitions | YES | YES | NO | N/A | NO | Phase R3F + R6A (`day1RecoveryRunner.ts` wired into `day1-manual.mts`, `tests/r6aRecoveryAndFallback.test.ts`); migrations NOT applied live |
 | Edge | Cloudflare Worker (`wrangler.jsonc` + Static Assets) | YES | YES | YES | NO | NO | R5C-OPT: private `careerradar-staging` v`b2916775` (rollback `8b0ea182`, `bb2b0535`); prod bundle 18 zero-dep modules |
-| Edge | Sharded V2 R2 fallback catalogue | YES | YES | YES | NO | NO | R5C-OPT: `r5c-staging/` prefix (104 objs, 17,568 B); cold list `4/5/9 ms`, cold job `4/5/6 ms` CPU; 502 pre-existing objs untouched |
+| Edge | Sharded V2 R2 fallback catalogue | YES | YES | YES | NO | NO | R5C-OPT/R6A: `r5c-staging/` (**171 synthetic jobs hosted**; 5k local only); cold list `4/5/9 ms`, cold job `4/5/6 ms` CPU; R6A hardened `afterId` + pointer hash |
 | Edge | Internal catalogue dispatch (no self-fetch) | YES | YES | YES | NO | NO | R5C-OPT: `internalInvocationsDelta` verified, `externalFetchCount = 0` across all hosted invocations |
 | MCP | Lightweight discovery & OAuth (no full SDK load) | YES | YES | YES | NO | NO | R5C-OPT: discovery `0/0/0 ms` CPU, `intDelta = 0`; invalid/expired/revoked tokens all 401 + `www-authenticate` |
 | MCP | Dependency-free edge MCP protocol | YES | YES | YES | NO | NO | R5C-OPT: official `@modelcontextprotocol/client@2.4.0` populated search (47 total, 5+5 disjoint, redacted, `<= 9 ms` CPU) |
