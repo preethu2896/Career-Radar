@@ -134,14 +134,18 @@ Strict chronological order (all additive, `SECURITY DEFINER SET search_path = pu
 - Unknown: exact missing provider-side reads/writes from aborted Dec 4 attempt and December dashboard/ledger overlap.
 - **Do NOT assume January 1 reset has already occurred** (current UTC date is `2026-12-29`; ~3 days before `2027-01-01`).
 
-**Proposed bounded read-only Turso inspection (hard stop: 2,000 reads / 0 writes):**
-1. Control row (`est. 1 R / 0 W`): `SELECT id, kill_switch, run_id, status, allowed_ids FROM catalogue_day1_control WHERE id = 1;`
-2. Archive check (`est. 1–5 R / 0 W`): `SELECT name FROM sqlite_master WHERE type='table' AND name='catalogue_day1_control_archive';`
-3. Catalogue generation & meta (`est. <= 20 R / 0 W`): `SELECT key, value FROM catalogue_meta LIMIT 20;`
-4. Public eligible count (`est. 1–50 R / 0 W`): `SELECT COUNT(*) AS eligible_count FROM public_jobs;`
-5. Source registry for 3 approved IDs (`est. 3–10 R / 0 W`): `SELECT id, name, provider, enabled, status, last_checked_at FROM catalogue_sources WHERE id IN (?, ?, ?);`
-6. Job count per approved source (`est. <= 500 R / 0 W`, optional only if needed after provider dashboard check): verify via indexed `source_id` count only.
-- **Total expected reads:** `~30–600 R` (hard stop at `2,000 R / 0 W`). Check Turso dashboard directly for billing-period reads, writes, and storage first (**0 DB reads**).
+**Proposed bounded read-only Turso inspection (verified against `catalogue/schema.sql` via `EXPLAIN QUERY PLAN`; hard stop: 2,000 reads / 0 writes):**
+- R6B-INSPECT live status (`2026-12-29T05:01Z`): **BLOCKED — NO Turso or Supabase credentials set in VM** (`TURSO_*`, `SUPABASE_*`, `VITE_SUPABASE_URL`, `DATABASE_URL` all `UNSET`). Known Supabase project ref from repo: `fahvirvrmozvkanmuwnu` (`https://fahvirvrmozvkanmuwnu.supabase.co`).
+1. `Q1_control_row` (`SEARCH catalogue_day1_control USING INTEGER PRIMARY KEY`, max `1 R / 0 W`):
+   `SELECT id, kill_switch, run_id, status, allowed_ids FROM catalogue_day1_control WHERE id = 1;`
+2. `Q2_schema_inventory` (`SCAN sqlite_master`, est. `15–50 R / 0 W`; confirms whether `catalogue_day1_control_archive` and `public_jobs` exist before querying them):
+   `SELECT name, type FROM sqlite_master WHERE type IN ('table','trigger') ORDER BY type, name LIMIT 50;`
+3. `Q3_catalogue_meta` (`SCAN catalogue_meta`, est. `6–20 R / 0 W`):
+   `SELECT key, value FROM catalogue_meta LIMIT 20;`
+4. `Q4_approved_sources_pk` (`SEARCH catalogue_sources USING INDEX sqlite_autoindex_catalogue_sources_1 (id=?)`, max `3 R / 0 W`; omits protected URL columns):
+   `SELECT id, provider, board_slug, api_region, company_id, scope, enabled, last_success_at, last_error, next_due_at, snapshot_count FROM catalogue_sources WHERE id IN ('69ad198e-39cc-4d97-be89-5fb94233c997','e367c903-b665-4ada-8f4e-d8e3906d23a0','812e70f2-f8e9-42fa-9200-1c73fa5c8c38');`
+- **Removed unsafe R6A draft queries:** `catalogue_sources` has NO `name`/`status`/`last_checked_at` columns, and unrestricted `COUNT(*)` on `catalogue_jobs` (even via covering index `catalogue_job_source`) bills 1 read per matching index entry in libSQL — check provider dashboard first (**0 DB reads**).
+- **Total worst-case reads (`Q1–Q4`):** `~25–75 R` (hard stop `2,000 R / 0 W`).
 
 ### 6.4 Option C1 vs Option C2 Recommendation
 - **Option C1 (December recovery):** Reconcile Dec 4 unknown usage inside December (`2026-12`) and execute under `25,000 R / 28,500 W` before Jan 1. **Risk:** Only ~3 UTC days remain; December ledger is marked `incomplete` with unresolved dashboard/ledger overlap, leaving tight time margin for careful migration + reconciliation.

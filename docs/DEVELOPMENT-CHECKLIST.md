@@ -54,6 +54,6 @@
 | Security | IPv4/IPv6 `/64` normalization & bounded rate limit | YES | YES | NO | NO | NO | Phase R3G/R4A/R5A (`BoundedOriginRateLimiter`, 2,048 max, expiry-first, fail closed) |
 | Security | Streaming body limits (64 KiB MCP / 16 KiB OAuth) | YES | YES | NO | NO | NO | Phase R5A (`src/mcp/bodyLimit.ts`); cancels oversized streams mid-read, fatal UTF-8, prototype guard |
 | Security | GitHub privacy & `main` branch protection | BLOCKED | NO | N/A | N/A | NO | Repo public, `main` unprotected, Dependabot off |
-| Security | npm audit (6 advisories) | BLOCKED | YES | N/A | N/A | NO | 1 mod, 4 high, 1 crit (no auto-fix) |
+| Security | npm audit (6 advisories; 5 prod) | BLOCKED | YES | N/A | N/A | NO | All 5 prod via `@vercel/blob@2.9.0` (4 high + 1 Win-only crit `cross-spawn`); 0 Worker exposure; fix in separate `@vercel/blob@3` PR |
 | Launch | SEO (crawlable HTML, sitemap, robots, JSON-LD, llms.txt) | MISSING | NO | NO | NO | NO | Planned only |
 | Launch | Payments ($1/$2.50/$9 proposal) | MISSING | NO | NO | NO | NO | Owner approval required |

@@ -96,6 +96,10 @@
 - **Lesson 2 (Never Treat Falsy Hash Strings as Absent):** `if (pointer.manifestSha256)` silently skipped raw-byte verification on `""`. Checking `pointer.manifestSha256 !== undefined` and validating against `/^[a-f0-9]{64}$/` closes that gap fail-closed.
 - **Lesson 3 (Separate Commit Ambiguity From Rollback & `committed_incomplete`):** `day1RecoveryRunner.ts` models `ambiguous_commit` (never retry, never claim rollback, record partial/unknown usage), `committed_incomplete` (confirmed commit + failed post-commit publication/usage), and pre-commit rollback (`confirmed` vs `unconfirmed`) as strictly distinct outcomes, keeping `kill_switch=1` throughout.
 
+## Entry 21 — 2026-12-28 — R6B-INSPECT: Local `EXPLAIN QUERY PLAN` & Dependency Exposure Triage
+- **Lesson 1 (Validate Inspection SQL Offline Before Live Reads):** Running `EXPLAIN QUERY PLAN` against `catalogue/schema.sql` caught wrong column assumptions (`name`/`status`/`last_checked_at` on `catalogue_sources`), missing `public_jobs` before Day 1 schema apply, and that even covering-index `COUNT(*)` on `catalogue_jobs` bills 1 row read per matching entry in libSQL.
+- **Lesson 2 (Trace Advisories to Root Package & Runtime Bundle):** All 5 production `npm audit` findings stem from a single transitive tree (`@vercel/blob@2.9.0`), with zero reachability in the Cloudflare Worker bundle, Windows-only `cross-spawn`, and safe `zod@4.6.7` already used at top level. Always separate runtime exposure from raw advisory counts before upgrading majors.
+
 
 
 
