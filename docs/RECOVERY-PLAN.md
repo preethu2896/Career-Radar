@@ -189,4 +189,51 @@ Historical archive snapshot (verified 2026-12-04 in `catalogue/archive-storage.m
 9. Automatic source health monitoring (zero-result, partial-board, HTTP error, and drift quarantine + alerts).
 10. Budget-aware platform expansion & scheduling (never exceed Free-tier ceilings without explicit owner approval).
 
+### 6.8 Phase R6B-LOCAL — Portable Recovery Adapter, Migration Plan & Private Dec Ledger Export (2026-12-29, Local Only)
+> **ZERO live Turso reads/writes, ZERO live Supabase queries/mutations, ZERO R2/Cloudflare calls or deploys performed.** Option C2 (January recovery) remains selected direction; actual live execution is **NOT authorized**.
 
+#### Adapter Implementation & Isolation
+- Added `supabase/functions/_shared/day1RecoveryAdapter.ts` (`createDay1RecoveryAdapter`) implementing `RecoveryRunnerDeps` for `runDay1RecoveryFlow()`.
+- Added optional `fetcher: typeof fetch = fetch` parameter to `meteredCatalogueWriter()` in `supabase/functions/_shared/catalogueWriteTransport.ts` (eliminates `globalThis.fetch` swapping).
+- Fixed real post-ambiguity bug in `day1RecoveryRunner.ts` + `day1RecoveryAdapter.ts`: outer `catch` no longer downgrades `ambiguous_commit` to `aborted`, and `recordControlState` skips remote SQL while `writer.inTransaction === true` (keeping `kill_switch = 1` safely persisted by `executeAtomicRecoveryTransition`).
+- Pre-`COMMIT` validation: runs `assertFreshnessWindow`, `verifyExactEligibilitySet`, and `computeMembershipHash` inside `inTransaction` before `COMMIT` so stale/wrong-ID catalogues roll back cleanly.
+- Preserves `catalogue/day1-recovery-approval.json` (`authorizationEnabled: false`), `catalogue/day1-approval.json` untouched, and `LIVE_RECOVERY_ADAPTER_NOT_ENABLED_IN_R6A` guard in `scripts/day1-manual.mts`.
+- Verified isolated prod Worker bundle (`esbuild` metafile): `18` modules, `110,740 B` raw / `26,827 B` gz, **`HAS_RECOVERY_ADAPTER=false`**, `LEAKS=[]`.
+
+#### Exact Supabase Migration Execution, Post-Check & Rollback Plan (Requires Explicit Owner Approval)
+> **Important:** Additive migrations are **NOT risk-free**. `CREATE OR REPLACE FUNCTION` replaces live RPC definitions atomically inside a transaction (taking brief locks on catalog metadata), and any `REVOKE`/`GRANT` drift or manual `202612030001` customization could break callers if overwritten blindly. Complete pre-check SQL and private December export FIRST.
+
+1. **Step 0 — Read-only pre-check & private export (manual, zero mutations):**
+   - Run the 12-query R6B-LOCAL read-only SQL pre-check in Supabase SQL Editor (`fahvirvrmozvkanmuwnu`) covering all 4 `catalogue_usage_*` tables, `relrowsecurity`, `pg_policies`, **`aclexplode` `PUBLIC` ACL (`grantee = 0`)**, `has_table_privilege` (`anon`/`authenticated`/`service_role`), indexes, column/constraint drift, `pg_get_functiondef`, `prosecdef`/`proconfig`, `schema_migrations`, and `pg_roles`.
+   - Confirm **zero** `PUBLIC`, `anon`, or `authenticated` table privileges (note `202612030001` omitted explicit `REVOKE ... FROM PUBLIC` on tables — check live!).
+   - Confirm `pg_get_functiondef` of live `record_catalogue_usage` matches `202612030001` except expected state (no unexpected manual customizations).
+   - Export private `2026-12` snapshot across all 4 tables (see procedure below) before **`2027-02-01`**.
+2. **Step 1 — Baseline history repair (optional, ONLY if using Supabase CLI migrations):**
+   - **DO NOT re-run `202612030001_catalogue_usage_ledger.sql` DDL** (it would revert the digit-accepting regex if run after `202612110001`!).
+   - Only if switching to CLI-managed migrations and after Step 0 confirms full parity: `supabase migration repair --status applied 202612030001` (requires separate owner approval).
+3. **Step 2 — Apply `202612110001_usage_action_digits.sql`:**
+   - Widens `p_action` regex from `^[a-z_/-]{1,80}$` to `^[a-z0-9_/-]{1,80}$`; keeps `SECURITY DEFINER`, `search_path = public, pg_temp`, `service_role`-only execute.
+   - **Rollback:** Save exact live `pg_get_functiondef('public.record_catalogue_usage'::regproc)` from Step 0 before running; restoring that saved definition reverts immediately without touching table rows. (Do NOT blindly re-run `202612030001` file.)
+4. **Step 3 — Apply `202612120001_usage_evidence_rpc.sql`:**
+   - Adds `STABLE` read-only `get_catalogue_usage_evidence(text, bigint, bigint, integer DEFAULT 20)`.
+   - Note documented quirk: malformed `p_month` returns `{"month": null, "rowsRead": null, ...}` (caught by TS validators).
+   - **Rollback:** `DROP FUNCTION IF EXISTS public.get_catalogue_usage_evidence(text, bigint, bigint, integer);` (zero table/data impact).
+5. **Step 4 — Apply `202612120002_usage_least_privilege_roles.sql`:**
+   - Creates `NOLOGIN NOINHERIT` roles `catalogue_usage_reader`, `catalogue_usage_recorder`, `catalogue_usage_alert_acker`; grants single-RPC `EXECUTE` per role + preserves `service_role`.
+   - Note: Custom-role JWT issuance is NOT enabled or claimed production-ready yet.
+   - **Rollback:** `REVOKE` the role grants and `DROP ROLE` only if unused (verify `pg_auth_members` is empty first).
+6. **Step 5 — Post-migration read-only verification:**
+   - Re-run queries `2`, `4`, `5`, `8`, `9`, `10` from the pre-check script.
+   - Confirm `public.get_catalogue_usage_evidence('2026-12', 0, 125000000, 50)` returns `rowsRead=8695`, `incomplete=true`, `partialEventCount=1`, `truncated=false`, and partial event `day1-2026-12-04T09-38-58-963Z-database` (`action="other"`, `3683`).
+   - Confirm `catalogue_usage_events` row count remains `67` and sum remains `8,695`.
+
+#### Private December 2026 Ledger Export Procedure (NEVER Commit to Public Repo)
+Must be completed **before `2027-02-01`** (auto-prune in `record_catalogue_usage` deletes `catalogue_usage_events WHERE month < to_char((now() AT TIME ZONE 'UTC') - interval '1 month', 'YYYY-MM')` on first daily write):
+1. In Supabase SQL Editor (read-only), export CSV or JSON downloads for **all 4 tables** filtered to `month = '2026-12'`:
+   - `public.catalogue_usage_events` (expect **67** rows, sum **8,695**, including `3,683` partial `action='other'`)
+   - `public.catalogue_usage_totals` (expect **1** row, `rows_read=8695`, `incomplete=true`)
+   - `public.catalogue_usage_endpoint_totals` (export exact per-action sums for `2026-12`)
+   - `public.catalogue_usage_alert_claims` (export exact claimed/delivered alert thresholds for `2026-12`)
+2. Store exports **privately** (encrypted personal storage / password manager attachment / private backup outside git) — **NEVER** commit them to `preethu2896/Career-Radar` (public repo!).
+3. Verify SHA-256 checksums of all 4 exported files and record ONLY checksums + row counts (not raw data) in private notes.
+4. Keep the historical `2026-12` rows untouched in Supabase (never delete or reset `incomplete=true` or relabel `action='other'`).

@@ -130,7 +130,11 @@ function isValidCounter(value: unknown): value is number {
   return false;
 }
 
-export function meteredCatalogueWriter(url: string, token: string) {
+export function meteredCatalogueWriter(
+  url: string,
+  token: string,
+  fetcher: typeof fetch = fetch,
+) {
   const endpoint = new URL("/v2/pipeline", url.replace(/^libsql:/, "https:"));
   if (
     !(
@@ -218,7 +222,7 @@ export function meteredCatalogueWriter(url: string, token: string) {
       if (beginsTx) inTransaction = true;
       dispatched = true;
       if (isCommit) lastCommitStatus = "ambiguous";
-      const r = await fetch(endpoint, {
+      const r = await fetcher(endpoint, {
         method: "POST",
         headers: {
           "content-type": "application/json",
@@ -452,7 +456,7 @@ export function meteredCatalogueWriter(url: string, token: string) {
           inTransaction = false;
           activeTxId = undefined;
           try {
-            await fetch(endpoint, {
+            await fetcher(endpoint, {
               method: "POST",
               headers: {
                 "content-type": "application/json",

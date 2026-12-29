@@ -110,6 +110,13 @@
 - **Lesson 2 (Audit Hidden Retention / Pruning Side Effects):** `record_catalogue_usage` prunes events where `month < now() - 1 month` on the first daily write — safe for `2026-12` during January 2027, but `2026-12` detail rows become eligible for deletion starting `2027-02-01` unless archived read-only first.
 - **Lesson 3 (Shared Rotation IDs Can Break Production):** Both temporary Turso tokens shared the database's `rid` (`293304f1...`), so running a blanket `turso db tokens invalidate` would revoke production's live token too. Always inspect rotation scope before revoking.
 
+## Entry 24 — 2026-12-29 — R6B-LOCAL: Ambiguous-Commit Status Preservation, Pre-COMMIT Checks & `PUBLIC` ACL Audits
+- **Lesson 1 (Post-Ambiguity Catch Blocks Must Never Downgrade Status):** When a network drop occurred during `COMMIT`, `meteredCatalogueWriter` kept `inTransaction = true` and `lastCommitStatus = "ambiguous"`. Calling `recordControlState` over that session threw `RECOVERY_CONTROL_FORBIDDEN_IN_TRANSACTION`, and `runDay1RecoveryFlow`'s outer `catch` overwrote `ambiguous_commit` with `aborted`! Guarding `if (writer.inTransaction) return;` and `if (result.status !== "ambiguous_commit")` preserves truthful ambiguity forever.
+- **Lesson 2 (Validate Eligibility & Membership Hash Before `COMMIT`, Not After):** Running `assertFreshnessWindow`, `verifyExactEligibilitySet`, and `computeMembershipHash` *inside* `inTransaction` before `COMMIT` rolls back stale or wrong-ID catalogues cleanly before they ever become visible.
+- **Lesson 3 (Inspect `grantee = 0` via `aclexplode` for True `PUBLIC` ACLs):** `202612030001` revoked table grants from `anon, authenticated` but omitted `PUBLIC`. Using `LEFT JOIN LATERAL aclexplode(coalesce(c.relacl, acldefault('r', c.relowner)))` exposes `grantee = 0` (`PUBLIC`) reliably without triggering role-lookup errors.
+- **Lesson 4 (Injected `fetcher` Beats `globalThis.fetch` Swapping):** Adding optional `fetcher = fetch` to `meteredCatalogueWriter` eliminates global fetch races across concurrent isolated tests and cleanly separates `readToken` (preflight) from `writeToken` (recovery writer).
+
+
 
 
 

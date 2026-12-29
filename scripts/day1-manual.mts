@@ -25,6 +25,7 @@ import {
   validateRecoveryBudget,
 } from "../supabase/functions/_shared/day1RecoveryControl.ts";
 import { runDay1RecoveryFlow } from "../supabase/functions/_shared/day1RecoveryRunner.ts";
+import { createDay1RecoveryAdapter } from "../supabase/functions/_shared/day1RecoveryAdapter.ts";
 const root =
     process.env.CAREERRADAR_ROOT ?? "C:/Users/preet/OneDrive/Desktop/startupss",
   out =
@@ -60,6 +61,7 @@ if (cliMode.isRecoveryExecution) {
   void executeAtomicRecoveryTransition;
   void runBoundedRecoveryPreflight;
   void runDay1RecoveryFlow;
+  void createDay1RecoveryAdapter;
   throw Error("LIVE_RECOVERY_ADAPTER_NOT_ENABLED_IN_R6A");
 }
 if (!cliMode.isOrdinaryDay1Execution)

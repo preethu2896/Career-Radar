@@ -353,7 +353,9 @@ export async function runDay1RecoveryFlow(
     }
     return result;
   } catch (err) {
-    result.status = result.committed ? "committed_incomplete" : "aborted";
+    if (result.status !== "ambiguous_commit") {
+      result.status = result.committed ? "committed_incomplete" : "aborted";
+    }
     result.errors.push(sanitizeCode(err, "RECOVERY_FAILED"));
     if (result.archiveVerified && !result.committed) {
       result.needsManualVerification = true;
