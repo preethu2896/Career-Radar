@@ -105,6 +105,11 @@
 - **Lesson 2 (Use Maintained State Rows Instead of Full-Table Counts):** Reading the single `public_catalogue_state` row (`1` read, `0` writes) confirmed exact live public state (`21` jobs, `1` company `10a Labs`, generation `93573a7c...`) without scanning `public_jobs` or `catalogue_jobs`.
 - **Lesson 3 (Confirm Historical Expectations Against Live Evidence):** Live `catalogue_day1_control` confirmed `kill_switch=1`, `status="aborted"`, `rolledBack=1`, `run_id="day1-2026-12-04T09-38-58-963Z"`, `errors=["UNKNOWN_USAGE_HARD_STOP"]`, and `catalogue_day1_control_archive` absent — matching our reconstructed R6A transition contract verbatim.
 
+## Entry 23 — 2026-12-28 — R6B-INSPECT Closure: Manual Schema Drift, Prune Window & Token `rid` Safety
+- **Lesson 1 (Never Trust `schema_migrations` Alone):** `schema_migrations` stopped at `202612020001`, yet `202612030001`'s RPCs and tables were already live manually. Re-running `202612030001` after `202612110001` would silently revert the digit-accepting regex. Always inspect actual `pg_proc` and `pg_roles` state before applying migrations.
+- **Lesson 2 (Audit Hidden Retention / Pruning Side Effects):** `record_catalogue_usage` prunes events where `month < now() - 1 month` on the first daily write — safe for `2026-12` during January 2027, but `2026-12` detail rows become eligible for deletion starting `2027-02-01` unless archived read-only first.
+- **Lesson 3 (Shared Rotation IDs Can Break Production):** Both temporary Turso tokens shared the database's `rid` (`293304f1...`), so running a blanket `turso db tokens invalidate` would revoke production's live token too. Always inspect rotation scope before revoking.
+
 
 
 
