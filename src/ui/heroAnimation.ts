@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { journeyProgress } from "./mascotJourney.js";
 // Approved layered canvas rig. React owns the mount and cleanup lifecycle.
 export function mountHero(hero: HTMLElement, handUrl: string) {
 let disposed=false
@@ -62,7 +63,16 @@ function act(a,key,delay=0){
  if(key==='Idle'||key==='Reset'){a.action='';mouse=null;a.blink=-5;a.next=time+3;if(key==='Reset')a.x=a.y=0}
  wake()
 }
+const destinations = Array.from(document.querySelectorAll<HTMLElement>('#how-it-works .source-art'))
+let anchors=[], centers=[], origin=0, distance=0
 function resize(){
+ const box=scene.getBoundingClientRect()
+ origin=box.top+scrollY
+ anchors=destinations.map(el=>{
+   const r=el.getBoundingClientRect()
+   return {x:r.left-box.left+r.width/2,y:r.top-box.top+r.height/2,height:r.height}
+ })
+ centers=anchors.map(r=>r.y)
  w=scene.clientWidth;h=scene.clientHeight;small=w<601;floorLine=hero.querySelector(".hero-actions").getBoundingClientRect().bottom-hero.getBoundingClientRect().top+10
  $('trail').width=960;$('trail').height=420;$('trail').style.width='480px';$('trail').style.height='210px';wake()
 }
@@ -87,7 +97,7 @@ function eye(c,i,e,a,lid){
 }
 function draw(a,dt){
  const {b,i,c}=a,W=widths[i],u=time-a.start,run=u>=0&&u<2.5, k=run?a.action:'',solo=mode==='solo',story=mode==='story'
- let m=reduced?0:1, t=time*(1.45+i*.13)+i*2, q=story?(reduced?+(page===i+1):ease(1-Math.abs(progress-i-1))):0
+ let m=reduced||paused?0:1-ease(distance/(h*.09)), t=time*(1.45+i*.13)+i*2, q=story?(reduced?+(page===i+1):ease(1-Math.abs(progress-i-1))):0
  let active=story?(reduced?+!!page:ease(progress)):0
  const pulse=reduced?1:ease(u/.39)*(1-ease((u-1.05)/.85)),move=k==='Move'?pulse:0,tilt=k==='Curious'?pulse:k==='React'?sin(pi*clamp(u/1.18)):0
  const goal=Math.min(w*(w<355?.338:w<410?.35:.355),h*.342,414)*(small?[.892,.986,.88]:[.87,1,.89])[i]
@@ -131,29 +141,42 @@ function draw(a,dt){
  y-=m*H*((i===2?.025*(air?0:1):.002)*sin(t)+.034*tilt)
  if(air)roll=(25+Math.atan2(ty,tx)*180/pi)*(1-ease((p-.54)/.46))+energy*4*Math.sin(3*pi*p)
  if(i===2&&!air)y=Math.max(floorLine+H*.53,y)
+ // Interpolate this same canvas from its original pose into the reserved slot.
+ const anchor=anchors[i]
+ const progressY=journeyProgress(distance,h,centers,i)
+ const path=paused||reduced ? Number(distance>h*.66) : progressY
+ const bend=sin(pi*path)
+ if(path>0){
+   const desktop=w>720
+   const direction=i===1?-1:1
+   const arcWidth=desktop ? (i===2?.15:.25)*Math.min(w,1024) : w*.085
+   x+= (anchor.x-x)*path + direction*arcWidth*bend
+   y+= (anchor.y-y)*path
+   H+=(anchor.height-H)*path
+   roll=roll*(1-path)+bend*(i===2?14:direction*5)
+ }
+ b.inert=path>0
  const ground=i===2?h*(small?.874:.923):ty+goal*(i===0?.422:.46)
  const density=i===2?H/goal*.49:1-lift*.3
- a.shadow.style.opacity=density
+ a.shadow.style.opacity=density*(1-ease(path*6))
  a.shadow.style.transform='translate('+(x-H*.395+4)+'px,'+(ground-H*.059)+'px) scale('+H*.84/180+','+H*.122/36+')'
  b.dataset.phase=p<1?'enter':'idle'
 
  b.style.width=H*W/724+'px';b.style.transform='translate3d('+(x-H*W/1448)+'px,'+(y-H/2)+'px,0) rotate('+roll+'deg)'
- b.style.zIndex=air?'5':'2'
- if(i===2){
-  b.style.pointerEvents=air?'none':''
-  b.style.transformOrigin=air?'50% 50%':'50% 95%'
- }
+ b.style.zIndex=air||bend>.001?'5':'2'
+ b.style.pointerEvents=path>0||air?'none':''
+ if(i===2)b.style.transformOrigin=air?'50% 50%':'50% 95%'
  c.resetTransform();c.scale(c.canvas.height/724,c.canvas.height/724);c.save()
- if(a.clean&&p===1&&!move&&i!==1){c.beginPath();c.rect(i===0?342:260,150,230,195);c.clip()}
- a.clean=p===1&&!move;c.clearRect(0,0,W,724)
+ if(a.clean&&p===1&&!move&&i!==1&&path===0){c.beginPath();c.rect(i===0?342:260,150,230,195);c.clip()}
+ a.clean=p===1&&!move&&path===0;c.clearRect(0,0,W,724)
  function part(name,X=0,Y=0,R=0,ox=W/2,oy=640){
   c.save();c.translate(ox+X,oy+Y);c.rotate(R*pi/180);c.drawImage(imgs[name],-ox,-oy,W,724);c.restore()
  }
- if(i===0&&(move||p<1)){
- let s=move*m+lift*.36,mid=move*sin(4*u)+weight*energy*.55
+ if(i===0&&(move||p<1||bend>.001)){
+ let s=move*m+lift*.36+bend*.25,mid=move*sin(4*u)+weight*energy*.55+bend*.55
  part('gingham',-12*s,-35*s,-2*s);part('rust',4*s,-11*s-9*mid,1.4*mid);c.translate(8*s,5*s);part('face')
  }else if(i===1){
- let lag=m*(sin(time*.86-.87)*2.4+energy*sin(beat-1.2)*7+rock*4+move*10*sin(6*u-1)+tilt*8*sin(6*u))
+ let lag=bend*6+m*(sin(time*.86-.87)*2.4+energy*sin(beat-1.2)*7+rock*4+move*10*sin(6*u-1)+tilt*8*sin(6*u))
  part('tassel',0,-1,lag,435,201);part('book')
  }else part(names[i])
  for(let e of eyes[i].slice().reverse())eye(c,i,e,a,lid)
@@ -166,13 +189,19 @@ function stitch(x,y,H,f){
  c.globalAlpha=mode==='story'?1:clamp(sin(pi*f)*3)
  c.beginPath();c.moveTo(0,0);c.bezierCurveTo(-112,72,-185,-18,-300,44);c.stroke();c.restore()
 }
-function wake(){if(!disposed&&!frame&&!document.hidden&&visible)frame=requestAnimationFrame(tick)}
+function wake(){if(!disposed&&!frame&&!document.hidden&&actors[0].c)frame=requestAnimationFrame(tick)}
 function tick(now){
  frame=0;let dt=prev?Math.min(.28,(now-prev)/1000):0;prev=now
- if(!visible||document.hidden)return;if(!paused&&!reduced)time+=dt; 
+ if(document.hidden)return
+ distance=Math.max(0,scrollY-origin)
+ if(visible&&!paused&&!reduced)time+=dt
+ // Finish the opening once, even on a deep link or a rapid first scroll.
+ time=Math.max(time,4*clamp(distance/(h*.32)))
+ if(paused||reduced)time=Math.max(time,4)
+
  if(ink){$('trail').getContext('2d').clearRect(0,0,960,420);ink=false}
  actors.forEach(a=>{if(!a.b.hidden)draw(a,dt)})
- if(!paused&&!reduced)wake()
+ if(visible&&!paused&&!reduced)wake()
 }
 Promise.all([...names,'book','tassel','rust','gingham','face'].map(load)).then(()=>{
  if(disposed)return
@@ -189,6 +218,11 @@ Promise.all([...names,'book','tassel','rust','gingham','face'].map(load)).then((
  hero.onpointerleave=()=>mouse=null
  document.fonts.ready.then(()=>{later(()=>{ready=true;syncFilm()},3300)})
  observe(ResizeObserver,resize,scene)
+ observe(ResizeObserver,resize,document.getElementById('how-it-works'))
+ document.fonts.ready.then(()=>{if(!disposed)resize()})
+ listen(window,'pageshow',resize)
+ listen(window,'scroll',()=>{if(scrollY-origin<centers[2]||distance<centers[2])wake()})
+ if(window.visualViewport)listen(window.visualViewport,'resize',resize)
  observe(IntersectionObserver,([e])=>{prev=0;visible=e.isIntersecting;refresh();if(visible)wake()},scene)
  listen(document,'visibilitychange',()=>{prev=0;refresh();wake()})
  mq.onchange=()=>{reduced=mq.matches;time=Math.max(4,time);refresh();wake()};if(reduced)time=4

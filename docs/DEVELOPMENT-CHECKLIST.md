@@ -47,3 +47,12 @@ Final transfer investigation removed the obsolete hero landscape request and rep
 - [x] TypeScript, production builds and five targeted tests passed. Verify physical devices separately.
 - [x] Local Chromium 320/390/430/1280/1440/1920 showed ordered entry, one anchor, correct asset sizes, no overflow, exceptions or HTTP errors. Returning did not replay. Shared pause, simulated hidden document and reduced motion settled all three. Anchor navigation and /jobs verified.
 - [x] Single cold runs on local Vite preview, requested 80ms latency, 10/2 Mbps, 10.5s, no recording. Mobile before/after bytes 671241/634891, requests 29/25, LCP 2792/1488ms, CLS 0/0. Desktop bytes 1290486/1114404, requests 34/29, LCP 2440/1044ms, CLS 0.00014/0.00769. JS transfer 107647/81088 bytes, total initial script time mobile 650/527ms and desktop 573/379ms. These observations do not isolate CSS compositor time.
+
+### F3B continuity correction
+- [x] Replace separate entrances with the three existing hero canvases. Keep copy stationary and measure reserved responsive slots on resize, font readiness and page restoration.
+- [x] Begin Stack at 9% of scene height. End each smoothstep at its slot center minus 59% of scene height. Each next interval begins at the previous endpoint. Reverse on the same curve with scroll-linked card motion, tassel swing and banking. Use one frame scheduler.
+- [x] Keep foreground artwork clear of controls. Paused/reduced travel resolves to hero or walkthrough slots at 66% of scene height. No new assets, libraries or catalogue calls.
+- [x] Six focused tests, TypeScript and production builds. Physical Safari and owner review remain open.
+- [x] Local cold Chromium 390px, 10/2 Mbps, 80ms: 634600 B, 25 requests, JS 81151 B, LCP 1124 ms, CLS 0.00000.
+- [x] Local cold Chromium 1440px, 10/2 Mbps, 80ms: 1114113 B, 29 requests, JS 81151 B, LCP 1976 ms, CLS 0.00769.
+- [x] All six Chromium sizes retained three canvases. All 18 stop/reversal checks matched. Direct hash navigation and same-page history reached the guide. Browser Back from jobs returned to the hero in the local run.

@@ -1,5 +1,5 @@
 @font-face{font-display:swap;font-family:'DM Sans';src:url(/hero/1.woff)}@font-face{font-display:swap;font-family:'DM Sans';font-weight:500 900;src:url(/hero/2.woff)}@font-face{font-display:swap;font-family:'Instrument Serif';src:url(/hero/5.woff)}@font-face{font-display:swap;font-family:'Instrument Serif';font-style:italic;src:url(/hero/4.woff)}
-#scene{height:100svh;min-height:565px;display:block;padding:0;position:relative;isolation:isolate;overflow:hidden;background:#fff4e2 var(--field) center /100% 100% no-repeat}
+#scene{height:100svh;min-height:565px;display:block;padding:0;position:relative;isolation:isolate;z-index:2;overflow-x:clip;overflow-y:visible;background:#fff4e2 var(--field) center /100% 100% no-repeat}
 #scene:before,#scene:after,#scene .hero-art,#scene .kicker,#scene .hero-note{display:none}
 #scene .hero-copy{position:absolute;inset:14% 0 auto;margin:0 auto;padding:0;width:100%;max-width:none;text-align:center;transform:none;z-index:3}
 #scene h1{font:400 min(9.7svh,7.2vw)/1 'Instrument Serif';letter-spacing:-.04em;margin:0;max-width:none;color:#15372f;white-space:nowrap}
