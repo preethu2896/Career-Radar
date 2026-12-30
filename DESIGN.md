@@ -15,3 +15,7 @@
 ### F3D · Landing FAQ
 
 Keep one #signals FAQ immediately after Company Signals. On cream, pair a DM Sans heading with olive italic Instrument Serif and a subdued introduction. Use a divided list beside the introduction, stacked at 800px and below. No cards or mascot additions. Native full-row buttons inside headings have visible focus, at least 48px height, stable panel IDs and nonshrinking plus/minus icons. Start with the first answer open. Permit zero or one open answer. Animate intrinsic height over 210ms with ease-out and skip transitions for reduced or paused motion. Keep answers static and distinguish free browsing from application unlocks and external applications.
+
+### F4 · Pricing
+
+Place the shared pricing section immediately after #signals. Keep exactly two surfaces, Free on warm paper and Pro on forest green. Use olive italic Instrument Serif for the second heading line and lime for the selected duration. On phones, stack Free first and keep all durations on one row. Use native controls with visible focus and 44px targets. Display the full regional pass amount with tabular digits. Change values immediately without moving the controls. Keep one-time payment terms and purchase unavailability visible. Only /pricing adds the five pricing questions using the same disclosure pattern.

@@ -88,3 +88,13 @@ Final transfer investigation removed the obsolete hero landscape request and rep
 - [ ] Keep deferred meadow video LCP variability for final optimization.
 - [x] Direct /#signals load clears the floating header by reserving an 84px scroll margin. Existing section heights matched at 390 and 1440px.
 - [x] Local cold Chromium at 10/2 Mbps and 80ms latency, 10.5s observation. Mobile 390×844 transfer 636303 → 635710 bytes, 25 requests, LCP 2308 → 2260ms, CLS 0 → 0. Desktop 1440×900 transfer 1115816 → 1115223 bytes, 29 requests, LCP 2432 → 2404ms, CLS 0.015 → 0 rounded. Single samples with browser QA running during final sampling, no speed claim. An intermediate mobile sample selected video at 7100ms.
+- [x] GitHub retained frontend/f3d-faq implementation 8fcfaa802fba7c7cbd205a58f55a9208f7069bd0. Main merge 0d4699772e74bb5aca2d17e0951c1e08f33cb36a received Vercel success GFDW2K7sNaKAA3pdRkRHwQPQaSZ9. Prior rollback checkpoint AHA943S8QVxfM8AX47yj2B5wbWFT at aefef30b5ff97fb65b000a15cffe721fc312e5ea.
+- [x] Hosted https://career-radar-eta.vercel.app/#signals checked in Chromium at 1440×900, 390×844 and 320×568. One FAQ, six working buttons, all-closed state, Space/Enter, no horizontal overflow or observed page/HTTP errors. Both mascot groups and 24 logos present. Production screenshots and desktop/mobile interaction recordings in private Cloud gallery /faq/ outside Git.
+
+### F4 · Pricing presentation
+
+- [x] Owner accepted F3D visually. Comprehensive physical Safari checks remain open.
+- [x] Share Free and planned Pro pricing across landing and /pricing with fixed USD/INR amounts and 7/30/90-day options. Add the five pricing questions only on /pricing.
+- [x] Test both views in Chromium at 1920×1080, 1440×900, 1280×800, 430×932, 390×844, 390×664, 375×812 and 320×568. Run scripts/qa-pricing.mjs against port 5240. All 16 passed including keyboard, reduced motion, disabled purchase and no selector fetches. Seven focused tests, TypeScript, frontend build and build safety checks passed.
+- [ ] Owner F4 acceptance, comprehensive physical Safari testing, footer, final optimization and landing acceptance. All payment work remains pending.
+- [x] Mobile menu and desktop Pricing links opened /pricing. Start exploring opened /jobs with API traffic blocked. Local Chromium cold runs at 10/2 Mbps and 80ms over 10.5s. At 390×844 transfer 635710 → 636492 bytes, 25 requests, LCP 1.120 → 5.904s (video), CLS 0 → 0. At 1440×900 transfer 1115223 → 1116005 bytes, 29 requests, LCP 1.272 → 1.152s, CLS 0.008 → 0.012. Encoded entry JS 81452 → 82080 bytes. Second sample pair also showed mobile video LCP (2.252 → 6.004s), desktop 2.292 → 2.908s. Timing is variable. Video investigation remains deferred.
