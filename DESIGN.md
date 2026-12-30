@@ -1,0 +1,7 @@
+# CareerRadar frontend design
+
+- Keep the landscape, tactile mascots, brand colours, DM Sans and Instrument Serif. Preserve the mobile headline offset and its stable rotating word box so the CTA stays still.
+- Give the hero and company row breathing room using the row’s own top padding. Use 44px on desktop, 40px through 1024px and 28px through 600px. Keep the warm cream background continuous. Avoid changing neighbouring sections to adjust a gap.
+- Keep all 24 logos in one seamless row with muted marks and original colours on fine-pointer hover. Reserve image dimensions before load to prevent shifting. Use transforms for motion and static CSS for spacing.
+- Keep scrolling natural on touch devices. Preserve focus, pause and reduced-motion access. Confirm removals with the owner and retain an accessible equivalent for any removed control.
+- Check actual desktop and phone layouts for overflow and layout shifts. Distinguish browser emulation from physical device testing.
