@@ -142,3 +142,31 @@
     margin-top: 24px;
   }
 }
+
+/* Seat the opaque bottom of each cutout, excluding its transparent padding. */
+.signals-perch span {
+  position: relative;
+  pointer-events: none;
+}
+.signals-perch canvas {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  height: 96%;
+  width: auto;
+  aspect-ratio: 766 / 724;
+  bottom: -5.568%;
+  transform-origin: 50% 94.2%;
+}
+.signals-perch span:nth-child(2) canvas {
+  height: 100%;
+  aspect-ratio: 586 / 724;
+  bottom: -2.1%;
+  transform-origin: 50% 97.9%;
+}
+.signals-perch span:last-child canvas {
+  height: 97%;
+  aspect-ratio: 760 / 724;
+  bottom: -15.52%;
+  transform-origin: 50% 84%;
+}
