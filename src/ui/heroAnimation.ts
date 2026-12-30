@@ -28,13 +28,6 @@ function syncFilm(){
 function fallback(){failed=true;video.classList.remove('playing');video.pause()}
 video.onerror=fallback
 video.onplaying=()=>video.classList.add('playing')
-const still=document.createElement('button')
-still.id='motion-access';hero.prepend(still)
-const access=still.cloneNode()
-access.id='motion-setting'
-document.querySelector('.footer-motion').append(access)
-access.onclick=()=>still.click()
-
 hero.querySelector('h1').innerHTML='Find the signal <span>behind the</span><em aria-hidden="true">job.</em>'
 hero.querySelector('h1').setAttribute('aria-label','Find the signal behind the job.')
 hero.insertAdjacentHTML('beforeend','<canvas aria-hidden="true" id="trail"></canvas><div id="cast">'+['Stack','Mark','Glide'].map(n=>'<button aria-label="Animate '+n+'"><img alt="" src="'+source(n)+'"></button>').join('')+'</div>')
@@ -52,9 +45,7 @@ function refresh(){
  hero.dataset.motionPaused=String(paused)
  syncFilm()
  hero.classList.toggle('quiet',paused||!visible||document.hidden)
- still.textContent=access.textContent=paused?'Resume motion':'Pause motion';still.setAttribute('aria-label',paused?'Resume motion':'Pause motion')
 }
-still.onclick=()=>{paused=!paused;mouse=null;seatDirty=travelDirty=true;refresh();wake()}
 refresh()
 function act(a,key,delay=0){
  if(reduced||paused||time<3.11)return
@@ -309,7 +300,7 @@ return ()=>{
  for(const a of actors)a.shadow.remove()
  for(const a of seated){a.c.canvas.width=0;a.c.canvas.style.transform=''}
  for(const image of Object.values(imgs))image.removeAttribute('src')
- access.remove();still.remove();$('cast')?.remove();$('trail')?.remove()
+ $('cast')?.remove();$('trail')?.remove()
  hero.querySelectorAll('h1 em').forEach(el=>el.getAnimations().forEach(a=>a.cancel()))
 }
 }
