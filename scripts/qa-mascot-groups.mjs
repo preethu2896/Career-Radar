@@ -21,7 +21,7 @@ try {
       return paint.apply(this, args);
     };
   });
-  await page.goto("http://localhost:5220/");
+  await page.goto("http://localhost:5250/");
   await page.waitForSelector(
     '#cast button:last-child[data-phase="idle"] canvas',
   );
@@ -63,10 +63,7 @@ try {
       }),
     ),
   );
-  await page.evaluate(() => document.querySelector("#motion-setting").click());
-  await page.waitForTimeout(150);
-  assert.deepEqual(await active(), [0, 0]);
-  await page.evaluate(() => document.querySelector("#motion-setting").click());
+  assert.equal(await page.locator("#motion-setting,#motion-access,.footer-motion").count(), 0);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.waitForTimeout(200);
   assert.deepEqual(await active(), [0, 0]);

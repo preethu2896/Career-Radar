@@ -24,6 +24,6 @@ Show standard dollar prices without region labels or a currency selector. Let us
 
 ### F4B · Public footer
 
-End the landing page directly after Pricing. Use the navigation brand at top left with the opportunity tagline. Arrange Explore, Company, Resources and Legal beside it, switching to two columns on phones. Keep links at least 44px tall. Reuse the lowercase wordmark with a downward fade and three tiny static textile mascots. No new animation, extra promotions or unfinished links. Keep the existing homepage pause action inside a closed Accessibility disclosure for touch and keyboard access without an always-visible toggle.
+End the landing page directly after Pricing. Use the navigation brand at top left with the opportunity tagline. Arrange Explore, Company, Resources and Legal beside it, switching to two columns on phones. Keep links at least 44px tall. Reuse the lowercase wordmark with a downward fade and three tiny static textile mascots. No new animation, extra promotions or unfinished links. The owner removed manual pause controls and accepted the potential WCAG 2.2.2 limitation.
 
 Footer artwork uses 135% of its original box with unchanged aspect ratio and decorative region. The owner explicitly removed manual motion controls, accepting the potential WCAG 2.2.2 limitation. Preserve automatic reduced motion, visibility suspension and scheduling.

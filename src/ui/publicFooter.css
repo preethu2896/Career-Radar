@@ -217,5 +217,6 @@
   bottom: clamp(0px, 35px - 7vw, 7px);
 }
 
-.cr-end-meta{min-height:44px}
-@media(max-width:360px){.landing .cr-end-meta{min-height:66px}}
+.landing .cr-end-meta{min-height:44px}
+@media(max-width:360px){.landing .cr-end-meta{min-height:62px}}
+@media(max-width:360px){.landing .cr-end-meta{align-items:flex-start}}

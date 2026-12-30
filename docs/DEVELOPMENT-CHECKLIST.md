@@ -109,3 +109,9 @@ Final transfer investigation removed the obsolete hero landscape request and rep
 - [x] Local cold home transfer, 10/2 Mbps, 80ms latency, 10.5s capture. Mobile 636216 → 636407 bytes (25 requests), LCP 2384 → 2136ms, CLS 0 → 0. Desktop 1115729 → 1115920 bytes (29 requests), LCP 2196 → 2920ms, CLS 0.01182 → 0 rounded. Encoded JS 81875 → 81614 bytes. Single runs with concurrent browser checks, variable LCP remains for F4C.
 
 F4B final correction is in progress on frontend/f4b-footer-polish. Manual controls removed by owner authorization. Seventeen focused tests, TypeScript and production build passed. Hosted release verification remains pending. Do not claim full WCAG 2.2.2 compliance without a manual pause mechanism.
+
+F4B final verification
+- Owner accepts removal of all manual motion controls and the potential WCAG 2.2.2 limitation. Automatic reduced motion and rendering suspension retained.
+- Footer artwork is 135% of original, with Glide clearance up to 7px on narrow screens.
+- Seventeen focused tests, TypeScript, production build and build safety checks passed. Browser group regression passed, including gaze, offscreen suspension, reduced motion and route cleanup.
+- Original footer and wordmark dimensions verified against saved production measurements on homepage and /pricing. Production evidence pending release.
