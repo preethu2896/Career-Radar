@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ArrowRight, Check } from "lucide-react";
 import { FaqList } from "./CareerFaqSection.js";
-import { formatPrice, passes, type Region, type Duration } from "./pricing.js";
+import { formatPrice, passes, type Duration } from "./pricing.js";
 import "./pricingSection.css";
 
 const questions = [
@@ -45,7 +45,6 @@ export function PricingSection({
 }: {
   standalone?: boolean;
 }) {
-  const [region, setRegion] = useState<Region>("USD");
   const [days, setDays] = useState<Duration>(30);
   const Heading = standalone ? "h1" : "h2";
   const Plan = standalone ? "h2" : "h3";
@@ -66,21 +65,13 @@ export function PricingSection({
           Discover jobs and companies for free. Unlock application access when
           you're ready to take the next step.
         </p>
-        <select
-          aria-label="Pricing region"
-          value={region}
-          onChange={(e) => setRegion(e.target.value as Region)}
-        >
-          <option value="USD">International — USD</option>
-          <option value="INR">India — INR</option>
-        </select>
       </div>
       <div className="pass-pair">
         <article>
           <Plan>Free</Plan>
           <p>Discover your next opportunity.</p>
           <div className="pass-amount">
-            <strong>{formatPrice(region, 0)}</strong> forever
+            <strong>{formatPrice(0)}</strong> forever
           </div>
           <Benefits
             items={[
@@ -103,7 +94,7 @@ export function PricingSection({
           <Plan>CareerRadar Pro</Plan>
           <p>More access when you're actively job hunting.</p>
           <div className="pass-amount" role="status" aria-atomic="true">
-            <strong>{formatPrice(region, days)}</strong> / {days} days
+            <strong>{formatPrice(days)}</strong> / {days} days
           </div>
           <div
             className="pass-options"
