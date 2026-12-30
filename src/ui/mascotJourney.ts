@@ -14,3 +14,18 @@ export function journeyProgress(
   );
   return t * t * (3 - 2 * t);
 }
+
+// Leave Apply fully settled before the three paths converge.
+export function reunionProgress(
+  scroll: number,
+  start: number,
+  end: number,
+  index: number,
+) {
+  const t = Math.max(
+    0,
+    Math.min(1, (scroll - start) / Math.max(1, end - start)),
+  );
+  const local = Math.max(0, Math.min(1, (t - (2 - index) * 0.075) / 0.85));
+  return local * local * (3 - 2 * local);
+}

@@ -1,0 +1,144 @@
+.company-signals {
+  background: #f4f1e8;
+  color: #15372f;
+  padding: clamp(48px, 6vw, 92px) 5vw;
+  font-family: "DM Sans", sans-serif;
+  scroll-margin-top: 90px;
+}
+.signals-inner {
+  display: grid;
+  max-width: 1120px;
+  margin: auto;
+  grid-template-columns: 1.14fr 1fr;
+  column-gap: 6%;
+  justify-items: start;
+  align-items: end;
+}
+.signals-intro > span,
+.signals-sheet h3 small {
+  color: #50682c;
+  font:
+    600 12px/1.4 "DM Sans",
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+.signals-intro h2 {
+  color: #15372f;
+  font:
+    500 min(4.55vw, 57px)/1.06 "DM Sans",
+    sans-serif;
+  letter-spacing: -0.058em;
+  margin: 18px 0;
+}
+.signals-intro em {
+  color: #50682c;
+  font:
+    italic 400 1.08em/1.08 "Instrument Serif",
+    serif;
+  letter-spacing: -0.035em;
+}
+.signals-intro p {
+  font-size: 18px;
+  line-height: 1.52;
+  color: #48554d;
+  max-width: 410px;
+  margin: 0;
+  text-wrap: balance;
+}
+.signals-inner > .primary-button {
+  align-self: start;
+  margin-top: 28px;
+  min-height: 46px;
+}
+.signals-preview {
+  grid-area: 1/2/3/3;
+  width: 100%;
+}
+.signals-perch {
+  display: flex;
+  justify-content: center;
+  gap: 1%;
+  position: relative;
+}
+.signals-perch span {
+  width: 30%;
+  aspect-ratio: 1;
+}
+.signals-sheet {
+  padding: 0 clamp(18px, 2.4vw, 32px) 6px;
+  border: 1px solid #dedfd5;
+  border-top-color: #83927a;
+  background: #faf9f4;
+  border-radius: 16px;
+}
+.signals-sheet h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 21px;
+  letter-spacing: -0.04em;
+  margin: 0;
+  padding: 20px 0;
+}
+.signals-sheet h3 small {
+  font-size: 10px;
+}
+.signals-sheet dl {
+  margin: 0;
+}
+.signals-sheet dl > div {
+  border-top: 1px solid #dedfd5;
+  padding: 14px 0 14px 34px;
+}
+.signals-sheet dt {
+  position: relative;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.signals-sheet svg {
+  position: absolute;
+  left: -34px;
+  top: 1px;
+  color: #50682c;
+}
+.signals-sheet dd {
+  color: #48554d;
+  font-size: 14px;
+  line-height: 1.45;
+  margin: 3px 0 0;
+}
+.signals-sheet dd small {
+  font-size: inherit;
+}
+@media (max-width: 800px) {
+  .signals-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 460px;
+  }
+  .signals-intro {
+    text-align: center;
+  }
+  .signals-intro h2 {
+    font-size: min(9.6vw, 46px);
+    margin: 14px 0;
+  }
+  .signals-intro p {
+    font-size: 16px;
+    margin: auto;
+  }
+  .signals-preview {
+    margin-top: 24px;
+  }
+  .signals-sheet h3 {
+    font-size: 18px;
+    padding: 16px 0;
+  }
+  .signals-inner > .primary-button {
+    align-self: center;
+    margin-top: 24px;
+  }
+}
