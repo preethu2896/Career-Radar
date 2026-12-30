@@ -38,3 +38,12 @@ Final transfer investigation removed the obsolete hero landscape request and rep
   - Wikimedia originals under https://upload.wikimedia.org/wikipedia/ including commons/9/95/Infosys_logo.svg, commons/0/06/Amazon_2024.svg, commons/7/71/PhonePe_Logo.svg, en/b/b1/Tata_Consultancy_Services.svg, en/d/d4/Swiggy_Logo.svg, commons/8/89/Wipro_new_logo.svg and commons/2/24/Paytm_Logo_%28standalone%29.svg.
 - [x] Local Chromium 320, 390, 430, 1280, 1440 and 1920 widths. Single row at 126/166px height, no overflow. Keyboard, pause, resume, hover, reduced motion, directory navigation and logo decoding checked. Four tests, type check and production build pass.
 - [x] Local cold transfers 0.672 MB mobile and 1.291 MB desktop (10 Mbps, requested 80 ms, 10.5 s). All 24 marks transferred 63.7 KB in a separate full decode check. Desktop also fetched a 139.7 KB existing image1 below the fold. No hero changes.
+
+## F3B How It Works
+
+- [x] Replace the scripted walkthrough at the existing anchor. Discover, Review and Apply reuse the hero card layers, bookmark, tassel and plane. Explore jobs leads to /jobs. No API calls, libraries or new assets.
+- [x] Alternate desktop rows and stack below 721px. Section top padding 72px desktop and 44px mobile (20px less on phones). No hero or logo strip edits.
+- [x] One-shot IntersectionObserver triggers with 980ms transform entrances. Decorative layers sit above copy and ignore pointers. Shared pause, hidden document and reduced motion settle the illustrations immediately.
+- [x] TypeScript, production builds and five targeted tests passed. Verify physical devices separately.
+- [x] Local Chromium 320/390/430/1280/1440/1920 showed ordered entry, one anchor, correct asset sizes, no overflow, exceptions or HTTP errors. Returning did not replay. Shared pause, simulated hidden document and reduced motion settled all three. Anchor navigation and /jobs verified.
+- [x] Single cold runs on local Vite preview, requested 80ms latency, 10/2 Mbps, 10.5s, no recording. Mobile before/after bytes 671241/634891, requests 29/25, LCP 2792/1488ms, CLS 0/0. Desktop bytes 1290486/1114404, requests 34/29, LCP 2440/1044ms, CLS 0.00014/0.00769. JS transfer 107647/81088 bytes, total initial script time mobile 650/527ms and desktop 573/379ms. These observations do not isolate CSS compositor time.

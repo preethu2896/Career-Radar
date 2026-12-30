@@ -6,3 +6,4 @@
 - Keep scrolling natural on touch devices. Preserve focus, pause and reduced-motion access. Confirm removals with the owner and retain an accessible equivalent for any removed control.
 - Check actual desktop and phone layouts for overflow and layout shifts. Distinguish browser emulation from physical device testing.
 - The company strip shows only the 24 logos. Keep the heading, directory CTA and separate pause button out of this strip. Share the keyboard and footer motion controls so the row stays uncluttered and pausable.
+- How It Works uses one centered introduction, alternating mascot and copy on desktop, then a single vertical sequence on phones. Keep the approved assets above their own text during entry and clear of it at rest. Reserve each position, preserve natural scrolling, and show the settled composition when motion is paused or reduced.
