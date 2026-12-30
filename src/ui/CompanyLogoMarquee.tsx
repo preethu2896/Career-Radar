@@ -1,24 +1,106 @@
-import './companyLogoMarquee.css';
+import { useEffect, useRef, useState } from "react";
+import "./companyLogoMarquee.css";
 
-const rows = [
-  [['OpenAI','openai'],['Stripe','stripe'],['Razorpay','razorpay'],['Notion','notion'],['Figma','figma'],['CRED','cred'],['Anthropic','anthropic'],['Swiggy','swiggy'],['Linear','linear'],['Databricks','databricks'],['Groww','groww'],['Vercel','vercel'],['Perplexity','perplexity'],['Meesho','meesho']],
-  [['Airbnb','airbnb'],['Freshworks','freshworks'],['NVIDIA','nvidia'],['Supabase','supabase'],['Spotify','spotify'],['PostHog','posthog'],['Adobe','adobe'],['Cloudflare','cloudflare'],['Paytm','paytm'],['Duolingo','duolingo'],['Salesforce','salesforce'],['Discord','discord'],['Coinbase','coinbase'],['Zapier','zapier']],
+// Catalogue membership alone does not establish a public profile URL.
+export const featuredCompanies = [
+  "Google",
+  "Flipkart",
+  "Microsoft",
+  "Infosys",
+  "Amazon",
+  "Razorpay",
+  "Apple",
+  "PhonePe",
+  "Meta",
+  "TCS",
+  "Netflix",
+  "Swiggy",
+  "NVIDIA",
+  "Zomato",
+  "Adobe",
+  "Meesho",
+  "Samsung",
+  "Zoho",
+  "Uber",
+  "Wipro",
+  "Salesforce",
+  "Paytm",
+  "Atlassian",
+  "Freshworks",
 ] as const;
-
-/** Decorative brand discovery strip. Duplicated groups are hidden from assistive technology. */
 export function CompanyLogoMarquee() {
-  return <section className="cr-logo-marquee" aria-labelledby="company-marquee-caption">
-    <p id="company-marquee-caption">Open jobs from 10,000+ companies, pulled straight from their career pages</p>
-    <div className="cr-logo-marquee-viewport" tabIndex={0} aria-label="Company logos; focus or hover to pause both rows">
-      {rows.map((companies,row) => <div className="cr-logo-marquee-row" key={row}>
-        <div className={`cr-logo-marquee-track${row === 1 ? ' is-reversed' : ''}`}>
-          {[0,1].map(copy => <ul className="cr-logo-marquee-group" aria-hidden={copy === 1 ? true : undefined} key={copy}>
-            {companies.map(([name,slug]) => <li className="cr-logo-chip" key={slug}>
-              <img src={`/brand-logos/${slug}.svg`} width={20} height={20} alt="" loading="lazy" decoding="async" /><span>{name}</span>
-            </li>)}
-          </ul>)}
+  const section = useRef<HTMLElement>(null);
+  const [running, setRunning] = useState(false);
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    let visible = false;
+    const sync = () => setRunning(visible && !document.hidden);
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = !!entry?.isIntersecting;
+      sync();
+    });
+    observer.observe(section.current!);
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", sync);
+    };
+  }, []);
+  return (
+    <section
+      ref={section}
+      className="company-strip"
+      aria-labelledby="strip-title"
+      data-running={running && !paused}
+    >
+      <h2 id="strip-title">Explore companies shaping the future of work</h2>
+      <div
+        className="strip-window"
+        tabIndex={0}
+        role="group"
+        aria-label="Featured companies"
+      >
+        <div className="strip-track">
+          {[0, 1].map((copy) => (
+            <ul key={copy} aria-hidden={copy === 1}>
+              {featuredCompanies.map((name) => (
+                <li key={name}>
+                  <img
+                    width="136"
+                    height="36"
+                    src={"/marquee/" + name.toLowerCase() + ".svg"}
+                    alt={name}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </li>
+              ))}
+            </ul>
+          ))}
         </div>
-      </div>)}
-    </div>
-  </section>;
+      </div>
+      <div className="strip-links">
+        <a href="/companies">
+          Explore all companies <span aria-hidden="true">→</span>
+        </a>
+        <button
+          type="button"
+          aria-label={paused ? "Resume logo scrolling" : "Pause logo scrolling"}
+          onClick={() => setPaused(!paused)}
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 16 16"
+            width="14"
+            height="14"
+            fill="currentColor"
+          >
+            <path
+              d={paused ? "M3 1L15 8L3 15Z" : "M3 2H6V14H3ZM10 2H13V14H10Z"}
+            />
+          </svg>
+        </button>
+      </div>
+    </section>
+  );
 }

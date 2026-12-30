@@ -26,3 +26,15 @@ The layered canvas rig retains the approved artwork and choreography. React moun
 Known limitation: the inherited numeric canvas rig currently retains dynamic JavaScript types under a TypeScript nocheck directive. The surrounding application typecheck and browser lifecycle checks pass. Further type annotation can be undertaken without visual changes.
 
 Final transfer investigation removed the obsolete hero landscape request and replaced repeated 604 KB logo downloads with a 192px, approximately 15 KB display derivative. Original logo master remains retained. No character artwork or layout change.
+
+## F3A company marquee
+
+- [x] Replaced the unsupported company count with a single mixed row and /companies link.
+- [x] Static manifest, locally hosted SVG marks, no catalogue calls. Only the first list is announced. CSS moves exactly one list width, including its trailing gap. Hover, focus, pause control, visibility and intersection suspend movement. Reduced motion exposes a manually scrollable list.
+- [x] Catalogue evidence in display order from employer_direct_FINAL_companies.csv (E- identifiers unless noted). Google 0180, Flipkart 0049, Microsoft 0179, Infosys 0039, Amazon 0181, Razorpay 0059, Apple 0183, PhonePe 0050, Meta 0182, TCS 0041, Netflix India (Mumbai audited CSV), Swiggy 0051, NVIDIA 0169, Zomato 0521, Adobe 0184, Meesho 0052, Samsung R&D India 0173, Zoho 0218, Uber 0248, Wipro 0040, Salesforce 0185, Paytm (One97 Communications in Visakhapatnam audited CSV), Atlassian 0250, Freshworks 0219. No substitutions. These snapshots do not certify current public profile paths or vacancies. No guessed profile links.
+- [x] Sources below identify trademark owners' marks for editorial identification. Trademarks remain with owners. Follow individual brand guidelines and applicable file terms. No endorsement, new licence or partnership is asserted.
+  - Google, Microsoft, Apple, Meta, Netflix, NVIDIA, Adobe, Samsung, Zoho, Salesforce and Atlassian via https://github.com/gilbarbara/logos/tree/main/logos using lowercase brand filenames.
+  - Flipkart and Razorpay via Simple Icons 14.15.0 (CC0 paths with brand tint). Meesho and Freshworks from public/brand-logos/SOURCES.md. Zomato from logos/E-0521.svg. Uber via https://svgl.app/library/uber_light.svg.
+  - Wikimedia originals under https://upload.wikimedia.org/wikipedia/ including commons/9/95/Infosys_logo.svg, commons/0/06/Amazon_2024.svg, commons/7/71/PhonePe_Logo.svg, en/b/b1/Tata_Consultancy_Services.svg, en/d/d4/Swiggy_Logo.svg, commons/8/89/Wipro_new_logo.svg and commons/2/24/Paytm_Logo_%28standalone%29.svg.
+- [x] Local Chromium 320, 390, 430, 1280, 1440 and 1920 widths. Single row at 126/166px height, no overflow. Keyboard, pause, resume, hover, reduced motion, directory navigation and logo decoding checked. Four tests, type check and production build pass.
+- [x] Local cold transfers 0.672 MB mobile and 1.291 MB desktop (10 Mbps, requested 80 ms, 10.5 s). All 24 marks transferred 63.7 KB in a separate full decode check. Desktop also fetched a 139.7 KB existing image1 below the fold. No hero changes.
