@@ -3,7 +3,7 @@
   color: #15372f;
   text-align: center;
   font-family: "DM Sans", sans-serif;
-  padding: 20px 0 8px;
+  padding: 44px 0 8px;
   --slot: 136px;
   --gap: 64px;
   --mark: 36px;
@@ -97,12 +97,17 @@
   outline: 2px solid #15372f;
   outline-offset: -2px;
 }
+@media (min-width: 601px) and (max-width: 1024px) {
+  .company-strip {
+    padding-top: 40px;
+  }
+}
 @media (max-width: 600px) {
   .company-strip {
     --slot: 98px;
     --mark: 27px;
     --gap: 36px;
-    padding: 12px 0 2px;
+    padding: 28px 0 2px;
   }
   .company-strip h2 {
     font-size: clamp(13px, 3.6vw, 15px);
