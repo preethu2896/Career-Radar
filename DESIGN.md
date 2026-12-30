@@ -21,3 +21,7 @@ Keep one #signals FAQ immediately after Company Signals. On cream, pair a DM San
 Place the shared pricing section immediately after #signals. Keep exactly two surfaces, Free on warm paper and Pro on forest green. Use olive italic Instrument Serif for the second heading line and lime for the selected duration. On phones, stack Free first and keep all durations on one row. Use native controls with visible focus and 44px targets. Display the full one-time pass amount with tabular digits. Change values immediately without moving the controls. Keep one-time payment terms and purchase unavailability visible. Only /pricing adds the five pricing questions using the same disclosure pattern.
 
 Show standard dollar prices without region labels or a currency selector. Let users choose only the duration to avoid implying control over future payment eligibility.
+
+### F4B · Public footer
+
+End the landing page directly after Pricing. Use the navigation brand at top left with the opportunity tagline. Arrange Explore, Company, Resources and Legal beside it, switching to two columns on phones. Keep links at least 44px tall. Reuse the lowercase wordmark with a downward fade and three tiny static textile mascots. No new animation, extra promotions or unfinished links. Keep the existing homepage pause action inside a closed Accessibility disclosure for touch and keyboard access without an always-visible toggle.

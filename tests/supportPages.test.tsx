@@ -11,3 +11,17 @@ it('keeps FAQ anchors unique and explains free unlocks, required onboarding resu
 it('describes current deletion, storage and browser-history behaviour without the obsolete onboarding claims',()=>{const html=renderToStaticMarkup(<LegalPage kind="privacy"/>);expect(html).toContain('Delete account in Settings');expect(html).toContain('opaque sign-in identifier');expect(html).toContain('Browser search history must be cleared separately');expect(html).toContain('Supabase stores private account information');expect(html).toContain('Turso holds the public jobs');expect(html).toContain('Google Fonts');expect(html).not.toContain('manual CV review');expect(html).not.toContain('self-service account-deletion flow is not currently available');});
 it('does not invent a checkout, renewal or refund promise before paid purchases exist',()=>{for(const page of[<InformationPage kind="refund"/>,<LegalPage kind="terms"/>]){const html=renderToStaticMarkup(page);expect(html).toMatch(/not collecting|not enabled/);expect(html).not.toMatch(/7.day refund|30.day money.back|automatic renewal is enabled/i);expect(html).toContain('place email here');}});
 it('makes support and policy destinations available in one shared footer',()=>{expect(new Set(publicFooterLinks.map(([href])=>href)).size).toBe(publicFooterLinks.length);const html=renderToStaticMarkup(<PublicFooter/>);for(const path of['/about','/help','/contact','/privacy','/terms','/refund-policy'])expect(html).toContain('href="'+path+'"');expect(html).not.toContain('href="#"');});
+
+it("provides four footer groups with static original mascots and supported links", () => {
+  const html = renderToStaticMarkup(<PublicFooter landing />);
+  expect(html.match(/<nav /g)).toHaveLength(4);
+  expect(html).toContain('<details class="footer-motion"><summary>Accessibility</summary>');
+  expect(html).toContain("Find the signal behind the opportunity.");
+  expect(html).toContain(new Date().getFullYear() + " CareerRadar.");
+  expect(html).toContain('/hero/logo.png');
+  expect(html).not.toMatch(/<canvas|href="\/refer"/);
+  for (const name of ["Stack", "Mark", "Glide"])
+    expect(html).toContain("/hero/m" + name + ".webp");
+  for (const link of ["/jobs", "/companies", "/pricing", "/#how-it-works", "/about#what-we-do"])
+    expect(html).toContain('href="' + link + '"');
+});

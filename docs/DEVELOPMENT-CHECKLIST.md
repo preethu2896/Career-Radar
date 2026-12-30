@@ -98,3 +98,12 @@ Final transfer investigation removed the obsolete hero landscape request and rep
 - [x] Test both views in Chromium at 1920×1080, 1440×900, 1280×800, 430×932, 390×844, 390×664, 375×812 and 320×568. Run scripts/qa-pricing.mjs against port 5240. All 16 passed including keyboard, reduced motion, disabled purchase and no selector fetches. Seven focused tests, TypeScript, frontend build and build safety checks passed.
 - [ ] Owner F4 acceptance, comprehensive physical Safari testing, footer, final optimization and landing acceptance. All payment work remains pending.
 - [x] Mobile menu and desktop Pricing links opened /pricing. Start exploring opened /jobs with API traffic blocked. Local Chromium cold runs at 10/2 Mbps and 80ms over 10.5s. At 390×844 transfer 635710 → 636492 bytes, 25 requests, LCP 1.120 → 5.904s (video), CLS 0 → 0. At 1440×900 transfer 1115223 → 1116005 bytes, 29 requests, LCP 1.272 → 1.152s, CLS 0.008 → 0.012. Encoded entry JS 81452 → 82080 bytes. Second sample pair also showed mobile video LCP (2.252 → 6.004s), desktop 2.292 → 2.908s. Timing is variable. Video investigation remains deferred.
+
+### F4B · Global footer
+
+- [x] Share PublicFooter across the homepage and public content routes. Keep the existing account footer on private screens. Remove TrustAndAudienceSections and the final promotional CTA with its hand image loader. Retain the original logo, use three static WebP illustrations and calculate the copyright year.
+- [x] Verify local public shells, policies, pricing, contact, help, guide and approach anchors. Catalogue API requests were blocked on listings and synthetic detail routes. No live record verification.
+- [ ] Refer a friend remains omitted because /refer only announces future functionality.
+- [x] Owner approved a collapsed Accessibility disclosure for the existing homepage motion control. Preserve the keyboard shortcut, reduced motion and offscreen suspension.
+- [x] 20 focused tests passed. TypeScript, bundle safety checks and production build passed. Chromium at 1920×1080, 1440×900, 1280×800, 430×932, 390×844, 390×664, 375×812 and 320×568 checked native disclosure, keyboard or touch pause/resume, reduced motion, footer links, image decoding and overflow.
+- [x] Local cold home transfer, 10/2 Mbps, 80ms latency, 10.5s capture. Mobile 636216 → 636407 bytes (25 requests), LCP 2384 → 2136ms, CLS 0 → 0. Desktop 1115729 → 1115920 bytes (29 requests), LCP 2196 → 2920ms, CLS 0.01182 → 0 rounded. Encoded JS 81875 → 81614 bytes. Single runs with concurrent browser checks, variable LCP remains for F4C.
