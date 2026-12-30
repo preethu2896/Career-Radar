@@ -1,15 +1,13 @@
 // @ts-nocheck
 import { journeyProgress, backingHeight, gazeAt, motionWork } from "./mascotJourney.js";
 // Approved layered canvas rig. React owns the mount and cleanup lifecycle.
-export function mountHero(hero: HTMLElement, handUrl: string) {
+export function mountHero(hero: HTMLElement) {
 let disposed=false
 const timers=[], intervals=[], observers=[], listeners=[]
 const later=(fn,delay)=>{const id=window.setTimeout(()=>{if(!disposed)fn()},delay);timers.push(id);return id}
 const every=(fn,delay)=>{const id=window.setInterval(fn,delay);intervals.push(id);return id}
 const listen=(el,type,fn)=>{el.addEventListener(type,fn);listeners.push(()=>el.removeEventListener(type,fn))}
 const observe=(Observer,fn,el)=>{const ob=new Observer(fn);ob.observe(el);observers.push(ob)}
-const hand=document.querySelector('.career-final-hand')
-if(hand){const lazyHand=new IntersectionObserver(([entry])=>{if(entry.isIntersecting){hand.style.backgroundImage=`url(${handUrl})`;lazyHand.disconnect()}},{rootMargin:'800px'});lazyHand.observe(hand);observers.push(lazyHand)}
 hero.id='scene' 
 const mobile=innerWidth<=600
 // Select one variant per texture. Keep the transient layers compact.
@@ -34,7 +32,7 @@ const still=document.createElement('button')
 still.id='motion-access';hero.prepend(still)
 const access=still.cloneNode()
 access.id='motion-setting'
-document.querySelector('.landing-footer').append(access)
+document.querySelector('.footer-motion').append(access)
 access.onclick=()=>still.click()
 
 hero.querySelector('h1').innerHTML='Find the signal <span>behind the</span><em aria-hidden="true">job.</em>'

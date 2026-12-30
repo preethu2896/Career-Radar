@@ -19,7 +19,7 @@ import {
   useRef,
   useState,
 } from "react";
-import handUrl from "../../hand.webp";
+import { BrandIdentity } from "./BrandIdentity.js";
 import { signOut } from "../services/auth.js";
 import { parseCompanyProfilePath } from "../services/companyProfileUrls.js";
 import {
@@ -30,12 +30,12 @@ import {
 } from "./AuthFlows.js";
 import { AuthReady } from "./ClerkRoot.js";
 import { CompanyLogoMarquee } from "./CompanyLogoMarquee.js";
-import { CareerWalkthrough, TrustAndAudienceSections } from "./HowItWorks.js";
+import { CareerWalkthrough } from "./HowItWorks.js";
 import { LoadingSkeleton } from "./LoadingSkeleton.js";
 import { CareerFaqSection } from "./CareerFaqSection.js";
 import { CompanySignals } from "./CompanySignals.js";
 import { PricingSection } from "./PricingSection.js";
-import { PublicFooter } from "./PublicFooter.js";
+import { PublicFooter, AccountFooter } from "./PublicFooter.js";
 import { SiteHeader, useSiteAccount } from "./SiteHeader.js";
 import "./auditPolish.css";
 
@@ -71,15 +71,6 @@ const ProfileSettingsRoute = lazy(() =>
   })),
 );
 
-function Logo({ light = false }: { light?: boolean }) {
-  return (
-    <div className={`brand ${light ? "brand-light" : ""}`}>
-      <span className="brand-dot" />
-      career<span>radar</span>
-    </div>
-  );
-}
-
 const landingLinks = [
   ["/companies", "Companies"],
   ["#how-it-works", "How it works"],
@@ -88,12 +79,10 @@ const landingLinks = [
 ] as const;
 
 function Landing({
-  onEnter,
   onLogin,
   onSignUp,
   showNavigation = false,
 }: {
-  onEnter: () => void;
   onLogin: () => void;
   onSignUp: () => void;
   showNavigation?: boolean;
@@ -113,7 +102,7 @@ function Landing({
     }
   };
   const heroRef = useRef<HTMLElement>(null);
-  useEffect(() => heroRef.current ? mountHero(heroRef.current, handUrl) : undefined, []);
+  useEffect(() => heroRef.current ? mountHero(heroRef.current) : undefined, []);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const nav = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -272,16 +261,7 @@ function Landing({
             }}
             aria-current="page"
           >
-            <img
-              className="cr-navbar-mark"
-              src="/hero/logo.png"
-              width={28}
-              height={28}
-              alt=""
-              aria-hidden="true"
-              decoding="async"
-            />
-            <Logo />
+            <BrandIdentity />
           </a>
           <div className="landing-links">{links}</div>
           <div className="landing-actions">
@@ -431,83 +411,8 @@ function Landing({
         <CompanySignals />
         <CareerFaqSection />
         <PricingSection />
-        <TrustAndAudienceSections onEnter={onEnter} />
-        <section className="career-final-cta">
-          <div className="career-final-cta-inner">
-            <span className="kicker">
-              <span className="kicker-line" /> YOUR NEXT MOVE
-            </span>
-            <h2>
-              Find the companies worth your <em>next move.</em>
-            </h2>
-            <p>Start exploring the companies that deserve a closer look.</p>
-            <button className="primary-button" onClick={onSignUp}>
-              Explore your market <ArrowRight size={16} />
-            </button>
-          </div>
-          <div
-            className="career-final-hand"
-
-            aria-hidden="true"
-          />
-        </section>
       </main>
-      <footer className="landing-footer">
-        <div className="landing-footer-main">
-          <div className="landing-footer-brand">
-            <span className="landing-footer-kicker">
-              CAREER INTELLIGENCE FOR THE CURIOUS
-            </span>
-            <h2>
-              Find your <em>next move.</em>
-            </h2>
-            <p>
-              Discover companies beyond the obvious, understand the signals
-              behind their opportunities, and build a shortlist that reflects
-              where you want your career to go.
-            </p>
-          </div>
-          <nav className="landing-footer-column" aria-label="Product links">
-            <h3>PRODUCT</h3>
-            <a href="#how-it-works">How it works</a>
-            <a href="/companies">Explore companies</a>
-            <a href="#signals">Career signals</a>
-          </nav>
-          <nav className="landing-footer-column" aria-label="Explore links">
-            <h3>EXPLORE</h3>
-            <a href="/jobs?experience=internship">Internships</a>
-            <button type="button" onClick={onEnter}>
-              Browse opportunities
-            </button>
-            <a href="/jobs?location=Bengaluru">Jobs in Bengaluru</a>
-            <a href="/jobs?query=software">Software jobs</a>
-          </nav>
-          <nav className="landing-footer-column" aria-label="Company links">
-            <h3>COMPANY</h3>
-            <a href="/about">About Career Radar</a>
-            <a href="/help">Help / FAQ</a>
-          </nav>
-          <nav className="landing-footer-column" aria-label="Connect links">
-            <h3>CONNECT</h3>
-            <a href="/contact">Contact</a>
-            <a href="#top">Back to top</a>
-          </nav>
-        </div>
-        <div className="landing-footer-meta">
-          <a href="/" className="brand-home" aria-label="Career Radar jobs">
-            <Logo />
-          </a>
-          <span>Career intelligence for the curious.</span>
-          <span>© 2026 Career Radar</span>
-          <span>
-            <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> ·{" "}
-            <a href="/refund-policy">Refunds</a>
-          </span>
-        </div>
-        <div className="landing-footer-wordmark" aria-hidden="true">
-          careerradar
-        </div>
-      </footer>
+      <PublicFooter landing />
     </div>
   );
 }
@@ -862,7 +767,6 @@ export default function App() {
     pageContent = (
       <Landing
         showNavigation={path === "/" || path === ""}
-        onEnter={() => navigate("/jobs")}
         onLogin={() => navigate("/login")}
         onSignUp={() => navigate("/jobs")}
       />
@@ -933,7 +837,11 @@ export default function App() {
           )}
         </Suspense>
       </div>
-      {!withoutSiteNavbar ? <PublicFooter /> : null}
+      {!withoutSiteNavbar && (
+        ["/settings", "/profile", "/account", "/dashboard", "/radar", "/connect/approve"].includes(path)
+          ? <AccountFooter />
+          : <PublicFooter />
+      )}
     </div>
   );
 }
