@@ -59,3 +59,31 @@
 
 /* Owner-requested mobile headline adjustment. Preserve surrounding layout. */
 @media(max-width:600px){#scene h1{position:relative;top:8px}}
+
+/* Keep the approved copy anchored to the small viewport. Only the meadow
+   below the button follows the width of the three-character composition. */
+@media (max-width: 600px) and (orientation: portrait) {
+  #scene {
+    height: auto;
+    background-size: cover;
+    background-position: center 80%;
+  }
+  #scene .hero-copy {
+    position: relative;
+    inset: auto;
+    padding-top: max(81px, 12.8vh);
+    padding-top: max(81px, 12.8svh);
+    padding-bottom: 62vw;
+    padding-bottom: max(62vw, 26svh);
+  }
+  #scene video {
+    object-fit: cover;
+    object-position: center 80%;
+  }
+}
+@media (max-width: 600px) and (orientation: portrait) and (min-height: 740px) {
+  #scene .hero-copy {
+    padding-top: 16vh;
+    padding-top: 16svh;
+  }
+}
