@@ -115,3 +115,5 @@ F4B final verification
 - Footer artwork is 135% of original, with Glide clearance up to 7px on narrow screens.
 - Seventeen focused tests, TypeScript, production build and build safety checks passed. Browser group regression passed, including gaze, offscreen suspension, reduced motion and route cleanup.
 - Original footer and wordmark dimensions verified against saved production measurements on homepage and /pricing. Production evidence pending release.
+- Hosted final release verified on homepage and /pricing at all eight widths/heights. No manual controls, overflow or observed page errors. Footer/wordmark dimensions match saved production at reference widths. Production reduced-motion and six canvases verified.
+- Feature d6604b88e0d9edb15660b218734ef8354d4788ad merged as 0847b10bc868174b22d14db058d03657d0a8a5fe. Vercel success 12su7UNZi2vZVZjMe4WdHhtG4kC5. Rollback 5bU521ujcyRQEWLJSGLNxGbtb2HU at 9c10c70912211eaa070d518fd61685eca2c99537. Before/after production captures retained in private Cloud gallery /foot-polish/.
