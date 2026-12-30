@@ -70,3 +70,11 @@ Final transfer investigation removed the obsolete hero landscape request and rep
 - [x] Eight Chromium sizes from 320×568 to 1920×1080 including 390×664. Three persistent canvases, rounded contact gaps and reversal drift zero, 24 logos, no overflow. Eight focused tests, TypeScript and production builds passed.
 - [ ] Owner visual acceptance and physical Safari check. F3D remains separate.
 - [x] Cold Chromium, 10/2 Mbps and 80ms. Mobile transfer 634697 → 635636 B (25 requests), three-run median LCP 2440 → 2352ms, including one 6288ms video LCP. Desktop 1114210 → 1115149 B (29 requests), LCP 2588 → 1324ms in one pair.
+
+### F3C final mascot correction (supersedes the reunion requirement)
+- [x] End the reversible shared journey at Discover, Review and Apply. Keep a separate three-canvas group in the existing profile seats. Reuse decoded layers and a single frame scheduler. Suppress drawing offscreen and in hidden tabs, skip quiet seat frames and clean up on unmount.
+- [x] Correct mobile washout reproduced in Chromium. The copy's blurred cream pseudo-element at stacking level 3 covered level 2 artwork despite opacity 1. Use level 4 at rest and 5 during entry. Keep original CSS dimensions. Select existing dense main textures where necessary, retaining compact secondary layers. Allocate at measured maximum travel size × DPR, capped at source height.
+- [x] Remove the Glide gaze exclusion. Retain fine-pointer gating, banking and cooldown, add a short blink. No touch hover.
+- [x] Eleven tests, local browser regression script, TypeScript, build safety and frontend build. Eight viewport sizes plus 1×, 2× and 3× at 390×844. No measured changes to hero or canvas rectangles. Profile contact within one CSS pixel.
+- [ ] Physical Safari verification and owner review. F3D remains paused.
+- [x] Local Chromium cold transfer at 10/2 Mbps, 80ms: 390×844 1× 635636 → 636303 B, 3× 635636 → 752109 B, desktop 1115149 → 1115816 B. At 3× the six RGBA surfaces total about 4.41 MB versus 1.22 MB for three. No new requests. Mobile three-run median LCP 1× 1.652 → 5.772s, 3× 5.084 → 5.104s. The late meadow video was the final candidate in two new 1× runs versus one before. Video timing and source are unchanged. Mobile median CLS zero. No physical Safari, battery or GPU claims.

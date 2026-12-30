@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { journeyProgress, reunionProgress } from "./mascotJourney.js";
+import { journeyProgress, backingHeight, gazeAt, motionWork } from "./mascotJourney.js";
 // Approved layered canvas rig. React owns the mount and cleanup lifecycle.
 export function mountHero(hero: HTMLElement, handUrl: string) {
 let disposed=false
@@ -11,7 +11,10 @@ const observe=(Observer,fn,el)=>{const ob=new Observer(fn);ob.observe(el);observ
 const hand=document.querySelector('.career-final-hand')
 if(hand){const lazyHand=new IntersectionObserver(([entry])=>{if(entry.isIntersecting){hand.style.backgroundImage=`url(${handUrl})`;lazyHand.disconnect()}},{rootMargin:'800px'});lazyHand.observe(hand);observers.push(lazyHand)}
 hero.id='scene' 
-const mobile=innerWidth<=600,prefix='/hero/'+(mobile?'m':''),factor=(mobile?324:532)/724
+const mobile=innerWidth<=600
+// Select one variant per texture. Keep the transient layers compact.
+const dense=mobile&&innerWidth*.35*devicePixelRatio>324
+const source=key=>'/hero/'+(mobile&&!(dense&&['Stack','book','Glide'].includes(key))?'m':'')+key+'.webp'
 const fine=matchMedia('(hover:hover) and (pointer:fine)')
 const video=document.createElement('video')
 video.muted=video.defaultMuted=video.loop=video.playsInline=true
@@ -36,7 +39,7 @@ access.onclick=()=>still.click()
 
 hero.querySelector('h1').innerHTML='Find the signal <span>behind the</span><em aria-hidden="true">job.</em>'
 hero.querySelector('h1').setAttribute('aria-label','Find the signal behind the job.')
-hero.insertAdjacentHTML('beforeend','<canvas aria-hidden="true" id="trail"></canvas><div id="cast">'+['Stack','Mark','Glide'].map(n=>'<button aria-label="Animate '+n+'"><img alt="" src="'+prefix+n+'.webp"></button>').join('')+'</div>')
+hero.insertAdjacentHTML('beforeend','<canvas aria-hidden="true" id="trail"></canvas><div id="cast">'+['Stack','Mark','Glide'].map(n=>'<button aria-label="Animate '+n+'"><img alt="" src="'+source(n)+'"></button>').join('')+'</div>')
 let floorLine=0,visible=true,word=0
 // C1 • native canvas cutout rig. All coordinates in source pixels.
 const $=id=>document.getElementById(id), scene=$('scene'), buttons=[...$('cast').children], go=$('go'), mq=matchMedia('(prefers-reduced-motion: reduce)')
@@ -44,7 +47,7 @@ const names=['Stack','Mark','Glide'],verbs=['Shuffle','Study','Fly'], roles=['Di
 const widths=[766,586,760], eyes=[[[400,285,51,427,278],[497,264,49,524,254]],[[198,258,46,219,236],[324,226,44,343,204]],[[323,245,55,355,221],[405,215,48,430,195]]]
 let ink=false,mode='',which=0,page=0,w,h,small,paused=false,reduced=mq.matches,time=0,prev=0,frame,progress=0,mouse,serial=0
 const clamp=(n,a=0,b=1)=>Math.min(b,Math.max(a,n)),ease=x=>clamp(x)**2*(3-2*clamp(x)),sin=Math.sin,pi=Math.PI
-const imgs={},load=async key=>{let a=imgs[key]=new Image;a.src=prefix+key+'.webp';await a.decode()}
+const imgs={},load=async key=>{let a=imgs[key]=new Image;a.src=source(key);await a.decode()}
 const actors=buttons.map((b,i)=>({b,i,x:0,y:0,action:'',start:-10,next:1+i*.86,blink:-5}))
 for(let a of actors){a.shadow=document.createElement('div');a.shadow.className='shade';hero.insertBefore(a.shadow,$('cast'))}
 function refresh(){
@@ -53,7 +56,7 @@ function refresh(){
  hero.classList.toggle('quiet',paused||!visible||document.hidden)
  still.textContent=access.textContent=paused?'Resume motion':'Pause motion';still.setAttribute('aria-label',paused?'Resume motion':'Pause motion')
 }
-still.onclick=()=>{paused=!paused;refresh();wake()}
+still.onclick=()=>{paused=!paused;mouse=null;seatDirty=travelDirty=true;refresh();wake()}
 refresh()
 function act(a,key,delay=0){
  if(reduced||paused||time<3.11)return
@@ -65,7 +68,18 @@ function act(a,key,delay=0){
 }
 const destinations = Array.from(document.querySelectorAll<HTMLElement>('#how-it-works .source-art'))
 const perch=document.querySelector('.signals-perch')
-let seats=[], reunionStart=0, reunionEnd=0, groupVisible=false
+const seated=Array.from(perch.querySelectorAll('canvas'),(el,i)=>({
+ i,c:el.getContext('2d'),x:0,y:0,next:1+i*.86,blink:-5
+}))
+let groupVisible=false,seatTime=0,seatDirty=true,travelDirty=true
+function sizeSurface(a,height){
+ const el=a.c.canvas, width=Math.round(height*widths[a.i]/724)
+ if(el.height===height&&el.width===width)return
+ el.width=width;el.height=height
+ a.clean=false
+ a.c.imageSmoothingEnabled=true
+ a.c.imageSmoothingQuality='high'
+}
 let anchors=[], centers=[], origin=0, distance=0
 function resize(){
  const box=scene.getBoundingClientRect()
@@ -76,17 +90,18 @@ function resize(){
  })
  centers=anchors.map(r=>r.y)
  w=scene.clientWidth;h=scene.clientHeight;small=w<601;floorLine=hero.querySelector(".hero-actions").getBoundingClientRect().bottom-hero.getBoundingClientRect().top+10
- // Pin the last opaque row of each textile layer to the sheet edge.
- seats=Array.from(perch.children,(el,i)=>{
-   const r=el.getBoundingClientRect()
-   const height=r.height*[.96,1,.97][i]
-   return {x:r.left-box.left+r.width/2,y:r.bottom-box.top-height*[.442,.479,.34][i],height}
+ // Preserve the original CSS aspect rounding independently of render density.
+ const original=Math.min(mobile?324:532,Math.round(innerHeight*.35*Math.min(devicePixelRatio,2)+55))
+ const seatWidth=perch.firstElementChild.getBoundingClientRect().width
+ actors.forEach((a,i)=>{
+   const cap=imgs[i===1?'book':names[i]].naturalHeight
+   const ratio=Math.round(widths[i]*original/724)/original
+   a.c.canvas.style.aspectRatio=String(ratio)
+   const target=Math.max(anchors[i].height,Math.min(w*.355,h*.342,414))
+   sizeSurface(a,backingHeight(target,devicePixelRatio,cap))
+   sizeSurface(seated[i],backingHeight(seatWidth*[.96,1,.97][i],devicePixelRatio,cap))
  })
- reunionStart=centers[2]-h*.40
- // Settle by the time the introduction clears the floating header.
- const sectionTop=perch.closest(".company-signals").getBoundingClientRect().top-box.top
- const landing=perch.getBoundingClientRect().bottom-box.top-Math.min(h,innerHeight)*.46
- reunionEnd=Math.max(reunionStart+1,Math.min(sectionTop-90,landing))
+ seatDirty=travelDirty=true
  $('trail').width=960;$('trail').height=420;$('trail').style.width='480px';$('trail').style.height='210px';wake()
 }
 function eye(c,i,e,a,lid){
@@ -99,6 +114,7 @@ function eye(c,i,e,a,lid){
  c.save();c.translate(r*(.07+a.x*.43),r*(-.1+a.y*.39))
  c.rotate(-.4);c.beginPath();c.ellipse(0,0,r*.403,r*.468,0,0,pi*2);c.clip();c.rotate(.4)
  const s=i===0?25:i===1?20:22
+ const factor=imgs[names[i]].naturalHeight/724
  c.drawImage(imgs[names[i]],(px-s)*factor,(py-s)*factor,s*2*factor,s*2*factor,-r*.51,-r*.51,1.02*r,1.02*r)
  c.restore()
  if(lid>0){
@@ -112,7 +128,7 @@ function draw(a,dt){
  const {b,i,c}=a,W=widths[i],u=time-a.start,run=u>=0&&u<2.5, k=run?a.action:'',solo=mode==='solo',story=mode==='story'
  let m=reduced||paused?0:1-ease(distance/(h*.09)), t=time*(1.45+i*.13)+i*2, q=story?(reduced?+(page===i+1):ease(1-Math.abs(progress-i-1))):0
  let active=story?(reduced?+!!page:ease(progress)):0
- const pulse=reduced?1:ease(u/.39)*(1-ease((u-1.05)/.85)),move=k==='Move'?pulse:0,tilt=k==='Curious'?pulse:k==='React'?sin(pi*clamp(u/1.18)):0
+ const pulse=paused||reduced?0:ease(u/.39)*(1-ease((u-1.05)/.85)),move=k==='Move'?pulse:0,tilt=k==='Curious'?pulse:k==='React'?sin(pi*clamp(u/1.18)):0
  const goal=Math.min(w*(w<355?.338:w<410?.35:.355),h*.342,414)*(small?[.892,.986,.88]:[.87,1,.89])[i]
  const tx=w*.5+(small?w*.328:Math.min(w*.31,h*.374))*(i-1)
  const ty=h*(small?[.817,.802,.793]:[.793,.771,.732])[i]
@@ -132,30 +148,28 @@ function draw(a,dt){
   const u=travel*(1+lead)-lead
   x=tx*u
   y=ty*u-H*.16*u*(1-u)
-  y-=H*.032*move
+  y-=m*H*.032*move
  }
  const settle=clamp((elapsed-[2,2.5,3.11][i])/.58)
  const rock=sin(settle*2*pi)*(1-settle)**2
- const stillMotion=paused||reduced
- const reunion=stillMotion ? Number(distance>(reunionStart+reunionEnd)/2)
-   : reunionProgress(distance,reunionStart,reunionEnd,i)
- // A brief staggered exchange followed by quiet time.
- const beatTime=(time+9-i*.54)%9
- const greet=!stillMotion&&reunion===1&&beatTime<1.65 ? sin(pi*beatTime/1.65)**2 : 0
  let gx=.12+.12*sin(t*.64),gy=-.12
- const tracking=mouse&&time-mouse.t<2.2&&fine.matches
- if(tracking&&i!==2){gx=clamp((mouse.x-x)/(H*.98),-.92,.92);gy=clamp((mouse.y-y)/(H*.98),-.85,.85)}
+ const tracking=mouse&&time-mouse.t<2.2&&fine.matches&&!paused&&!reduced&&distance<=h*.09
+ if(tracking){
+   const gaze=gazeAt(mouse.x-x,mouse.y-y,H,i===2)
+   gx=gaze.x;gy=gaze.y
+ }
  if(move&&i<2)gy-=move*(gy+.74)
  let target=tracking&&i===2&&!air?clamp((mouse.y-y)/H,-1,1)*4*clamp(1-Math.abs(mouse.x-x)/(H*1.8)):0
  a.bank=(a.bank||0)+(target-(a.bank||0))*(1-Math.exp(-dt*5))
  if(k.startsWith('Look')){gx=k==='Look left'?-1:1;gy=0}
  if(reduced&&k==='Move'){gx=-.82;gy=-.52}
  if(tilt){gy=-.8;gx=.8}
- if(reunion===1){gx=[.23,-.16,-.24][i]+greet*[.45,.65,-.35][i];gy=-.08-greet*.2}
- let damp=reduced?1:1-Math.exp(-dt*11)
+ if(paused||reduced){gx=.12;gy=-.12}
+ let damp=paused||reduced?1:1-Math.exp(-dt*11)
  a.x+=(gx-a.x)*damp;a.y+=(gy-a.y)*damp
  if(time>a.next&&!reduced){a.blink=time;a.next=time+3.25+Math.random()*2.2}
  let l=time-a.blink,lid=reduced?+(k==='Blink'):ease(l/.083)*(1-ease((l-.10)/.125))
+ if(paused)lid=0
  if(i===1)lid=Math.max(lid,.22*move)
  let roll=rock*3+(air?energy*(7*Math.cos(2*pi*p)-4):weight*energy*5)+m*(sin(t)*.72+tilt*(i===1?7:-6)+move*[2,5,-5][i]+a.bank+(i===2?arc*13*sin(2*pi*f):0))
  y-=m*H*((i===2?.025*(air?0:1):.002)*sin(t)+.034*tilt)
@@ -175,13 +189,6 @@ function draw(a,dt){
    H+=(anchor.height-H)*path
    roll=roll*(1-path)+bend*(i===2?14:direction*5)
  }
- if(reunion>0){
-   const seat=seats[i], curve=sin(pi*reunion)
-   x+=(seat.x-x)*reunion + curve*[-1,0,1][i]*Math.min(64,w*.065)
-   y+=(seat.y-y)*reunion
-   H+=(seat.height-H)*reunion
-   roll+=curve*[4,-5,10][i]+greet*[-1.6,1.8,-2.6][i]
- }
  b.inert=path>0
  const ground=i===2?h*(small?.874:.923):ty+goal*(i===0?.422:.46)
  const density=i===2?H/goal*.49:1-lift*.3
@@ -190,10 +197,17 @@ function draw(a,dt){
  b.dataset.phase=p<1?'enter':'idle'
 
  b.style.width=H*W/724+'px';b.style.transform='translate3d('+(x-H*W/1448)+'px,'+(y-H/2)+'px,0) rotate('+roll+'deg)'
- b.style.zIndex=air||bend>.001||(reunion>0&&reunion<1)?'5':'2'
+ // The blurred copy backdrop is at level 3, even across the mobile meadow.
+ b.style.zIndex=air||bend>.001?'5':'4'
  b.style.pointerEvents=path>0||air?'none':''
  if(i===2)b.style.transformOrigin=air?'50% 50%':'50% 95%'
- c.resetTransform();c.scale(c.canvas.height/724,c.canvas.height/724);c.save()
+ paint(a,lid,{p,move,bend,m,lift,weight,energy,u,beat,rock,tilt,path})
+ if(i===2&&y>floorLine&&x>H*.39&&(air||f>0&&f<1))stitch(x-H*.3,y+H*.19,H,f||p)
+}
+// Both groups share decoded layers and a single eye and textile renderer.
+function paint(a,lid,{p=1,move=0,bend=0,m=0,lift=0,weight=0,energy=0,u=0,beat=0,rock=0,tilt=0,path=1,greet=0,beatTime=0}){
+ const {c,i}=a,W=widths[i]
+ c.setTransform(c.canvas.width/W,0,0,c.canvas.height/724,0,0);c.save()
  if(a.clean&&p===1&&!move&&i!==1&&path===0){c.beginPath();c.rect(i===0?342:260,150,230,195);c.clip()}
  a.clean=p===1&&!move&&path===0;c.clearRect(0,0,W,724)
  function part(name,X=0,Y=0,R=0,ox=W/2,oy=640){
@@ -208,7 +222,21 @@ function draw(a,dt){
  }else part(names[i])
  for(let e of eyes[i].slice().reverse())eye(c,i,e,a,lid)
  c.restore()
- if(i===2&&y>floorLine&&x>H*.39&&(air||f>0&&f<1))stitch(x-H*.3,y+H*.19,H,f||p)
+}
+function drawSeat(a){
+ const {i,c}=a
+ const still=paused||reduced
+ const beatTime=(seatTime+9-i*.54)%9
+ const greet=!still&&beatTime<1.65 ? sin(pi*beatTime/1.65)**2 : 0
+ if(seatTime>a.next&&!still){a.blink=seatTime;a.next=seatTime+3.25+Math.random()*2.2}
+ const l=seatTime-a.blink
+ const lid=still?0:ease(l/.083)*(1-ease((l-.10)/.125))
+ if(!seatDirty&&!lid&&!greet&&!a.active)return
+ a.active=!!(lid||greet)
+ a.x=[.23,-.16,-.24][i]+greet*[.45,.65,-.35][i]
+ a.y=-.08-greet*.2
+ c.canvas.style.transform='rotate('+greet*[-1.6,1.8,-2.6][i]+'deg)'
+ paint(a,lid,{greet,beatTime})
 }
 function stitch(x,y,H,f){
  ink=true;const c=$('trail').getContext('2d'),len=Math.min(x-3,H*.98)
@@ -221,24 +249,29 @@ function tick(now){
  frame=0;let dt=prev?Math.min(.28,(now-prev)/1000):0;prev=now
  if(document.hidden)return
  distance=Math.max(0,scrollY-origin)
- const groupActive=groupVisible&&distance>=reunionEnd
- if((visible||groupActive)&&!paused&&!reduced)time+=dt
+ const work=motionWork(visible,groupVisible,paused||reduced,document.hidden)
+ if(work.hero)time+=dt
+ if(work.group)seatTime+=dt
  // Finish the opening once, even on a deep link or a rapid first scroll.
  time=Math.max(time,4*clamp(distance/(h*.32)))
  if(paused||reduced)time=Math.max(time,4)
 
  if(ink){$('trail').getContext('2d').clearRect(0,0,960,420);ink=false}
- actors.forEach(a=>{if(!a.b.hidden)draw(a,dt)})
- if((visible||groupActive)&&!paused&&!reduced)wake()
+ if(travelDirty||work.hero)actors.forEach(a=>{if(!a.b.hidden)draw(a,dt)})
+ if(seatDirty||work.group)seated.forEach(drawSeat)
+ seatDirty=travelDirty=false
+ if(work.hero||work.group)wake()
 }
 Promise.all([...names,'book','tassel','rust','gingham','face'].map(load)).then(()=>{
  if(disposed)return
  actors.forEach(a=>{
- let el=document.createElement('canvas');el.height=Math.min(mobile?324:532,Math.round(innerHeight*.35*Math.min(devicePixelRatio,2)+55));el.width=Math.round(widths[a.i]*el.height/724);a.c=el.getContext('2d')
+ const el=document.createElement('canvas')
+ a.c=el.getContext('2d')
  a.b.replaceChildren(el);a.b.style.top=a.b.style.left='0';a.b.onkeydown=e=>{if(!e.repeat&&(e.key==='Enter'||e.key===' ')){e.preventDefault();act(a,'Move')}}
  a.b.onpointerenter=e=>{
   if(!fine.matches||e.pointerType!=='mouse'||a.inside||time<3.11||time<(a.cool||0))return
   a.inside=true;a.cool=time+2;act(a,'Move')
+  if(a.i===2&&!paused&&!reduced){a.blink=time+.12;a.next=time+3.5}
  }
  a.b.onpointerleave=()=>a.inside=false
  })
@@ -251,11 +284,12 @@ Promise.all([...names,'book','tassel','rust','gingham','face'].map(load)).then((
  observe(ResizeObserver,resize,document.getElementById('how-it-works'))
  document.fonts.ready.then(()=>{if(!disposed)resize()})
  listen(window,'pageshow',resize)
- listen(window,'scroll',()=>{if(scrollY-origin<reunionEnd||distance<reunionEnd)wake()})
+ listen(window,'scroll',()=>{if(scrollY-origin<centers[2]||distance<centers[2]){travelDirty=true;wake()}})
+ listen(window,"resize",resize)
  if(window.visualViewport)listen(window.visualViewport,'resize',resize)
  observe(IntersectionObserver,([e])=>{prev=0;visible=e.isIntersecting;refresh();if(visible)wake()},scene)
  listen(document,'visibilitychange',()=>{prev=0;refresh();wake()})
- mq.onchange=()=>{reduced=mq.matches;time=Math.max(4,time);refresh();wake()};if(reduced)time=4
+ mq.onchange=()=>{reduced=mq.matches;mouse=null;seatDirty=travelDirty=true;time=Math.max(4,time);refresh();wake()};if(reduced)time=4
  resize()
 })
 .catch(()=>{for(const a of actors)a.b.dataset.phase="fallback"})
@@ -274,7 +308,9 @@ return ()=>{
  mq.onchange=null
  hero.onpointermove=hero.onpointerleave=null
  video.pause();video.removeAttribute('src');video.load();video.remove()
- for(const a of actors){a.shadow.remove();for(const image of Object.values(imgs))image.src=''}
+ for(const a of actors)a.shadow.remove()
+ for(const a of seated){a.c.canvas.width=0;a.c.canvas.style.transform=''}
+ for(const image of Object.values(imgs))image.removeAttribute('src')
  access.remove();still.remove();$('cast')?.remove();$('trail')?.remove()
  hero.querySelectorAll('h1 em').forEach(el=>el.getAnimations().forEach(a=>a.cancel()))
 }

@@ -15,17 +15,26 @@ export function journeyProgress(
   return t * t * (3 - 2 * t);
 }
 
-// Leave Apply fully settled before the three paths converge.
-export function reunionProgress(
-  scroll: number,
-  start: number,
-  end: number,
-  index: number,
+export function backingHeight(
+  cssHeight: number,
+  dpr: number,
+  sourceHeight: number,
 ) {
-  const t = Math.max(
-    0,
-    Math.min(1, (scroll - start) / Math.max(1, end - start)),
-  );
-  const local = Math.max(0, Math.min(1, (t - (2 - index) * 0.075) / 0.85));
-  return local * local * (3 - 2 * local);
+  return Math.min(sourceHeight, Math.ceil(cssHeight * dpr));
+}
+export function gazeAt(dx: number, dy: number, height: number, glide: boolean) {
+  const limit = glide ? 0.78 : 0.92;
+  const range = height * (glide ? 0.66 : 0.98);
+  return {
+    x: Math.max(-limit, Math.min(limit, dx / range)),
+    y: Math.max(-0.85, Math.min(0.85, dy / range)),
+  };
+}
+export function motionWork(
+  hero: boolean,
+  group: boolean,
+  still: boolean,
+  hidden: boolean,
+) {
+  return { hero: hero && !still && !hidden, group: group && !still && !hidden };
 }

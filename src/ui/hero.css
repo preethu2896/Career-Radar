@@ -6,7 +6,7 @@
 #scene h1 em{display:block;font:italic 1.1em/1.08 'Instrument Serif';letter-spacing:-.035em;color:#204c40}
 #scene .hero-sub{font:400 clamp(16px,2svh,21px)/1.38 'DM Sans';margin:1.6svh auto 0;max-width:34em;color:#202722;text-wrap:balance}
 #scene .hero-actions{display:flex;justify-content:center;margin:2.4svh auto 0}
-#cast button,#trail{position:absolute;top:0;left:0;padding:0;background:none;border:0;cursor:pointer;transform-origin:50% 70%;width:25%;will-change:transform}
+#cast button,#trail{position:absolute;top:0;left:0;padding:0;background:none;border:0;cursor:default;transform-origin:50% 70%;width:25%;will-change:transform}
 #cast button{top:62%;left:10%}#cast button:nth-child(2){left:40%;width:20%}#cast button:last-child{left:67%}
 #cast img,#cast canvas{display:block;width:100%}
 #cast button:before{content:'';position:absolute;inset:87% 0 0;background:radial-gradient(ellipse,#201c0cca,transparent 69%);z-index:-1}#cast button:last-child:before{display:none}#trail{pointer-events:none}

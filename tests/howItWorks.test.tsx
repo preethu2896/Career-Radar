@@ -1,4 +1,9 @@
-import { journeyProgress, reunionProgress } from "../src/ui/mascotJourney.js";
+import {
+  journeyProgress,
+  backingHeight,
+  gazeAt,
+  motionWork,
+} from "../src/ui/mascotJourney.js";
 import { CompanySignals } from "../src/ui/CompanySignals.js";
 import { it, expect } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -30,24 +35,44 @@ it("scrubs a single actor at a time across the same stops in both directions", (
   expect([1000, 1100, 1000].map(at)[2]).toEqual(at(1000));
 });
 
-it("reserves three seats without duplicate artwork or employer links", () => {
+it("keeps the original actors at their destinations beyond Apply", () => {
+  for (const y of [2000, 3000, 2100])
+    expect(
+      [0, 1, 2].map((i) => journeyProgress(y, 1000, [1500, 1900, 2300], i)),
+    ).toEqual([1, 1, 1]);
+});
+it("reserves an independent decorative trio without its own downloads", () => {
   const html = renderToStaticMarkup(<CompanySignals />);
+  expect(html.match(/<canvas/g)).toHaveLength(3);
+  expect(html).toContain('signals-perch" aria-hidden="true"');
   expect(html).toContain('href="/companies"');
   expect(html.match(/href=/g)).toHaveLength(1);
   expect(html).toContain("Access restrictions apply");
-  expect(html).toMatch(
-    /signals-perch.*<span><\/span><span><\/span><span><\/span>/,
-  );
-  expect(html).not.toMatch(/<(img|canvas|video)\b/);
+  expect(html).not.toMatch(/<(img|video)\b/);
 });
-it("leaves Apply settled before converging, then retraces each path", () => {
-  const at = (y: number) =>
-    [0, 1, 2].map((i) => reunionProgress(y, 1500, 2400, i));
-  expect(at(1499)).toEqual([0, 0, 0]);
-  expect(at(2400)).toEqual([1, 1, 1]);
-  const mid = at(1950);
-  expect(mid[0]).toBeLessThan(mid[1]!);
-  expect(mid[1]).toBeLessThan(mid[2]!);
-  expect(at(2150)[0]).toBeGreaterThan(mid[0]!);
-  expect(at(1950)).toEqual(mid);
+it("caps density at the selected texture size", () => {
+  expect([1, 2, 3].map((dpr) => backingHeight(134.7, dpr, 532))).toEqual([
+    135, 270, 405,
+  ]);
+  expect(backingHeight(200, 3, 532)).toBe(532);
+});
+it("limits Glide gaze in both directions", () => {
+  expect(gazeAt(0, 0, 145, true)).toEqual({ x: 0, y: 0 });
+  expect(gazeAt(-500, 500, 145, true)).toEqual({ x: -0.78, y: 0.85 });
+  expect(gazeAt(500, -500, 145, true)).toEqual({ x: 0.78, y: -0.85 });
+});
+it("suspends each group separately and stops both on pause or hidden tabs", () => {
+  expect(motionWork(true, false, false, false)).toEqual({
+    hero: true,
+    group: false,
+  });
+  expect(motionWork(false, true, false, false)).toEqual({
+    hero: false,
+    group: true,
+  });
+  for (const still of [true, false])
+    expect(motionWork(true, true, still, !still)).toEqual({
+      hero: false,
+      group: false,
+    });
 });

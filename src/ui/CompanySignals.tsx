@@ -36,9 +36,15 @@ export function CompanySignals() {
         </div>
         <div className="signals-preview">
           <div className="signals-perch" aria-hidden="true">
-            <span />
-            <span />
-            <span />
+            <span>
+              <canvas />
+            </span>
+            <span>
+              <canvas />
+            </span>
+            <span>
+              <canvas />
+            </span>
           </div>
           <div className="signals-sheet">
             <h3>
