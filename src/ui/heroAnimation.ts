@@ -47,6 +47,7 @@ const imgs={},load=async key=>{let a=imgs[key]=new Image;a.src=prefix+key+'.webp
 const actors=buttons.map((b,i)=>({b,i,x:0,y:0,action:'',start:-10,next:1+i*.86,blink:-5}))
 for(let a of actors){a.shadow=document.createElement('div');a.shadow.className='shade';hero.insertBefore(a.shadow,$('cast'))}
 function refresh(){
+ hero.dataset.motionPaused=String(paused)
  syncFilm()
  hero.classList.toggle('quiet',paused||!visible||document.hidden)
  still.textContent=access.textContent=paused?'Resume motion':'Pause motion';still.setAttribute('aria-label',paused?'Resume motion':'Pause motion')

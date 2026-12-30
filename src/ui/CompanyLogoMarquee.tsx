@@ -31,7 +31,7 @@ export const featuredCompanies = [
 export function CompanyLogoMarquee() {
   const section = useRef<HTMLElement>(null);
   const [running, setRunning] = useState(false);
-  const [paused, setPaused] = useState(false);
+
   useEffect(() => {
     let visible = false;
     const sync = () => setRunning(visible && !document.hidden);
@@ -50,10 +50,9 @@ export function CompanyLogoMarquee() {
     <section
       ref={section}
       className="company-strip"
-      aria-labelledby="strip-title"
-      data-running={running && !paused}
+      aria-label="Featured companies"
+      data-running={running}
     >
-      <h2 id="strip-title">Explore companies shaping the future of work</h2>
       <div
         className="strip-window"
         tabIndex={0}
@@ -78,28 +77,6 @@ export function CompanyLogoMarquee() {
             </ul>
           ))}
         </div>
-      </div>
-      <div className="strip-links">
-        <a href="/companies">
-          Explore all companies <span aria-hidden="true">→</span>
-        </a>
-        <button
-          type="button"
-          aria-label={paused ? "Resume logo scrolling" : "Pause logo scrolling"}
-          onClick={() => setPaused(!paused)}
-        >
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 16 16"
-            width="14"
-            height="14"
-            fill="currentColor"
-          >
-            <path
-              d={paused ? "M3 1L15 8L3 15Z" : "M3 2H6V14H3ZM10 2H13V14H10Z"}
-            />
-          </svg>
-        </button>
       </div>
     </section>
   );

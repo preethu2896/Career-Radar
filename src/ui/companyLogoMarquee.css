@@ -3,22 +3,15 @@
   color: #15372f;
   text-align: center;
   font-family: "DM Sans", sans-serif;
-  padding: 44px 0 8px;
+  padding: 44px 0 24px;
   --slot: 136px;
   --gap: 64px;
   --mark: 36px;
 }
-.company-strip h2 {
-  font:
-    500 17px/24px "DM Sans",
-    sans-serif;
-  letter-spacing: -0.02em;
-  margin: 0 12px;
-}
 .strip-window {
   max-width: 1360px;
   overflow: hidden;
-  margin: 20px auto 14px;
+  margin: 0 auto;
   mask-image: linear-gradient(90deg, transparent, #000 7% 93%, transparent);
 }
 .strip-track,
@@ -51,6 +44,9 @@
   .strip-track {
   animation-play-state: running;
 }
+#scene[data-motion-paused="true"] ~ .company-strip .strip-track {
+  animation-play-state: paused;
+}
 @keyframes company-drift {
   to {
     transform: translateX(-50%);
@@ -64,34 +60,6 @@
     filter: none;
     opacity: 1;
   }
-}
-.strip-links {
-  display: inline-flex;
-  position: relative;
-  align-items: center;
-}
-.strip-links a,
-.strip-links button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  color: inherit;
-  background: none;
-  border: 0;
-  font:
-    600 14px "DM Sans",
-    sans-serif;
-  gap: 7px;
-  cursor: pointer;
-}
-.strip-links a:hover {
-  text-decoration: underline;
-}
-.strip-links button {
-  position: absolute;
-  left: 100%;
-  width: 44px;
 }
 .company-strip :focus-visible {
   outline: 2px solid #15372f;
@@ -107,14 +75,7 @@
     --slot: 98px;
     --mark: 27px;
     --gap: 36px;
-    padding: 28px 0 2px;
-  }
-  .company-strip h2 {
-    font-size: clamp(13px, 3.6vw, 15px);
-    line-height: 19px;
-  }
-  .strip-window {
-    margin: 14px auto 8px;
+    padding: 28px 0 16px;
   }
   .strip-track {
     animation-duration: 112s;
@@ -124,8 +85,7 @@
   .strip-track {
     animation: none;
   }
-  .strip-track ul[aria-hidden="true"],
-  .strip-links button {
+  .strip-track ul[aria-hidden="true"] {
     display: none;
   }
   .strip-window {

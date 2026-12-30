@@ -5,3 +5,4 @@
 - Keep all 24 logos in one seamless row with muted marks and original colours on fine-pointer hover. Reserve image dimensions before load to prevent shifting. Use transforms for motion and static CSS for spacing.
 - Keep scrolling natural on touch devices. Preserve focus, pause and reduced-motion access. Confirm removals with the owner and retain an accessible equivalent for any removed control.
 - Check actual desktop and phone layouts for overflow and layout shifts. Distinguish browser emulation from physical device testing.
+- The company strip shows only the 24 logos. Keep the heading, directory CTA and separate pause button out of this strip. Share the keyboard and footer motion controls so the row stays uncluttered and pausable.
