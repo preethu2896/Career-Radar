@@ -11,7 +11,7 @@ CareerRadar Pro is planned for individual job searches. It includes Free, unlimi
 | International | $0 | $3.99 | $9.99 | $19.99 |
 | India | ₹0 | ₹99 | ₹299 | ₹599 |
 
-One-time prices replace the old UI proposals of $1 daily, $2.50 weekly and $9 monthly. No daily, annual, lifetime paid or recurring plan. No automatic renewal. Default to USD and 30 days and preserve duration across regions. src/ui/pricing.ts uses integer cents and paise for display only. No conversion or location lookup. Existing server access uses paid_until and a disabled purchase gate. The selector grants no regional eligibility or entitlements.
+One-time prices replace the old UI proposals of $1 daily, $2.50 weekly and $9 monthly. No daily, annual, lifetime paid or recurring plan. No automatic renewal. Display only standard dollar prices and default to 30 days. Keep the India amounts above for internal planning only. Verify Dodo Payments country-based pricing, currency support and eligibility rules during future integration. No conversion or location lookup. Existing server access uses paid_until and a disabled purchase gate. Enforce eligibility server-side before checkout.
 
 ### Future payment milestone · all pending
 

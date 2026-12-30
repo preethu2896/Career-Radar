@@ -32,11 +32,14 @@ try {
       await section.waitFor();
       await page.evaluate(() => document.fonts.ready);
       const radios = section.getByRole("radio");
-      const region = section.getByRole("combobox", { name: "Pricing region" });
       const pro = section.locator(".pass-pro");
       const paid = pro.getByRole("button");
       assert.equal(await section.locator("article").count(), 2);
-      assert.equal(await region.inputValue(), "USD");
+      assert.equal(await section.locator("select,option").count(), 0);
+      assert.doesNotMatch(
+        await section.innerText(),
+        /region|International|India|INR|USD|USA|₹/i,
+      );
       assert.ok(await radios.nth(1).isChecked());
       assert.equal(await pro.locator("strong").innerText(), "$9.99");
       assert.ok(await paid.isDisabled());
@@ -54,7 +57,7 @@ try {
       );
       assert.ok(
         await section.evaluate((e) =>
-          [...e.querySelectorAll("select,input,a,button")].every(
+          [...e.querySelectorAll("input,a,button")].every(
             (x) => x.offsetHeight >= 44,
           ),
         ),
@@ -80,29 +83,22 @@ try {
         const radio = radios.nth(i);
         if (mobile) await radio.tap();
         else await radio.click();
-        for (const currency of ["INR", "USD"]) {
-          await region.selectOption(currency);
-          assert.ok(await radio.isChecked());
-          const india = currency === "INR";
-          assert.equal(
-            await section.locator("strong").first().innerText(),
-            india ? "₹0" : "$0",
-          );
-          assert.equal(
-            await pro.locator("strong").innerText(),
-            (india ? ["₹99", "₹299", "₹599"] : ["$3.99", "$9.99", "$19.99"])[i],
-          );
-          assert.match(
-            await pro.getByRole("status").innerText(),
-            new RegExp([7, 30, 90][i] + " days"),
-          );
-          assert.equal(await pro.evaluate((e) => e.offsetHeight), initial);
-          assert.ok(
-            await page.evaluate(
-              () => document.documentElement.scrollWidth <= innerWidth,
-            ),
-          );
-        }
+        assert.ok(await radio.isChecked());
+        assert.equal(await section.locator("strong").first().innerText(), "$0");
+        assert.equal(
+          await pro.locator("strong").innerText(),
+          ["$3.99", "$9.99", "$19.99"][i],
+        );
+        assert.match(
+          await pro.getByRole("status").innerText(),
+          new RegExp([7, 30, 90][i] + " days"),
+        );
+        assert.equal(await pro.evaluate((e) => e.offsetHeight), initial);
+        assert.ok(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        );
       }
       await radios.nth(1).press("ArrowRight");
       assert.ok(await radios.last().isChecked());

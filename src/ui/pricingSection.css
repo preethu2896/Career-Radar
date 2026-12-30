@@ -41,21 +41,8 @@
   text-wrap: balance;
   color: #48554d;
 }
-.pass-intro select {
-  display: block;
-  margin: 24px auto;
-  min-height: 44px;
-  border-radius: 24px;
-  padding: 0 12px;
-  background: var(--surface);
-  border: 1px solid #a6b1a5;
-  color: inherit;
-  font:
-    500 16px "DM Sans",
-    sans-serif;
-  cursor: pointer;
-}
 .pass-pair {
+  margin-top: clamp(24px, 3vw, 36px);
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
@@ -142,7 +129,7 @@
   outline: 2px solid white;
   outline-offset: 2px;
 }
-.cr-price :is(a, select):focus-visible {
+.cr-price a:focus-visible {
   outline: 3px solid var(--deep);
   outline-offset: 4px;
 }
