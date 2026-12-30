@@ -9,8 +9,7 @@
   padding: 20px 5vw 76px;
   max-width: calc(1040px + 10vw);
 }
-.pass-intro,
-.pass-note {
+.pass-intro {
   text-align: center;
 }
 .pass-intro > span {
@@ -42,16 +41,9 @@
   text-wrap: balance;
   color: #48554d;
 }
-.pass-intro label {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  margin: 24px auto;
-  font-size: 14px;
-  font-weight: 600;
-}
 .pass-intro select {
+  display: block;
+  margin: 24px auto;
   min-height: 44px;
   border-radius: 24px;
   padding: 0 12px;
@@ -178,8 +170,7 @@
   align-self: flex-start;
   margin-top: 2px;
 }
-.pass-pair small,
-.pass-note {
+.pass-pair small {
   font-size: 14px;
   line-height: 1.5;
   color: #48554d;
@@ -222,10 +213,6 @@
     color: var(--surface);
   }
 }
-.pass-note {
-  margin: 20px auto 0;
-  text-wrap: balance;
-}
 .pass-questions {
   max-width: 740px;
   margin: 64px auto 0;
@@ -255,9 +242,5 @@
   .pass-pair p:not(.pass-terms),
   .pass-pair :is(a, button) {
     font-size: 15px;
-  }
-  .pass-intro label {
-    flex-wrap: wrap;
-    gap: 6px;
   }
 }
