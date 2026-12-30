@@ -66,16 +66,14 @@ export function PricingSection({
           Discover jobs and companies for free. Unlock application access when
           you're ready to take the next step.
         </p>
-        <label>
-          Pricing region
-          <select
-            value={region}
-            onChange={(e) => setRegion(e.target.value as Region)}
-          >
-            <option value="USD">International — USD</option>
-            <option value="INR">India — INR</option>
-          </select>
-        </label>
+        <select
+          aria-label="Pricing region"
+          value={region}
+          onChange={(e) => setRegion(e.target.value as Region)}
+        >
+          <option value="USD">International — USD</option>
+          <option value="INR">India — INR</option>
+        </select>
       </div>
       <div className="pass-pair">
         <article>
@@ -142,10 +140,6 @@ export function PricingSection({
           </button>
         </article>
       </div>
-      <p className="pass-note">
-        Regional prices are for comparison only. Your selection does not
-        determine purchase eligibility.
-      </p>
       {standalone && (
         <section className="pass-questions" aria-labelledby="pass-faq">
           <h2 id="pass-faq">Pricing questions</h2>

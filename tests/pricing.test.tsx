@@ -26,6 +26,8 @@ for (const standalone of [false, true])
       );
       expect(html.match(/<article/g)).toHaveLength(2);
       expect(html.match(/<a /g)).toHaveLength(1);
+      expect(html).toContain('aria-label="Pricing region"');
+      expect(html).not.toMatch(/>Pricing region<|Regional prices are for comparison/);
       expect(html).toContain('href="/jobs"');
       expect(html).toContain("One-time payment. No auto-renewal.");
       expect(html).toMatch(

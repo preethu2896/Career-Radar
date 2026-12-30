@@ -19,3 +19,5 @@ Keep one #signals FAQ immediately after Company Signals. On cream, pair a DM San
 ### F4 · Pricing
 
 Place the shared pricing section immediately after #signals. Keep exactly two surfaces, Free on warm paper and Pro on forest green. Use olive italic Instrument Serif for the second heading line and lime for the selected duration. On phones, stack Free first and keep all durations on one row. Use native controls with visible focus and 44px targets. Display the full regional pass amount with tabular digits. Change values immediately without moving the controls. Keep one-time payment terms and purchase unavailability visible. Only /pricing adds the five pricing questions using the same disclosure pattern.
+
+Keep the region selector centered on its own, with “Pricing region” as its accessible name. Omit the comparison note to keep the cards uncluttered. Future checkout must enforce regional eligibility server-side.
