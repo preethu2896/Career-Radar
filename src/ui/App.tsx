@@ -7,7 +7,6 @@ import {
   Globe2,
   LineChart,
   Menu,
-  Plus,
   ShieldCheck,
   X,
   Zap,
@@ -33,6 +32,8 @@ import { AuthReady } from "./ClerkRoot.js";
 import { CompanyLogoMarquee } from "./CompanyLogoMarquee.js";
 import { CareerWalkthrough, TrustAndAudienceSections } from "./HowItWorks.js";
 import { LoadingSkeleton } from "./LoadingSkeleton.js";
+import { CareerFaqSection } from "./CareerFaqSection.js";
+import { CompanySignals } from "./CompanySignals.js";
 import { PricingSection } from "./PricingSection.js";
 import { PublicFooter } from "./PublicFooter.js";
 import { SiteHeader, useSiteAccount } from "./SiteHeader.js";
@@ -69,101 +70,6 @@ const ProfileSettingsRoute = lazy(() =>
     default: module.ProfileSettingsRoute,
   })),
 );
-
-const faqItems = [
-  {
-    question: "What exactly is Career Radar?",
-    answer:
-      "Career Radar helps you discover companies you might otherwise overlook, explore relevant career opportunities, and understand the evidence behind each recommendation. The goal is to help you make more informed career decisions—not simply show you another endless list of jobs.",
-  },
-  {
-    question: "How is Career Radar different from a traditional job board?",
-    answer:
-      "Traditional job boards focus primarily on listing vacancies. Career Radar takes a company-first approach, helping you explore employers, understand their career pages and available role information, and find roles aligned with your interests.",
-  },
-  {
-    question: "How do you know whether a company is relevant to me?",
-    answer:
-      "Career Radar can use your career interests, preferred roles, skills, location preferences, and available company or role information to help you explore relevant opportunities. Recommendations should explain the available evidence, and missing or unverified information should be clearly identified rather than guessed.",
-  },
-  {
-    question: "Are the companies and career opportunities verified?",
-    answer:
-      "We prioritize official company websites and official career pages, along with recognized applicant-tracking systems where available. Some information may be incomplete or inaccessible. Career Radar should distinguish verified information from partial verification and unknown details, and link you to the original source whenever possible.",
-  },
-  {
-    question: "Does Career Radar apply for jobs on my behalf?",
-    answer:
-      "Career Radar is designed to help you discover companies, understand career signals, and organize opportunities worth exploring. It is not intended to submit applications automatically in the initial experience. You remain in control of whether and when you apply.",
-  },
-  {
-    question:
-      "Is Career Radar useful for both freshers and experienced professionals?",
-    answer:
-      "Yes. Career Radar is intended for both freshers and experienced professionals. The discovery experience can adapt to your career stage, interests, skills, preferred locations, and the kinds of opportunities you want to explore.",
-  },
-];
-
-function CareerFaqSection() {
-  const [openIndex, setOpenIndex] = useState(0);
-
-  return (
-    <section id="signals" className="career-faq-section">
-      <div className="career-faq-intro">
-        <h2>Questions worth asking.</h2>
-        <p>
-          Career decisions deserve more than guesswork. Here’s how Career Radar
-          helps you discover companies, understand the evidence, and stay in
-          control of your next move.
-        </p>
-      </div>
-      <div className="career-faq-list">
-        {faqItems.map((item, index) => {
-          const isOpen = openIndex === index;
-          const answerId = `career-faq-answer-${index}`;
-          const questionId = `career-faq-question-${index}`;
-          return (
-            <article
-              className={`career-faq-item ${isOpen ? "is-open" : ""}`}
-              key={item.question}
-            >
-              <h3>
-                <button
-                  id={questionId}
-                  className="career-faq-question"
-                  type="button"
-                  aria-controls={answerId}
-                  aria-expanded={isOpen}
-                  onClick={() => setOpenIndex(isOpen ? -1 : index)}
-                >
-                  <span>{item.question}</span>
-                  <span className="career-faq-icon" aria-hidden="true">
-                    {isOpen ? <X size={17} /> : <Plus size={17} />}
-                  </span>
-                </button>
-              </h3>
-              <div
-                id={answerId}
-                className="career-faq-answer-wrap"
-                role="region"
-                aria-labelledby={questionId}
-                aria-hidden={!isOpen}
-              >
-                <div className="career-faq-answer">
-                  <p>{item.answer}</p>
-                </div>
-              </div>
-            </article>
-          );
-        })}
-      </div>
-      <p className="career-faq-contact">
-        Still curious about Career Radar?{" "}
-        <a href="#how-it-works">Explore how it works.</a>
-      </p>
-    </section>
-  );
-}
 
 function Logo({ light = false }: { light?: boolean }) {
   return (
@@ -522,9 +428,10 @@ function Landing({
         </section>
         <CompanyLogoMarquee />
         <CareerWalkthrough />
+        <CompanySignals />
+        <CareerFaqSection />
         <TrustAndAudienceSections onEnter={onEnter} />
         <PricingSection />
-        <CareerFaqSection />
         <section className="career-final-cta">
           <div className="career-final-cta-inner">
             <span className="kicker">

@@ -800,116 +800,94 @@ h2 {
   font-size: 7px;
   padding: 4px 5px;
 }
+#signals.career-faq-section { scroll-margin-top: 84px; }
 .career-faq-section {
+  display: grid;
+  align-items: start;
+  grid-template-columns: 42% minmax(0, 1fr);
+  gap: 7%;
   background: var(--paper);
-  padding: clamp(100px, 11vw, 150px) 24px clamp(105px, 12vw, 155px);
+  color: var(--deep);
+  padding: clamp(40px, 5vw, 76px) max(5vw, (100% - 1120px) / 2) clamp(64px, 8vw, 112px);
+  font-family: "DM Sans", sans-serif;
 }
-.career-faq-intro {
-  margin: 0 auto;
-  max-width: 650px;
-  text-align: center;
+.career-faq-intro > span {
+  color: #50682c;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
 }
 .career-faq-intro h2 {
   color: var(--deep);
-  font-family: "Instrument Serif", Georgia, serif;
-  font-size: clamp(54px, 6vw, 82px);
-  font-style: italic;
-  font-weight: 400;
+  font: 500 min(3.9vw, 49px)/1.08 "DM Sans", sans-serif;
+  letter-spacing: -.055em;
+  margin: 16px 0;
+}
+.career-faq-intro h2 em {
+  color: #50682c;
+  font: italic 400 1.04em/1.1 "Instrument Serif", serif;
   letter-spacing: -.035em;
-  line-height: .94;
+}
+.career-faq-intro p, .career-faq-answer p {
+  color: #48554d;
+  line-height: 1.55;
   margin: 0;
-  text-wrap: balance;
 }
 .career-faq-intro p {
-  color: #647269;
-  font-size: 15px;
-  line-height: 1.65;
-  margin: 25px auto 0;
-  max-width: 590px;
+  max-width: 36ch;
+  text-wrap: balance;
+  font-size: 17px;
 }
-.career-faq-list {
-  display: grid;
-  gap: 12px;
-  margin: clamp(48px, 6vw, 72px) auto 0;
-  max-width: 820px;
-}
-.career-faq-item {
-  background: rgba(250, 249, 244, .82);
-  border: 1px solid #dedfd5;
-  border-radius: 14px;
-  transition: border-color .25s ease, background .25s ease;
-}
-.career-faq-item.is-open {
-  background: #faf9f4;
-  border-color: #9bc8b4;
-}
-.career-faq-item h3 {
-  margin: 0;
-}
-.career-faq-question {
+.career-faq-list { border-top: 1px solid var(--line); }
+.career-faq-item { border-bottom: 1px solid var(--line); }
+.career-faq-item h3 { margin: 0; }
+.career-faq-item button {
+  display: flex;
   align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 48px;
+  gap: 16px;
+  padding: 20px 0;
   background: transparent;
   border: 0;
   color: var(--deep);
-  display: flex;
-  font-size: 15px;
-  font-weight: 700;
-  gap: 24px;
-  justify-content: space-between;
-  line-height: 1.35;
-  padding: 20px 22px;
   text-align: left;
-  width: 100%;
+  font: 600 18px/1.35 "DM Sans", sans-serif;
+  letter-spacing: -.025em;
+  cursor: pointer;
 }
-.career-faq-question:focus-visible {
-  outline: 3px solid rgba(45, 128, 110, .3);
-  outline-offset: -4px;
+.career-faq-item svg { color: #50682c; flex: none; }
+.career-faq-item button:focus-visible {
+  outline: 2px solid var(--deep);
+  outline-offset: 3px;
 }
-.career-faq-icon {
-  align-items: center;
-  border: 1px solid #b9cbbd;
-  border-radius: 50%;
-  color: #2d806e;
-  display: flex;
-  flex: 0 0 auto;
-  height: 29px;
-  justify-content: center;
-  width: 29px;
-}
-.career-faq-answer-wrap {
-  display: grid;
-  grid-template-rows: 0fr;
-  overflow: hidden;
-  transition: grid-template-rows .35s ease;
-}
-.career-faq-item.is-open .career-faq-answer-wrap {
-  grid-template-rows: 1fr;
+@media (hover: hover) and (pointer: fine) {
+  .career-faq-item button:hover { color: #50682c; }
 }
 .career-faq-answer {
-  min-height: 0;
-  overflow: hidden;
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 210ms ease-out;
 }
-.career-faq-answer p {
-  color: #65746b;
-  font-size: 14px;
-  line-height: 1.65;
-  margin: 0;
-  max-width: 690px;
-  padding: 0 74px 23px 22px;
+.career-faq-answer[aria-hidden="false"] { grid-template-rows: 1fr; }
+.career-faq-answer > div { overflow: hidden; min-height: 0; }
+.career-faq-answer p { padding: 0 36px 20px 0; font-size: 16px; }
+#scene[data-motion-paused="true"] ~ .career-faq-section .career-faq-answer { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .career-faq-answer { transition: none; }
 }
-.career-faq-contact {
-  color: #78847b;
-  font-size: 13px;
-  line-height: 1.5;
-  margin: 38px auto 0;
-  text-align: center;
-}
-.career-faq-contact a {
-  color: #2d806e;
-  font-weight: 700;
-  text-decoration: underline;
-  text-decoration-color: rgba(45, 128, 110, .35);
-  text-underline-offset: 3px;
+@media (max-width: 800px) {
+  .career-faq-section {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    padding: 32px max(5vw, (100% - 520px) / 2) 56px;
+  }
+  .career-faq-intro h2 { font-size: min(9.2vw, 46px); margin: 12px 0; }
+  .career-faq-intro p { font-size: 16px; }
+  .career-faq-item button { font-size: 16px; padding: 17px 0; }
+  .career-faq-answer p { font-size: 15px; padding: 0 8px 18px 0; }
 }
 .dark-button {
   background: var(--lime);
@@ -2780,20 +2758,6 @@ h2 {
   .career-final-cta p { line-height: 1.5; margin-bottom: 27px; max-width: 390px; }
   .landing-footer-main { gap: 34px; grid-template-columns: 1fr; }
   .landing-footer-brand { grid-column: auto; }
-}
-@media (max-width: 680px) {
-  .career-faq-section { padding: 90px 20px 105px; }
-  .career-faq-intro h2 { font-size: 55px; }
-  .career-faq-intro p { font-size: 14px; }
-  .career-faq-list { gap: 10px; margin-top: 45px; }
-  .career-faq-question { align-items: flex-start; font-size: 14px; gap: 14px; padding: 18px 16px; }
-  .career-faq-icon { margin-top: -2px; }
-  .career-faq-answer p { font-size: 13px; padding: 0 16px 20px; }
-  .career-faq-contact { margin-top: 31px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .career-faq-item,
-  .career-faq-answer-wrap { transition: none; }
 }
 
 /* Authentication and candidate onboarding. */

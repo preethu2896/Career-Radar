@@ -78,3 +78,13 @@ Final transfer investigation removed the obsolete hero landscape request and rep
 - [x] Eleven tests, local browser regression script, TypeScript, build safety and frontend build. Eight viewport sizes plus 1×, 2× and 3× at 390×844. No measured changes to hero or canvas rectangles. Profile contact within one CSS pixel.
 - [ ] Physical Safari verification and owner review. F3D remains paused.
 - [x] Local Chromium cold transfer at 10/2 Mbps, 80ms: 390×844 1× 635636 → 636303 B, 3× 635636 → 752109 B, desktop 1115149 → 1115816 B. At 3× the six RGBA surfaces total about 4.41 MB versus 1.22 MB for three. No new requests. Mobile three-run median LCP 1× 1.652 → 5.772s, 3× 5.084 → 5.104s. The late meadow video was the final candidate in two new 1× runs versus one before. Video timing and source are unchanged. Mobile median CLS zero. No physical Safari, battery or GPU claims.
+
+### F3D · Landing FAQ
+
+- [x] Owner visually accepted the F3C mascot refinement. Preserve both groups.
+- [x] Replace the previous FAQ and retain #signals after Company Signals. CareerFaqSection holds the approved answers on discovery, free browsing and unlocks, employer sources, external applications, differentiation and availability. Answer four includes the employer's recruitment portal in line with InformationPages.
+- [x] Verify single-open and all-closed states, keyboard focus, accessible panel relationships, touch, shared pause and reduced motion. Run scripts/qa-landing-faq.mjs against the production preview on port 5240. Chromium passed at 1920×1080, 1440×900, 1280×800, 430×932, 390×844, 390×664, 375×812 and 320×568. Twelve focused tests passed across FAQ, How It Works, header and marquee. TypeScript, build safety checks and frontend production build passed.
+- [ ] Owner F3D visual review and comprehensive physical Safari regression testing.
+- [ ] Keep deferred meadow video LCP variability for final optimization.
+- [x] Direct /#signals load clears the floating header by reserving an 84px scroll margin. Existing section heights matched at 390 and 1440px.
+- [x] Local cold Chromium at 10/2 Mbps and 80ms latency, 10.5s observation. Mobile 390×844 transfer 636303 → 635710 bytes, 25 requests, LCP 2308 → 2260ms, CLS 0 → 0. Desktop 1440×900 transfer 1115816 → 1115223 bytes, 29 requests, LCP 2432 → 2404ms, CLS 0.015 → 0 rounded. Single samples with browser QA running during final sampling, no speed claim. An intermediate mobile sample selected video at 7100ms.
