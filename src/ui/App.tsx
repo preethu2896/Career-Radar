@@ -430,8 +430,8 @@ function Landing({
         <CareerWalkthrough />
         <CompanySignals />
         <CareerFaqSection />
-        <TrustAndAudienceSections onEnter={onEnter} />
         <PricingSection />
+        <TrustAndAudienceSections onEnter={onEnter} />
         <section className="career-final-cta">
           <div className="career-final-cta-inner">
             <span className="kicker">
