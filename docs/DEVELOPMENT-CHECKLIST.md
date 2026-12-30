@@ -56,3 +56,6 @@ Final transfer investigation removed the obsolete hero landscape request and rep
 - [x] Local cold Chromium 390px, 10/2 Mbps, 80ms: 634600 B, 25 requests, JS 81151 B, LCP 1124 ms, CLS 0.00000.
 - [x] Local cold Chromium 1440px, 10/2 Mbps, 80ms: 1114113 B, 29 requests, JS 81151 B, LCP 1976 ms, CLS 0.00769.
 - [x] All six Chromium sizes retained three canvases. All 18 stop/reversal checks matched. Direct hash navigation and same-page history reached the guide. Browser Back from jobs returned to the hero in the local run.
+- [x] GitHub 630f351296356ba15fdb01c3203078c15db09505 merged as 6567a580f13905eee3aa5a5c239ac5089cf41e69. Vercel reported success for EQ6xTBUpq4Bk9sHCuvnKUEzBgS2E. Prior production 9QpLPdqctAJGBGnNuFDKx2MW4WJP.
+- [x] Production Chromium 390×844 and 1440×900 recorded both directions. Three persistent canvases, zero midpoint displacement on stop/reversal, destination centers within 0.2 CSS px, no overflow or observed HTTP/JS errors. Hero idle motion resumes on return. Local desktop LCP varied 1.108–2.380s. Browser scroll frame intervals 16.8ms median and 45.4ms p95 under concurrent checks.
+- [ ] Owner visual acceptance and physical iPhone/Safari. F3C has not started.
