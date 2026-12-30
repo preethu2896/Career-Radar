@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { journeyProgress } from "./mascotJourney.js";
+import { journeyProgress, reunionProgress } from "./mascotJourney.js";
 // Approved layered canvas rig. React owns the mount and cleanup lifecycle.
 export function mountHero(hero: HTMLElement, handUrl: string) {
 let disposed=false
@@ -64,6 +64,8 @@ function act(a,key,delay=0){
  wake()
 }
 const destinations = Array.from(document.querySelectorAll<HTMLElement>('#how-it-works .source-art'))
+const perch=document.querySelector('.signals-perch')
+let seats=[], reunionStart=0, reunionEnd=0, groupVisible=false
 let anchors=[], centers=[], origin=0, distance=0
 function resize(){
  const box=scene.getBoundingClientRect()
@@ -74,6 +76,17 @@ function resize(){
  })
  centers=anchors.map(r=>r.y)
  w=scene.clientWidth;h=scene.clientHeight;small=w<601;floorLine=hero.querySelector(".hero-actions").getBoundingClientRect().bottom-hero.getBoundingClientRect().top+10
+ // Pin the last opaque row of each textile layer to the sheet edge.
+ seats=Array.from(perch.children,(el,i)=>{
+   const r=el.getBoundingClientRect()
+   const height=r.height*[.96,1,.97][i]
+   return {x:r.left-box.left+r.width/2,y:r.bottom-box.top-height*[.442,.479,.34][i],height}
+ })
+ reunionStart=centers[2]-h*.40
+ // Settle by the time the introduction clears the floating header.
+ const sectionTop=perch.closest(".company-signals").getBoundingClientRect().top-box.top
+ const landing=perch.getBoundingClientRect().bottom-box.top-Math.min(h,innerHeight)*.46
+ reunionEnd=Math.max(reunionStart+1,Math.min(sectionTop-90,landing))
  $('trail').width=960;$('trail').height=420;$('trail').style.width='480px';$('trail').style.height='210px';wake()
 }
 function eye(c,i,e,a,lid){
@@ -123,6 +136,12 @@ function draw(a,dt){
  }
  const settle=clamp((elapsed-[2,2.5,3.11][i])/.58)
  const rock=sin(settle*2*pi)*(1-settle)**2
+ const stillMotion=paused||reduced
+ const reunion=stillMotion ? Number(distance>(reunionStart+reunionEnd)/2)
+   : reunionProgress(distance,reunionStart,reunionEnd,i)
+ // A brief staggered exchange followed by quiet time.
+ const beatTime=(time+9-i*.54)%9
+ const greet=!stillMotion&&reunion===1&&beatTime<1.65 ? sin(pi*beatTime/1.65)**2 : 0
  let gx=.12+.12*sin(t*.64),gy=-.12
  const tracking=mouse&&time-mouse.t<2.2&&fine.matches
  if(tracking&&i!==2){gx=clamp((mouse.x-x)/(H*.98),-.92,.92);gy=clamp((mouse.y-y)/(H*.98),-.85,.85)}
@@ -132,6 +151,7 @@ function draw(a,dt){
  if(k.startsWith('Look')){gx=k==='Look left'?-1:1;gy=0}
  if(reduced&&k==='Move'){gx=-.82;gy=-.52}
  if(tilt){gy=-.8;gx=.8}
+ if(reunion===1){gx=[.23,-.16,-.24][i]+greet*[.45,.65,-.35][i];gy=-.08-greet*.2}
  let damp=reduced?1:1-Math.exp(-dt*11)
  a.x+=(gx-a.x)*damp;a.y+=(gy-a.y)*damp
  if(time>a.next&&!reduced){a.blink=time;a.next=time+3.25+Math.random()*2.2}
@@ -155,6 +175,13 @@ function draw(a,dt){
    H+=(anchor.height-H)*path
    roll=roll*(1-path)+bend*(i===2?14:direction*5)
  }
+ if(reunion>0){
+   const seat=seats[i], curve=sin(pi*reunion)
+   x+=(seat.x-x)*reunion + curve*[-1,0,1][i]*Math.min(64,w*.065)
+   y+=(seat.y-y)*reunion
+   H+=(seat.height-H)*reunion
+   roll+=curve*[4,-5,10][i]+greet*[-1.6,1.8,-2.6][i]
+ }
  b.inert=path>0
  const ground=i===2?h*(small?.874:.923):ty+goal*(i===0?.422:.46)
  const density=i===2?H/goal*.49:1-lift*.3
@@ -163,7 +190,7 @@ function draw(a,dt){
  b.dataset.phase=p<1?'enter':'idle'
 
  b.style.width=H*W/724+'px';b.style.transform='translate3d('+(x-H*W/1448)+'px,'+(y-H/2)+'px,0) rotate('+roll+'deg)'
- b.style.zIndex=air||bend>.001?'5':'2'
+ b.style.zIndex=air||bend>.001||(reunion>0&&reunion<1)?'5':'2'
  b.style.pointerEvents=path>0||air?'none':''
  if(i===2)b.style.transformOrigin=air?'50% 50%':'50% 95%'
  c.resetTransform();c.scale(c.canvas.height/724,c.canvas.height/724);c.save()
@@ -172,11 +199,11 @@ function draw(a,dt){
  function part(name,X=0,Y=0,R=0,ox=W/2,oy=640){
   c.save();c.translate(ox+X,oy+Y);c.rotate(R*pi/180);c.drawImage(imgs[name],-ox,-oy,W,724);c.restore()
  }
- if(i===0&&(move||p<1||bend>.001)){
- let s=move*m+lift*.36+bend*.25,mid=move*sin(4*u)+weight*energy*.55+bend*.55
+ if(i===0&&(move||p<1||bend>.001||greet>0)){
+ let s=greet*.46+move*m+lift*.36+bend*.25,mid=move*sin(4*u)+weight*energy*.55+bend*.55
  part('gingham',-12*s,-35*s,-2*s);part('rust',4*s,-11*s-9*mid,1.4*mid);c.translate(8*s,5*s);part('face')
  }else if(i===1){
- let lag=bend*6+m*(sin(time*.86-.87)*2.4+energy*sin(beat-1.2)*7+rock*4+move*10*sin(6*u-1)+tilt*8*sin(6*u))
+ let lag=greet*8*sin(beatTime*4)+bend*6+m*(sin(time*.86-.87)*2.4+energy*sin(beat-1.2)*7+rock*4+move*10*sin(6*u-1)+tilt*8*sin(6*u))
  part('tassel',0,-1,lag,435,201);part('book')
  }else part(names[i])
  for(let e of eyes[i].slice().reverse())eye(c,i,e,a,lid)
@@ -194,14 +221,15 @@ function tick(now){
  frame=0;let dt=prev?Math.min(.28,(now-prev)/1000):0;prev=now
  if(document.hidden)return
  distance=Math.max(0,scrollY-origin)
- if(visible&&!paused&&!reduced)time+=dt
+ const groupActive=groupVisible&&distance>=reunionEnd
+ if((visible||groupActive)&&!paused&&!reduced)time+=dt
  // Finish the opening once, even on a deep link or a rapid first scroll.
  time=Math.max(time,4*clamp(distance/(h*.32)))
  if(paused||reduced)time=Math.max(time,4)
 
  if(ink){$('trail').getContext('2d').clearRect(0,0,960,420);ink=false}
  actors.forEach(a=>{if(!a.b.hidden)draw(a,dt)})
- if(visible&&!paused&&!reduced)wake()
+ if((visible||groupActive)&&!paused&&!reduced)wake()
 }
 Promise.all([...names,'book','tassel','rust','gingham','face'].map(load)).then(()=>{
  if(disposed)return
@@ -218,10 +246,12 @@ Promise.all([...names,'book','tassel','rust','gingham','face'].map(load)).then((
  hero.onpointerleave=()=>mouse=null
  document.fonts.ready.then(()=>{later(()=>{ready=true;syncFilm()},3300)})
  observe(ResizeObserver,resize,scene)
+ observe(ResizeObserver,resize,perch.closest('.company-signals'))
+ observe(IntersectionObserver,([e])=>{groupVisible=e.isIntersecting;prev=0;wake()},perch)
  observe(ResizeObserver,resize,document.getElementById('how-it-works'))
  document.fonts.ready.then(()=>{if(!disposed)resize()})
  listen(window,'pageshow',resize)
- listen(window,'scroll',()=>{if(scrollY-origin<centers[2]||distance<centers[2])wake()})
+ listen(window,'scroll',()=>{if(scrollY-origin<reunionEnd||distance<reunionEnd)wake()})
  if(window.visualViewport)listen(window.visualViewport,'resize',resize)
  observe(IntersectionObserver,([e])=>{prev=0;visible=e.isIntersecting;refresh();if(visible)wake()},scene)
  listen(document,'visibilitychange',()=>{prev=0;refresh();wake()})

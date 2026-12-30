@@ -62,3 +62,11 @@ Final transfer investigation removed the obsolete hero landscape request and rep
 - [x] Chromium 390×844 scene 844 → 718.70px, CTA bottom 476.91px unchanged. At 390×664 scene 664 → 624.17px, CTA bottom 382.38px unchanged. Checked 620 and 700px heights too. Upper rectangles and canvas dimensions unchanged at all ten test sizes.
 - [ ] Physical iPhone 13 Safari toolbar transitions and owner review.
 - [x] Six focused tests, type checking, production build, 30 stopped/reversed positions and ten resize checks. Local cold transfers +97 bytes, unchanged request counts.
+
+### F3C Company Signals
+- [x] Replace the illustrative notification panel directly after How It Works. Retain the adjacent CTA. Use CompanyProfile and CareersAccess categories, a restricted-access notice and one directory link. No new data request.
+- [x] Alternate copy and profile across two columns above 800px. On smaller screens place the CTA after the preview. Measure the three reserved seats on resize and align the textile edges to the border.
+- [x] Extend the original reversible paths after Apply settles. Use staggered smoothstep interpolation and short gaze, card, tassel and banking reactions in the existing visible-frame scheduler. Shared pause and reduced motion resolve to static positions.
+- [x] Eight Chromium sizes from 320×568 to 1920×1080 including 390×664. Three persistent canvases, rounded contact gaps and reversal drift zero, 24 logos, no overflow. Eight focused tests, TypeScript and production builds passed.
+- [ ] Owner visual acceptance and physical Safari check. F3D remains separate.
+- [x] Cold Chromium, 10/2 Mbps and 80ms. Mobile transfer 634697 → 635636 B (25 requests), three-run median LCP 2440 → 2352ms, including one 6288ms video LCP. Desktop 1114210 → 1115149 B (29 requests), LCP 2588 → 1324ms in one pair.
