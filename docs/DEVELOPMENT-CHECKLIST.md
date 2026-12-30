@@ -56,3 +56,9 @@ Final transfer investigation removed the obsolete hero landscape request and rep
 - [x] Local cold Chromium 390px, 10/2 Mbps, 80ms: 634600 B, 25 requests, JS 81151 B, LCP 1124 ms, CLS 0.00000.
 - [x] Local cold Chromium 1440px, 10/2 Mbps, 80ms: 1114113 B, 29 requests, JS 81151 B, LCP 1976 ms, CLS 0.00769.
 - [x] All six Chromium sizes retained three canvases. All 18 stop/reversal checks matched. Direct hash navigation and same-page history reached the guide. Browser Back from jobs returned to the hero in the local run.
+
+### F3B mobile meadow height
+- [x] Replace full-height portrait scene with normal-flow copy plus max(62vw, 26svh) below the CTA. Keep original small-viewport copy offsets and 565px floor. Align poster and video with cover at 50% 80%. Reuse the existing scene ResizeObserver and three canvas anchors.
+- [x] Chromium 390×844 scene 844 → 718.70px, CTA bottom 476.91px unchanged. At 390×664 scene 664 → 624.17px, CTA bottom 382.38px unchanged. Checked 620 and 700px heights too. Upper rectangles and canvas dimensions unchanged at all ten test sizes.
+- [ ] Physical iPhone 13 Safari toolbar transitions and owner review.
+- [x] Six focused tests, type checking, production build, 30 stopped/reversed positions and ten resize checks. Local cold transfers +97 bytes, unchanged request counts.
