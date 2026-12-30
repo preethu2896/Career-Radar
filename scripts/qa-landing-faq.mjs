@@ -104,9 +104,7 @@ try {
     const duration = () =>
       panel.evaluate((e) => getComputedStyle(e).transitionDuration);
     assert.equal(await duration(), "0.21s");
-    await page.locator("#motion-setting").evaluate((el) => el.click());
-    assert.equal(await duration(), "0s");
-    await page.locator("#motion-setting").evaluate((el) => el.click());
+    assert.equal(await page.locator("#motion-setting,#motion-access").count(), 0);
     await page.emulateMedia({ reducedMotion: "reduce" });
     assert.equal(await duration(), "0s");
     await buttons.nth(1).press("Enter");

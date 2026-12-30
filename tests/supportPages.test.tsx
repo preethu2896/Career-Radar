@@ -15,7 +15,6 @@ it('makes support and policy destinations available in one shared footer',()=>{e
 it("provides four footer groups with static original mascots and supported links", () => {
   const html = renderToStaticMarkup(<PublicFooter landing />);
   expect(html.match(/<nav /g)).toHaveLength(4);
-  expect(html).toContain('<details class="footer-motion"><summary>Accessibility</summary>');
   expect(html).toContain("Find the signal behind the opportunity.");
   expect(html).toContain(new Date().getFullYear() + " CareerRadar.");
   expect(html).toContain('/hero/logo.png');

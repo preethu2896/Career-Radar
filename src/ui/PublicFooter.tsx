@@ -89,11 +89,7 @@ export function PublicFooter({ landing = false }: { landing?: boolean }) {
           <small>
             © {new Date().getFullYear()} CareerRadar. All rights reserved.
           </small>
-          {landing && (
-            <details className="footer-motion">
-              <summary>Accessibility</summary>
-            </details>
-          )}
+
         </div>
       </div>
       <div className="cr-end-art" aria-hidden="true">

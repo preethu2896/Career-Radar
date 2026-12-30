@@ -204,20 +204,19 @@
 }
 .cr-end-art img {
   display: block;
-  width: 100%;
-  height: 100%;
+  position: absolute;
+  left: -17.5%;
+  bottom: 0;
+  width: 135%;
+  height: 135%;
   object-fit: contain;
   object-position: bottom;
 }
-.footer-motion summary {
-  cursor: pointer;
-  font-size: 14px;
-  line-height: 44px;
+/* Clear the ascender of the wordmark’s d on narrow phones. */
+.cr-end-art picture:nth-child(3) img {
+  bottom: clamp(0px, 35px - 7vw, 7px);
 }
-.footer-motion :focus-visible {
-  outline: 2px solid var(--deep);
-  outline-offset: 2px;
-}
-@media (prefers-reduced-motion: reduce) {
-  .footer-motion { display: none; }
-}
+
+.landing .cr-end-meta{min-height:44px}
+@media(max-width:360px){.landing .cr-end-meta{min-height:62px}}
+@media(max-width:360px){.landing .cr-end-meta{align-items:flex-start}}
