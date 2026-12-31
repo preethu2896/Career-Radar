@@ -214,7 +214,13 @@ export function SiteHeader({
           >
             <summary>Menu</summary>
             <nav aria-label="Jobs navigation">
-              <a href="/jobs" aria-current="page">
+              <a
+                href="/jobs"
+                aria-current="page"
+                onClick={() => {
+                  if (jobsMenu.current) jobsMenu.current.open = false;
+                }}
+              >
                 Jobs
               </a>
               <a href="/companies">Companies</a>

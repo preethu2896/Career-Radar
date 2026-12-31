@@ -87,3 +87,25 @@ it("uses ellipsis without inventing unvisited pages", () => {
   expect(pageWindow([1, 2, 3, 4, 5, 6, 7], 6, true)).toEqual([1, "…", 6, 7]);
   expect(pageWindow([1, 2, 3], 1, false)).toEqual([1, 2, 3]);
 });
+
+it("synchronizes supported same-route Jobs link destinations", async () => {
+  const { jobsLinkLocation } = await import("../src/services/jobsPageState.js");
+  expect(jobsLinkLocation("/jobs", "https://example.test")).toEqual({
+    filters: EMPTY_JOB_FILTERS,
+    page: 1,
+  });
+  expect(
+    jobsLinkLocation("/jobs?query=design&page=2", "https://example.test"),
+  ).toEqual({ filters: { ...EMPTY_JOB_FILTERS, query: "design" }, page: 2 });
+});
+it("does not adopt unrelated, hash or external navigation", async () => {
+  const { jobsLinkLocation } = await import("../src/services/jobsPageState.js");
+  for (const href of [
+    "/companies",
+    "/pricing",
+    "/jobs/company/role",
+    "/jobs#details",
+    "https://other.test/jobs",
+  ])
+    expect(jobsLinkLocation(href, "https://example.test")).toBeNull();
+});
