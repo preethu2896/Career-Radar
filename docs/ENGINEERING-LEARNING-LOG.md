@@ -127,6 +127,10 @@
 ## Entry 27 — 2026-12-31 — R6B-MIGRATE: Never Share Production DB Secrets Just to Run 3 SQL Files
 - **Lesson:** When a cloud workspace lacks direct DB tooling (`supabase` CLI / `psql` / plugin), delivering PGlite-verified, transaction-wrapped (`BEGIN;...COMMIT;`) SQL Editor blocks keeps database credentials off the VM and chat, avoids unnecessary installs, and preserves an exact audit trail while tracking `PROD` truthfully as not yet executed.
 
+## Entry 28 — 2026-12-31 — R6B-MIGRATE Live Verification: Supabase Administrative Role Memberships
+- **Lesson (PGlite vs. Managed Supabase):** In disposable PGlite, newly created `NOLOGIN NOINHERIT` roles report `membership_count = 0`. On live Supabase, `supabase_admin` automatically records `member=postgres`, `grantor=supabase_admin`, `admin_option=true` (`membership_count = 1`) for every new role. Never blindly assume `membership_count = 0` or revoke administrative memberships during audits/rollbacks — inspect exact `(member, grantor, admin_option)` rows first.
+
+
 
 
 

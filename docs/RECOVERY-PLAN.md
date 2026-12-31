@@ -268,12 +268,27 @@ Must be completed **before `2027-02-01`** (auto-prune in `record_catalogue_usage
   8. **Cross-month fix:** Split `historicalEvidenceMonth = "2026-12"` from `currentBillingMonth = "2027-01"` (currently `validateRecoveryUsageEvidence` requires `HISTORICAL_PARTIAL_REQUEST_ID` inside `expectedMonth`).
   9. Confirm `TURSO_READ_BASELINE_MONTH = "2027-01"` / `TURSO_READ_BASELINE = 0` on fresh Jan 1 reset.
 
-### 6.10 Phase R6B-MIGRATE — Live Execution Handoff (`2026-12-31`)
-- **Owner approval:** GRANTED for `202612110001` -> `202612120001` -> `202612120002` ONLY.
-- **Execution status:** **NOT YET EXECUTED** — cloud VM has no `supabase` CLI, `psql`, Supabase plugin, or DB credentials (`NO_CLI_TOOLS`).
-- **Action taken:** Verified all 3 migrations wrapped individually in `BEGIN; ... COMMIT;` plus post-migration verification queries in disposable PGlite, then delivered exact copy-paste SQL Editor blocks + rollback SQL for owner execution on `fahvirvrmozvkanmuwnu`.
-- **External branch note:** Production `main` has advanced to `65680629ef22f97f3eb0471a1baf4b05bdc33cfb` (parallel frontend work; untouched).
+### 6.10 Phase R6B-MIGRATE — Production Verification Closed (`2026-12-31`, Migration Scope Only)
+- **Status:** **PRODUCTION VERIFIED (migration scope only)** — owner manually executed `202612110001`, `202612120001`, and `202612120002` via Supabase SQL Editor (`fahvirvrmozvkanmuwnu`). Do **NOT** execute again.
+- **Migration history note:** Installed manually via SQL Editor; `supabase_migrations.schema_migrations` was **NOT** modified (do not update history without separate owner approval).
+- **Verified functions:**
+  - `ack_catalogue_usage_alert`: `SECURITY DEFINER=true`, `search_path=public, pg_temp`, `volatility=v`.
+  - `get_catalogue_usage_evidence`: `SECURITY DEFINER=true`, `search_path=public, pg_temp`, `volatility=s`.
+  - `record_catalogue_usage`: `SECURITY DEFINER=true`, `search_path=public, pg_temp`, `volatility=v`, `has_digit_regex=true`, `has_for_update=true`.
+- **Verified roles (`NOLOGIN`, `NOINHERIT`):** `catalogue_usage_reader`, `catalogue_usage_recorder`, `catalogue_usage_alert_acker`.
+  - **Live vs. PGlite difference:** All 3 show `membership_count = 1` on live Supabase (`member=postgres`, `grantor=supabase_admin`, `admin_option=true`), vs `0` in local PGlite. These are expected Supabase administrative memberships — **do NOT revoke**. Zero unexpected application memberships found.
+- **Verified ACLs & effective privileges:** `9/9` direct function `EXECUTE` grants (`is_grantable=false`; zero `PUBLIC`/`anon`/`authenticated`); `18/18` effective function checks passed; `96/96` effective table privilege checks passed; `4/4` tables RLS=`true`; unexpected direct table grants `[]`.
+- **Historical December evidence & reconciliation:**
+  - `get_catalogue_usage_evidence('2026-12', 0, 125000000, 50)`: `month=2026-12`, `cap=125000000`, `rowsRead=8790`, `truncated=false`, `incomplete=true`, `partialEventCount=1`.
+  - Preserved partial event: `day1-2026-12-04T09-38-58-963Z-database`, `action=other`, `rowsRead=3683`, `at=2026-12-04T09:43:39.019+00:00`.
+  - Record counts: `84` events (`+17`), `1` monthly total, `10` endpoint totals, `1` alert claim = **`96` total** (`+95` recorded reads vs prior `79`); `event_reads = monthly_reads = endpoint_reads = 8790`, `ledger_reconciled=true`. **NOT** complete Turso billing usage.
+- **Updated rollback note (accounting for Supabase admin memberships):**
+  - `202612110001`: restore previously retrieved `record_catalogue_usage` DDL inside `BEGIN; ... COMMIT;`.
+  - `202612120001`: `BEGIN; DROP FUNCTION IF EXISTS public.get_catalogue_usage_evidence(text, bigint, bigint, integer); COMMIT;`.
+  - `202612120002`: check `pg_auth_members` for **non-administrative** memberships (expect only the single `member=postgres, grantor=supabase_admin, admin_option=true` row per role — do **NOT** require `membership_count = 0` and do **NOT** revoke the admin row!), then `REVOKE` function/schema grants and `DROP ROLE` only if unused.
+- **External branch note:** Production `main` externally at `34e036e07920e670269c2c7a789a0f4c216b33fd` (parallel frontend work; untouched).
 - **Backup retention:** Remains **NOT VERIFIED** (owner-accepted risk; no paid backups/PITR purchased).
-- **Operational guardrails:** Kill switch ON, schedules OFF, zero Turso calls, zero deploys, additional cost `$0.00`.
+- **Operational guardrails:** Kill switch ON, schedules OFF, live recovery authorization OFF, zero Turso calls, zero deploys, additional cost `$0.00`.
+
 
 
