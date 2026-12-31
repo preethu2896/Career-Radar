@@ -17,6 +17,7 @@ import {
 import { EMPTY_JOB_FILTERS, type JobFilters } from "../services/discovery.js";
 import {
   jobsLocation,
+  jobsLinkLocation,
   jobsQueryKey,
   jobsPageCache,
   pageWindow,
@@ -73,6 +74,50 @@ export function JobsPage() {
     };
     addEventListener("popstate", restore);
     return () => removeEventListener("popstate", restore);
+  }, []);
+  useEffect(() => {
+    let active = true;
+    const follow = (event: MouseEvent) => {
+      if (
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      )
+        return;
+      const anchor =
+        event.target instanceof Element
+          ? event.target.closest("a[href]")
+          : null;
+      if (
+        !(anchor instanceof HTMLAnchorElement) ||
+        anchor.hasAttribute("download") ||
+        (anchor.target && anchor.target !== "_self")
+      )
+        return;
+      const href = anchor.href,
+        next = jobsLinkLocation(href, location.origin);
+      if (!next) return;
+      queueMicrotask(() => {
+        if (!active || location.href !== href) return;
+        restoring.current = false;
+        pendingScroll.current = 0;
+        setState((current) =>
+          jobsLocation(current.filters, current.page) ===
+          jobsLocation(next.filters, next.page)
+            ? current
+            : next,
+        );
+        setDraft(next.filters);
+        retry(0);
+      });
+    };
+    document.addEventListener("click", follow);
+    return () => {
+      active = false;
+      document.removeEventListener("click", follow);
+    };
   }, []);
   useEffect(() => {
     const controller = new AbortController();
