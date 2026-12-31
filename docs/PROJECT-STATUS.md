@@ -4,6 +4,8 @@ F3D FAQ visually accepted by the owner. Comprehensive physical Safari verificati
 
 F4 shares a static pricing configuration and two cards between the homepage and /pricing. The dedicated route adds five pricing questions. Account settings keep purchasingEnabled false. No payment processing or entitlement changes. See PROJECT-REQUIREMENTS.md for pricing and future payment gates and DEVELOPMENT-CHECKLIST.md for release evidence.
 
-Pending owner review, footer work, final landing acceptance, deferred meadow video LCP investigation and payment implementation.
+Footer implementation is deployed. Final owner landing acceptance, physical Safari regression, real-user performance assessment and payment implementation remain pending.
 
 F4C performance work preserves the owner-frozen landing design. The current investigation and measurement method are recorded in DEVELOPMENT-CHECKLIST.md. Trace evidence identifies delayed video discovery and redundant Google font loading. No authentication, API, entitlement or payment changes. The owner-accepted WCAG 2.2.2 manual-pause limitation remains. Physical Safari acceptance and real-user performance assessment are pending.
+
+F4C final production lab median LCP is 0.924s mobile and 0.984s desktop across five sequential runs each. Both targets pass. Server-response outliers and small CPU/image-transfer regressions are explicitly recorded in DEVELOPMENT-CHECKLIST.md. Final hosted evidence lives in private Cloud /performance/. This does not establish real-user p75 or physical Safari acceptance.

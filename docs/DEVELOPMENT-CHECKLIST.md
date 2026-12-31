@@ -123,7 +123,21 @@ F4B final verification
 - [x] Trace and LCP candidates locate a font/mascot dependency followed by a 3300ms timer before video request. The mobile video sometimes replaces the poster as LCP at 5–8 seconds. Remove that delay, reuse the approved still as video poster, preload the responsive still and three local fonts, and remove the redundant Google font import. Authentication is unchanged.
 - [x] 21 focused tests, TypeScript, production build and build safety checks passed. Eight old/new geometry comparisons matched within 0.1px. Both DPR2 and DPR3 mobile configurations checked. Native menu, FAQ and pricing checks passed.
 - [x] Mascot group browser regression passed. Three repeated route cycles verified active/offscreen groups, simulated hidden-document suspension, reduced motion and canvas cleanup. Exactly six landing mascot canvases remain.
-- [ ] Final hosted performance measurements and evidence.
+- [x] Final hosted performance measurements and evidence recorded below.
 - [ ] Owner acceptance and physical iPhone Safari testing. WebKit is unavailable locally.
 
 - Intermediate production desktop LCP regressed to median 3908ms because early fonts painted within the initial ancestor route fade. Preserve that measurement in intermediate run files. Disable only the first homepage wrapper fade so initial content is immediately visible; later route changes retain their original fade. Browser navigation check and the 21 focused tests, TypeScript and build checks passed again.
+
+
+Final F4C production results
+- Five final sequential runs per configuration meet both median LCP targets. Mobile LCP 5.988s → 0.924s (final 0.860–3.100s); desktop 2.388s → 0.984s (final 0.960–6.148s). All samples retained. Desktop outlier has 5.244s HTML TTFB. These are lab samples, not real-user p75.
+- Mobile FCP 2.648s → 0.924s, median CLS 0 → 0 (max final 0.000124), transfer 1294152 → 1236382 bytes, requests 47 → 45. Desktop FCP 2.300s → 0.984s, median CLS 0.012583 → 0.011215, transfer 1638047 → 1603390 bytes, requests 50 → 49.
+- Local entry JS gzip 81129 → 81211 bytes (+82). Median total JS transfer includes unchanged Clerk resources: mobile 560839 → 541542 and desktop 541638 → 541549 bytes. Font transfer falls from about 122.3KB to 84.8KB. Responsive artwork, source quality and video encodings unchanged.
+- Regression disclosures: mobile median CDP TaskDuration 4743.686 → 5218.699ms per 15s observation; script duration 546.969 → 542.090ms. Earlier video gives more active playback within this window but CPU causation was not isolated. Desktop image transfer 568637 → 572515 bytes includes one additional existing lazy-loaded TCS SVG. Desktop intermediate LCP regressed to 3.908s before the initial wrapper fade correction.
+- Frame intervals retain 16.7ms median / 16.8ms p95. Canvas backing-store estimate is unchanged at 6026008 bytes on DPR3 mobile and 2962352 bytes on desktop. This excludes decoded images and GPU copies; no physical memory/battery claim.
+- Production main 24c78ae33ceeb4c6c9783395bfec7a97a6c17147, Vercel success 9sxVUdCd6tJRELiHzuioCZcwKpCi, feature e32e2b2. PRs #1 and #2 retain the two implementation stages. Original rollback 12su7UNZi2vZVZjMe4WdHhtG4kC5 at 0847b10bc868174b22d14db058d03657d0a8a5fe.
+- [ ] Physical iPhone Safari, real-user p75 monitoring, variable server response assessment and owner landing acceptance. The owner-accepted WCAG 2.2.2 limitation remains. Do not begin F5 without the next owner instruction.
+
+- [x] Final hosted checks passed at all eight requested viewports including DPR2/DPR3; all eight geometry comparisons match the original within 0.1px. Hosted three-cycle suspension/cleanup checks passed. Production screenshot/scroll gallery and raw runs, CSV and before/after trace evidence are retained at private Cloud /performance/, outside the application loading path.
+- [x] Price options, disabled purchasing, FAQ, menu and six canvases verified in production. No observed application or asset errors in the responsive check. A Playwright polling helper initially conflicted with CSP on repeated navigation; retry/direct polling passed without security policy changes.
+- [ ] Owner visual landing acceptance and physical Safari remain pending. F5 has not started.
