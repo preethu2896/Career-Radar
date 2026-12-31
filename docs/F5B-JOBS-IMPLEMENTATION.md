@@ -50,7 +50,20 @@ Final local gate: 69 tests passed across 17 focused files; TypeScript, productio
 
 ## Release record
 
-Implementation and local verification are recorded on the feature checkpoint. Main merge, successful automatic Vercel deployment and actual hosted evidence must be verified before declaring delivery complete. Final hosted identifiers/results will be retained in the report and a non-production `docs/f5b-hosted-verification` checkpoint, avoiding a second production deployment solely for release documentation.
+IMPLEMENTED / LOCALLY TESTED / GITHUB RETAINED / MERGED / PRODUCTION DEPLOYED / PRODUCTION VERIFIED. PHYSICALLY VERIFIED: no. Final owner visual acceptance: pending.
+
+- Feature checkpoint: `frontend/f5b-jobs` / `06562c43aec5a3c26bed83a8122462f168fabdae`, pushed and remote hash verified.
+- Main merge: `0fa89a3278920b8073d7e83974b658d4bd6d352b`, pushed and remote hash verified. Its first parent is the rollback main; no recovery commits were included.
+- Automatic Vercel production deployment: `7c67yFQm82G53Lkt2NHDKGDyS4NL`; GitHub Vercel status reports success / Deployment has completed.
+- Active production: https://career-radar-eta.vercel.app/jobs . Actual hosted browser rendering shows the new heading and Jobs product navbar, including settled guest account access.
+- Hosted Jobs sweep: 137 assertions passed at all eight sizes, including DPR2/DPR3 mobile. There were 36 intercepted Jobs requests across those scenarios; no live catalogue reads were permitted and no JavaScript errors were observed. Intentional test 400/503 responses exercised failure/recovery.
+- Fourteen hosted route-shell assertions passed: internal View role navigation, unchanged details/Companies/Pricing navigation, shared footer, standard default pricing and disabled purchasing. Signed-in authentication/unlock transactions were not exercised.
+- Eighteen additional hosted deep-pagination assertions passed at 1440, 390 and 320px. Explicit Next actions obtained pages 1–6, then a returned cursor enabled page 7. Ellipsis rendered without overflow; known-page jumps and Back used zero additional requests. All responses were intercepted, not live listings.
+- Hosted landing geometry matched the unchanged-main baseline at all eight sizes with maximum difference 0px. Floating-navbar dimensions and styling matched before/after locally; actual production navbar captures are retained separately.
+- Hosted desktop/mobile travel checks: after the complete original entrance, the test held decorative time fixed to isolate travel geometry. Each original canvas stopped/reversed/returned at the same coordinates (0px differences) and retained identity. Separate normal-clock checks passed three route cycles for idle rendering, video, hidden-tab and offscreen suspension, reduced motion and cleanup. Landing menu, FAQ and all three USD pricing selections worked; purchasing remained disabled.
+- The evidence gallery includes complete hosted desktop/mobile/320px pages, revised navbars, heading/Stack, search/autocomplete, sidebar/sheet, cards, deep pagination, Mark/Glide states, failures, landing before/after and actual browser interaction recordings. Controlled records are explicitly identified as test fixtures. Review media is outside the production application loading path.
+
+This hosted record is retained on the non-production `docs/f5b-hosted-verification` checkpoint. It is deliberately not merged into main solely to generate another production deployment. The approved implementation remains the deployed main commit above. Original rollback remains `24c78ae33ceeb4c6c9783395bfec7a97a6c17147` / `9sxVUdCd6tJRELiHzuioCZcwKpCi`; authenticated dashboard rollback access was not retested.
 
 Evidence gallery (controlled local and hosted captures labelled separately):
 https://34bbe5bf63588191a1d45332cca24f72--3000--preview.chatgpt.site/jobs-implementation/
