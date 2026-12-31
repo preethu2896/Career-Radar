@@ -618,8 +618,10 @@ function usePageMetadata(path: string, entered: boolean) {
 export default function App() {
   const [entered, setEntered] = useState(false);
   const [path, setPath] = useState(() => window.location.pathname);
+  const firstHome = useRef(window.location.pathname === "/");
   useEffect(() => {
     const onPopState = () => {
+      firstHome.current = false;
       setEntered(false);
       setPath(window.location.pathname);
     };
@@ -627,6 +629,7 @@ export default function App() {
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
   const navigate = useCallback((nextPath: string) => {
+    firstHome.current = false;
     window.history.pushState({}, "", nextPath);
     setEntered(false);
     setPath(new URL(nextPath, window.location.origin).pathname);
@@ -809,7 +812,7 @@ export default function App() {
       {!withoutSiteNavbar ? (
         <SiteHeader navigate={navigate} path={path} />
       ) : null}
-      <div key={pageKey} className="page-transition">
+      <div key={pageKey} className="page-transition" data-initial-home={firstHome.current && path === "/" ? "" : undefined}>
         <Suspense
           fallback={
             <main className="cr-loading">
