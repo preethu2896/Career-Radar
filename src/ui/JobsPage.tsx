@@ -36,16 +36,9 @@ import { jobPath } from "../services/jobUrls.js";
 import type { Opportunity } from "../services/candidateWorkspace.js";
 import { CompanyLogo } from "./CompanyLogo.js";
 import { SearchAutocomplete } from "./SearchAutocomplete.js";
+import { jobPostedDate } from "../services/jobPostedDate.js";
 import "./jobsPage.css";
 const initial = () => readJobsLocation(window.location.search);
-const stamp = (value: string | null) =>
-  value && Number.isFinite(Date.parse(value))
-    ? new Date(value).toLocaleDateString("en-IN", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-      })
-    : null;
 export function JobsPage() {
   const [state, setState] = useState(initial),
     [data, setData] = useState<PublicJobPage | null>(null),
@@ -418,7 +411,7 @@ export function JobsPage() {
       <header className="jobs-intro">
         <div>
           <h1>
-            Your next move <em>is on the radar.</em>
+            <span>Your next move</span>{" "}<em>is on the radar.</em>
           </h1>
           <p>
             Discover open roles, explore new companies and find opportunities
@@ -754,8 +747,7 @@ export function JobsPage() {
   );
 }
 export function JobsCard({ job }: { job: Opportunity }) {
-  const posted = stamp(job.published_at),
-    checked = stamp(job.last_checked_at);
+  const posted = jobPostedDate(job.published_at);
   const tags = [job.work_mode, job.employment_type, job.salary].filter(
     (s): s is string => Boolean(s?.trim()),
   );
@@ -787,8 +779,7 @@ export function JobsCard({ job }: { job: Opportunity }) {
       ) : null}
       <div className="review-card-bottom">
         <p>
-          {posted ? <span>Posted {posted}</span> : null}
-          {checked ? <span>Checked {checked}</span> : null}
+          {posted ? <time dateTime={job.published_at!}>{posted}</time> : null}
         </p>
         <a href={jobPath(job)}>
           View role
