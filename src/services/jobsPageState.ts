@@ -108,3 +108,15 @@ export function pageWindow(
   }
   return result;
 }
+
+/** The shared router can navigate within /jobs without remounting the listing. */
+export function jobsLinkLocation(href: string, origin: string) {
+  try {
+    const url = new URL(href, origin);
+    return url.origin === origin && url.pathname === "/jobs" && !url.hash
+      ? readJobsLocation(url.search)
+      : null;
+  } catch {
+    return null;
+  }
+}

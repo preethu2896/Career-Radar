@@ -136,8 +136,10 @@ F4B final verification
 - [x] Remove all structural/review notices and placeholders; actual response cards only; separate loading, short-search, no-match, failure/retry and end states.
 - [x] Visible desktop/mobile search; unrestricted-width autocomplete; staged supported filters; accessible mobile Apply/Cancel; supported sort; no Job alerts.
 - [x] 24-row cursor pages, bounded known-page cache, URL/Back/Forward restoration and explicit missing/expired-page recovery. Arbitrary unvisited jumps remain pending F5E.
-- [x] 69 frontend/security tests across 17 files, TypeScript, production build and existing API bundle safety checks passed. 137 controlled Jobs browser assertions passed; interception protects catalogue budgets.
+- [x] 71 frontend/security tests across 17 files, TypeScript, production build and existing API bundle safety checks passed. 151 controlled Jobs browser assertions passed; interception protects catalogue budgets.
 - [x] All eight responsive sizes; landing geometry unchanged; existing automatic motion, reduced motion, suspension and route cleanup retained. No full WCAG compliance claim.
 - [x] Remote feature 06562c4 verified; frontend-only main merge 0fa89a3 verified; Vercel 7c67yFQm82G53Lkt2NHDKGDyS4NL successful. Hosted 137 Jobs +14 route-shell +18 deep-pagination checks passed, with all catalogue traffic intercepted. Final evidence retained in docs/f5b-hosted-verification without a documentation-only production redeployment.
 - [ ] Owner final acceptance of revised Jobs navbar and production Jobs page.
 - [ ] F5E arbitrary-page/backend cache-generation coordination; live-data integration only with separate authorization. Physical Safari remains pending.
+
+- [x] Correct same-path Jobs navigation after additional hosted validation: active Jobs and footer Jobs synchronize URL/controls, Back restores prior filters/page and mobile Jobs selection closes its menu. Shared landing router untouched.
