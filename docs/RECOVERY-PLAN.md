@@ -290,5 +290,22 @@ Must be completed **before `2027-02-01`** (auto-prune in `record_catalogue_usage
 - **Backup retention:** Remains **NOT VERIFIED** (owner-accepted risk; no paid backups/PITR purchased).
 - **Operational guardrails:** Kill switch ON, schedules OFF, live recovery authorization OFF, zero Turso calls, zero deploys, additional cost `$0.00`.
 
+### 6.11 Phase R6C — Local Recovery Adapter Wiring Complete (`2026-12-31`, Local Only)
+- **Status:** IMPL: **YES**, LOCAL: **PASS**, STAGE: N/A, USER: NO, PROD: **NOT ENABLED**.
+- **Implemented (`supabase/functions/_shared/day1RecoveryLiveWiring.ts` + cross-month updates in `day1RecoveryControl.ts`/`day1RecoveryAdapter.ts`/`day1RecoveryRunner.ts`):**
+  1. Async Hrana atomic transition (`executeAsyncAtomicRecoveryTransition`, keeps `kill_switch=1`, archive read-back, no retry on `ambiguous_commit`).
+  2. Real `incrementalCatalogue.ts` import wiring (`runIncrementalCatalogueImport` reusing outer `BEGIN IMMEDIATE` via `HotWriter` wrapper).
+  3. Incremental backup payload builder (`buildIncrementalBackupPayload`, v1 JSONL + gzip + SHA-256).
+  4. Concrete S3/R2 client (`createS3RecoveryR2Client` with `IfNoneMatch: "*"`, read-back verify, CAS `promoteCopy`, `ambiguous` handling).
+  5. ATS full-board collector (`collectApprovedRecoveryBoards` via `collectFeed`, `20..100` jobs, visible-ID coverage, protected URLs stripped from summaries).
+  6. Post-commit purge outbox, public `/api/catalogue` read-back (total + zero protected-link leak), and operational alerts (`runPostCommitPurgeAndVerify`).
+  7. Cross-month evidence validation (`HISTORICAL_EVIDENCE_MONTH = "2026-12"` separated from `currentBillingMonth = "2027-01"`).
+  8. January billing baseline validation (`validateBillingBaseline`, requires explicit `quotaResetConfirmed: true` and `2027-01+` dashboard timestamp — never assumes reset occurred).
+  9. Authorized recovery entrypoint validator (`validateRecoveryEntryPointReady`, keeps `LIVE_RECOVERY_ADAPTER_NOT_ENABLED_IN_R6A` enforced).
+- **Bundle safety:** Production Cloudflare Worker `esbuild` metafile: `18` modules, `110,740 B` raw / `26,827 B` gz, **`LEAKS=[]`**.
+- **Tests:** `102/103` files (`769/770`) in full run + `8/8` targeted rerun of `tests/r6cRecoveryWiring.test.ts` after fixing `public_purge_outbox` mock row (`770/770` covered).
+- **Remaining before live Option C2:** Verify actual January 2027 Turso quota reset on dashboard, obtain explicit owner authorization, then enable live execution in a separate phase.
+
+
 
 

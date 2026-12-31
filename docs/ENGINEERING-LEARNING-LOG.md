@@ -130,6 +130,11 @@
 ## Entry 28 — 2026-12-31 — R6B-MIGRATE Live Verification: Supabase Administrative Role Memberships
 - **Lesson (PGlite vs. Managed Supabase):** In disposable PGlite, newly created `NOLOGIN NOINHERIT` roles report `membership_count = 0`. On live Supabase, `supabase_admin` automatically records `member=postgres`, `grantor=supabase_admin`, `admin_option=true` (`membership_count = 1`) for every new role. Never blindly assume `membership_count = 0` or revoke administrative memberships during audits/rollbacks — inspect exact `(member, grantor, admin_option)` rows first.
 
+## Entry 29 — 2026-12-31 — R6C Local Recovery Wiring: Cross-Month Validation & Outer-Tx Reuse
+- **Lesson 1 (Separate Historical Evidence Month From Billing Month):** `validateCrossMonthRecoveryEvidence` checks Dec 4 partial evidence in `2026-12` and validates `2027-01` separately (`requireHistoricalPartial: false`), while `validateBillingBaseline` requires explicit `quotaResetConfirmed: true` plus a `2027-01+` observation timestamp so a quota reset is never assumed.
+- **Lesson 2 (Never Split an Outer `BEGIN IMMEDIATE` Transaction):** Wrapping `ctx.tx` in a `HotWriter` adapter whose inner `transaction()` returns no-op `commit`/`rollback` lets `incrementalCatalogue.ts` execute inside a single atomic recovery transaction.
+
+
 
 
 

@@ -18,6 +18,7 @@ import {
   validateRecoveryApproval,
   validateRecoveryBudget,
   type ApprovedSource,
+  type BillingBaselineConfig,
   type RecoveryApprovalConfig,
   type RecoveryBudgetConfig,
   type SqlExecutor,
@@ -70,6 +71,8 @@ export type RecoveryRunnerDeps = {
   budget: RecoveryBudgetConfig;
   db: SqlExecutor;
   expectedMonth: string;
+  historicalEvidenceMonth?: string;
+  billingBaseline?: BillingBaselineConfig;
   now?: () => string;
   isAborted?: () => boolean;
   /** Performs bounded read-only preflight inspection (<= 2,000 reads, 0 writes). */
@@ -80,6 +83,7 @@ export type RecoveryRunnerDeps = {
     priorControl: { run_id: string; status: string; kill_switch: number } | null;
     sources: ApprovedSource[];
     usageEvidence: UsageEvidenceSnapshot;
+    currentUsageEvidence?: UsageEvidenceSnapshot;
   }>;
   /** Runs the bounded incremental import transaction inside a caller-supplied boundary. */
   executeRecoveryTransaction: () => Promise<{
@@ -201,6 +205,12 @@ export async function runDay1RecoveryFlow(
     runBoundedRecoveryPreflight({
       ...preflight,
       expectedMonth: deps.expectedMonth,
+      ...(deps.historicalEvidenceMonth !== undefined
+        ? { historicalEvidenceMonth: deps.historicalEvidenceMonth }
+        : {}),
+      ...(deps.billingBaseline !== undefined
+        ? { billingBaseline: deps.billingBaseline }
+        : {}),
     });
     result.recordedReads = preflight.rowsRead;
     result.recordedWrites = preflight.rowsWritten;

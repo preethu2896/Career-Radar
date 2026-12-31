@@ -26,6 +26,7 @@ import {
 } from "../supabase/functions/_shared/day1RecoveryControl.ts";
 import { runDay1RecoveryFlow } from "../supabase/functions/_shared/day1RecoveryRunner.ts";
 import { createDay1RecoveryAdapter } from "../supabase/functions/_shared/day1RecoveryAdapter.ts";
+import { validateRecoveryEntryPointReady } from "../supabase/functions/_shared/day1RecoveryLiveWiring.ts";
 const root =
     process.env.CAREERRADAR_ROOT ?? "C:/Users/preet/OneDrive/Desktop/startupss",
   out =
@@ -56,12 +57,13 @@ if (cliMode.isRecoveryExecution) {
   validateRecoveryApproval(recoveryApproval, recoveryBudget, {
     requireEnabled: true,
   });
-  // Fail closed until an approved R6B live adapter wires bounded preflight,
-  // executeAtomicRecoveryTransition, and CAS publication explicitly.
+  // Fail closed until owner confirms January Turso quota reset and explicitly
+  // authorizes live execution.
   void executeAtomicRecoveryTransition;
   void runBoundedRecoveryPreflight;
   void runDay1RecoveryFlow;
   void createDay1RecoveryAdapter;
+  void validateRecoveryEntryPointReady;
   throw Error("LIVE_RECOVERY_ADAPTER_NOT_ENABLED_IN_R6A");
 }
 if (!cliMode.isOrdinaryDay1Execution)

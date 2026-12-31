@@ -504,6 +504,7 @@ export async function fetchSupabaseUsageEvidence(input: {
   config: SupabaseUsageClientConfig;
   expectedMonth: string;
   limit?: number;
+  requireHistoricalPartial?: boolean;
 }): Promise<UsageEvidenceSnapshot> {
   const { config, expectedMonth } = input;
   if (!config.url || !config.serviceKey) {
@@ -565,7 +566,11 @@ export async function fetchSupabaseUsageEvidence(input: {
     partialEvents: raw.partialEvents,
     truncated: raw.truncated,
   };
-  validateRecoveryUsageEvidence(snapshot, expectedMonth);
+  validateRecoveryUsageEvidence(snapshot, expectedMonth, {
+    ...(input.requireHistoricalPartial !== undefined
+      ? { requireHistoricalPartial: input.requireHistoricalPartial }
+      : {}),
+  });
   return snapshot;
 }
 

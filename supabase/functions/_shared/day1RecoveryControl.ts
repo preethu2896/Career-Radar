@@ -10,6 +10,7 @@
 import { DAY1 } from "./catalogueRunBudget.ts";
 
 export const EXPECTED_PRIOR_RUN_ID = "day1-2026-12-04T09-38-58-963Z";
+export const HISTORICAL_EVIDENCE_MONTH = "2026-12";
 export const HISTORICAL_PARTIAL_REQUEST_ID =
   "day1-2026-12-04T09-38-58-963Z-database";
 export const HISTORICAL_PARTIAL_READS = 3683;
@@ -371,6 +372,96 @@ export function validateRecoveryUsageEvidence(
   return { ok: true, totalRecordedReads: evidence.rowsRead };
 }
 
+export type BillingBaselineConfig = {
+  baselineMonth: string;
+  baselineReads: number;
+  quotaResetConfirmed: boolean;
+  dashboardObservedAt?: string;
+};
+
+/**
+ * Validates billing baseline configuration WITHOUT assuming that a monthly
+ * Turso quota reset has occurred. Fails closed unless explicitly confirmed.
+ */
+export function validateBillingBaseline(
+  config: BillingBaselineConfig,
+  expectedBillingMonth: string,
+): { ok: true; billingMonth: string; baselineReads: number } {
+  if (!config || typeof config !== "object") {
+    throw Error("MISSING_BILLING_BASELINE");
+  }
+  if (!/^\d{4}-\d{2}$/.test(expectedBillingMonth)) {
+    throw Error("INVALID_EXPECTED_BILLING_MONTH");
+  }
+  if (config.baselineMonth !== expectedBillingMonth) {
+    throw Error("BILLING_BASELINE_MONTH_MISMATCH");
+  }
+  if (!Number.isSafeInteger(config.baselineReads) || config.baselineReads < 0) {
+    throw Error("INVALID_BILLING_BASELINE_READS");
+  }
+  if (config.baselineReads >= MONTHLY_PLANNING_READ_CEILING) {
+    throw Error("MONTHLY_PLANNING_CEILING_EXCEEDED");
+  }
+  if (config.quotaResetConfirmed !== true) {
+    throw Error("QUOTA_RESET_NOT_CONFIRMED");
+  }
+  if (expectedBillingMonth > HISTORICAL_EVIDENCE_MONTH) {
+    if (
+      typeof config.dashboardObservedAt !== "string" ||
+      !Number.isFinite(Date.parse(config.dashboardObservedAt))
+    ) {
+      throw Error("QUOTA_RESET_OBSERVATION_TIMESTAMP_REQUIRED");
+    }
+    const observedMonth = config.dashboardObservedAt.slice(0, 7);
+    if (observedMonth < expectedBillingMonth) {
+      throw Error("QUOTA_RESET_OBSERVATION_BEFORE_BILLING_MONTH");
+    }
+  }
+  return {
+    ok: true,
+    billingMonth: config.baselineMonth,
+    baselineReads: config.baselineReads,
+  };
+}
+
+/**
+ * Cross-month Option C2 usage evidence validator:
+ * - Always validates historical Dec 4 partial evidence inside `historicalEvidenceMonth` (2026-12).
+ * - When `currentBillingMonth` differs (e.g. 2027-01), validates the active month separately
+ *   WITHOUT wrongly requiring the Dec 4 partial event to exist in January.
+ */
+export function validateCrossMonthRecoveryEvidence(input: {
+  historicalEvidence: UsageEvidenceSnapshot;
+  historicalEvidenceMonth?: string;
+  currentUsageEvidence?: UsageEvidenceSnapshot;
+  currentBillingMonth: string;
+}): { ok: true; historicalReads: number; currentMonthReads: number } {
+  const histMonth = input.historicalEvidenceMonth ?? HISTORICAL_EVIDENCE_MONTH;
+  const hist = validateRecoveryUsageEvidence(input.historicalEvidence, histMonth, {
+    requireHistoricalPartial: true,
+  });
+  if (input.currentBillingMonth === histMonth) {
+    return {
+      ok: true,
+      historicalReads: hist.totalRecordedReads,
+      currentMonthReads: hist.totalRecordedReads,
+    };
+  }
+  if (!input.currentUsageEvidence) {
+    throw Error("MISSING_CURRENT_MONTH_USAGE_EVIDENCE");
+  }
+  const current = validateRecoveryUsageEvidence(
+    input.currentUsageEvidence,
+    input.currentBillingMonth,
+    { requireHistoricalPartial: false },
+  );
+  return {
+    ok: true,
+    historicalReads: hist.totalRecordedReads,
+    currentMonthReads: current.totalRecordedReads,
+  };
+}
+
 export function runBoundedRecoveryPreflight(input: {
   rowsRead: number;
   rowsWritten: number;
@@ -379,6 +470,9 @@ export function runBoundedRecoveryPreflight(input: {
   sources: ApprovedSource[];
   usageEvidence: UsageEvidenceSnapshot;
   expectedMonth: string;
+  historicalEvidenceMonth?: string;
+  currentUsageEvidence?: UsageEvidenceSnapshot;
+  billingBaseline?: BillingBaselineConfig;
 }): { passed: true; preflightReads: number } {
   if (!input.measurementKnown) throw Error("PREFLIGHT_USAGE_UNKNOWN");
   if (!Number.isSafeInteger(input.rowsRead) || input.rowsRead < 0) {
@@ -396,6 +490,20 @@ export function runBoundedRecoveryPreflight(input: {
   if (input.priorControl.status !== "aborted" || input.priorControl.kill_switch !== 1) {
     throw Error("INVALID_PRIOR_CONTROL_STATE");
   }
-  validateRecoveryUsageEvidence(input.usageEvidence, input.expectedMonth);
+  if (input.billingBaseline) {
+    validateBillingBaseline(input.billingBaseline, input.expectedMonth);
+  }
+  if (input.historicalEvidenceMonth && input.historicalEvidenceMonth !== input.expectedMonth) {
+    validateCrossMonthRecoveryEvidence({
+      historicalEvidence: input.usageEvidence,
+      historicalEvidenceMonth: input.historicalEvidenceMonth,
+      ...(input.currentUsageEvidence !== undefined
+        ? { currentUsageEvidence: input.currentUsageEvidence }
+        : {}),
+      currentBillingMonth: input.expectedMonth,
+    });
+  } else {
+    validateRecoveryUsageEvidence(input.usageEvidence, input.expectedMonth);
+  }
   return { passed: true, preflightReads: input.rowsRead };
 }
