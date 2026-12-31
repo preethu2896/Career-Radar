@@ -3930,3 +3930,6 @@ button:not(:disabled):active { transform: translateY(1px); }
   .career-landing-content .career-final-cta-inner { padding: 8px 20px 12px; }
   .career-final-hand { height: 380px; margin-top: -140px; background-position: center 55%; }
 }
+
+/* Initial content should be visible immediately. Route changes retain their fade. */
+.page-transition[data-initial-home] { animation: none; }

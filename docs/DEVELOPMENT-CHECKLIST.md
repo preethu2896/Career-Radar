@@ -125,3 +125,5 @@ F4B final verification
 - [x] Mascot group browser regression passed. Three repeated route cycles verified active/offscreen groups, simulated hidden-document suspension, reduced motion and canvas cleanup. Exactly six landing mascot canvases remain.
 - [ ] Final hosted performance measurements and evidence.
 - [ ] Owner acceptance and physical iPhone Safari testing. WebKit is unavailable locally.
+
+- Intermediate production desktop LCP regressed to median 3908ms because early fonts painted within the initial ancestor route fade. Preserve that measurement in intermediate run files. Disable only the first homepage wrapper fade so initial content is immediately visible; later route changes retain their original fade. Browser navigation check and the 21 focused tests, TypeScript and build checks passed again.
