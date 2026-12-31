@@ -31,3 +31,11 @@ Footer artwork uses 135% of its original box with unchanged aspect ratio and dec
 ### F4C · Performance under the approved design freeze
 
 Keep the approved layout, artwork, six canvases, static footer and animation paths intact. Optimize discovery and delivery of the same resources. Preserve reduced motion and visibility suspension. Keep the owner-accepted manual-pause limitation documented. Use repeatable lab results and distinguish them from real-user p75 data.
+
+### F5B · Approved Jobs product page
+
+The owner accepted the F5B review with these final corrections: use “Your next move” in regular forest Instrument Serif and “is on the radar.” in olive italic, at 48px desktop/36px mobile, with natural wrapping. The compact supporting copy is “Discover open roles, explore new companies and find opportunities directly from the source.” Keep the original static Stack beside the introduction. Never ship review notices, placeholder records, cursor explanations or engineering labels in the Jobs interface.
+
+Scope the product navigation presentation to `/jobs`: original logo, Jobs/Companies/Pricing, existing account access, underlined active Jobs state, and an accessible compact mobile menu. Do not change the landing pill navigation or unrelated route presentation. Use the approved cream/forest/olive system, 228px desktop filter sidebar, 12px card gaps, one-column cards, 44px controls and visible 16px search/location inputs. Stage filters and commit Apply together; dismissing the mobile sheet must discard drafts. Keep card metadata honest and the single View role action internal. Mark belongs only to a confirmed no-match response; Glide belongs only to a confirmed available-results end. Short-query guidance and request failures are separate states.
+
+Use numbered reachable pages from actual returned cursors and a bounded query-specific cache. Never invent totals, fetch intervening pages for distant navigation, or silently show page one under an unavailable page number. Provide explicit first-page recovery. Arbitrary unvisited jumps remain F5E backend coordination. Preserve the frozen landing, six animated mascot instances, static footer, disabled purchasing and accepted manual-motion accessibility limitation.

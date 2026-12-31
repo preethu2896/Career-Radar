@@ -127,3 +127,17 @@ F4B final verification
 - [ ] Owner acceptance and physical iPhone Safari testing. WebKit is unavailable locally.
 
 - Intermediate production desktop LCP regressed to median 3908ms because early fonts painted within the initial ancestor route fade. Preserve that measurement in intermediate run files. Disable only the first homepage wrapper fade so initial content is immediately visible; later route changes retain their original fade. Browser navigation check and the 21 focused tests, TypeScript and build checks passed again.
+
+### F5B · Approved Jobs implementation
+
+- [x] F5A and F5B review accepted; documentation and isolated source checkpoints pushed and remote hashes verified before implementation.
+- [x] Clean frontend/f5b-jobs branch from verified origin/main; preserve recovery branches and frozen landing.
+- [x] New approved heading/description, Jobs-only product navbar, static original mascots and shared footer.
+- [x] Remove all structural/review notices and placeholders; actual response cards only; separate loading, short-search, no-match, failure/retry and end states.
+- [x] Visible desktop/mobile search; unrestricted-width autocomplete; staged supported filters; accessible mobile Apply/Cancel; supported sort; no Job alerts.
+- [x] 24-row cursor pages, bounded known-page cache, URL/Back/Forward restoration and explicit missing/expired-page recovery. Arbitrary unvisited jumps remain pending F5E.
+- [x] 69 frontend/security tests across 17 files, TypeScript, production build and existing API bundle safety checks passed. 137 controlled Jobs browser assertions passed; interception protects catalogue budgets.
+- [x] All eight responsive sizes; landing geometry unchanged; existing automatic motion, reduced motion, suspension and route cleanup retained. No full WCAG compliance claim.
+- [ ] Verify remote implementation checkpoint, frontend-only merge, automatic production deployment and hosted results; record final evidence in docs/f5b-hosted-verification.
+- [ ] Owner final acceptance of revised Jobs navbar and production Jobs page.
+- [ ] F5E arbitrary-page/backend cache-generation coordination; live-data integration only with separate authorization. Physical Safari remains pending.

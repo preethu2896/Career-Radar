@@ -1,0 +1,163 @@
+.jobs-product-navbar.cr-site-navbar.sf-header {
+  background: #f4f1e8;
+  min-height: 64px;
+  padding: 8px max(4%, calc((100% - 1120px) / 2));
+  gap: 32px;
+  color: #15372f;
+}
+.jobs-product-navbar.cr-site-navbar .cr-market-tabs {
+  background: none;
+  border: 0;
+  gap: 20px;
+  border-radius: 0;
+  padding: 0;
+}
+.jobs-product-navbar.cr-site-navbar .cr-market-tabs a {
+  min-height: 44px;
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+  padding: 8px 4px;
+  font-size: 14px;
+  background: transparent;
+  color: #15372f;
+}
+.jobs-product-navbar.cr-site-navbar .cr-market-tabs a[aria-current="page"] {
+  border-bottom-color: #50682c;
+  color: #15372f;
+  font-weight: 600;
+  box-shadow: none;
+}
+.jobs-product-navbar .cr-market-tabs svg {
+  display: none;
+}
+.jobs-product-navbar.cr-site-navbar .sf-account {
+  font-size: 14px;
+  margin-left: auto;
+  gap: 10px;
+}
+.jobs-product-navbar.cr-site-navbar .sf-account :is(a, button, summary) {
+  min-height: 44px;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  display: flex;
+}
+.jobs-product-navbar .jobs-product-menu,
+.jobs-product-navbar .jobs-mobile-active {
+  display: none;
+}
+.jobs-product-navbar :is(a, button, summary):focus-visible {
+  outline: 2px solid #cd5634;
+  outline-offset: 3px;
+}
+@media (max-width: 600px) {
+  .jobs-product-navbar.cr-site-navbar.sf-header {
+    gap: 12px;
+    padding: 8px 4%;
+    min-height: 60px;
+  }
+  .jobs-product-navbar.cr-site-navbar .cr-market-tabs {
+    display: none;
+  }
+  .jobs-product-navbar .jobs-mobile-active {
+    display: block;
+    font:
+      600 14px "DM Sans",
+      sans-serif;
+    border-bottom: 2px solid #50682c;
+    padding: 12px 0;
+  }
+  .jobs-product-navbar .jobs-product-menu {
+    display: block;
+    position: relative;
+    margin-left: auto;
+  }
+  .jobs-product-navbar .jobs-product-menu > summary {
+    min-width: 44px;
+    min-height: 44px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    font-size: 14px;
+    list-style: none;
+  }
+  .jobs-product-navbar .jobs-product-menu > summary::-webkit-details-marker {
+    display: none;
+  }
+  .jobs-product-navbar .jobs-product-menu nav {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    min-width: 170px;
+    padding: 8px;
+    background: #faf9f4;
+    border: 1px solid #15372f26;
+    border-radius: 10px;
+    z-index: 30;
+  }
+  .jobs-product-navbar .jobs-product-menu a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 8px 12px;
+    color: #15372f;
+    text-decoration: none;
+    font-size: 14px;
+  }
+  .jobs-product-navbar .jobs-product-menu a[aria-current] {
+    font-weight: 600;
+    background: #f4f1e8;
+  }
+  .jobs-product-navbar.cr-site-navbar .sf-account {
+    margin-left: 0;
+  }
+  .jobs-product-navbar.cr-site-navbar .sf-account > a {
+    min-width: 44px;
+  }
+  .jobs-product-navbar.cr-site-navbar .sf-account > a > span {
+    display: none;
+  }
+  .jobs-product-navbar.cr-site-navbar .sf-account .sf-mobile-account-icon {
+    display: block;
+  }
+}
+@media (max-width: 380px) {
+  .jobs-product-navbar.cr-site-navbar .cr-navbar-wordmark {
+    display: none;
+  }
+}
+.cr-site-shell .jobs-product-navbar.cr-site-navbar.sf-header .cr-market-tabs a {
+  height: 44px;
+  min-height: 44px;
+  padding: 8px 4px;
+  border-radius: 0;
+  background: transparent;
+  color: #15372f;
+  font-size: 14px;
+}
+.cr-site-shell
+  .jobs-product-navbar.cr-site-navbar.sf-header
+  .cr-market-tabs
+  a[aria-current="page"] {
+  background: transparent;
+  color: #15372f;
+  border-bottom: 2px solid #50682c;
+}
+.cr-site-shell .jobs-product-navbar.cr-site-navbar.sf-header .cr-market-tabs {
+  width: auto;
+  order: initial;
+  flex: none;
+  justify-content: flex-start;
+}
+.cr-site-shell
+  .jobs-product-navbar.cr-site-navbar.sf-header
+  .sf-account
+  :is(a, button, summary) {
+  min-height: 44px;
+  min-width: 44px;
+}
+.cr-site-shell .jobs-product-navbar.cr-site-navbar.sf-header > .auth-logo {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}

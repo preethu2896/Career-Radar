@@ -17,6 +17,7 @@ import {
 } from "../services/auth.js";
 import { useAuthReady } from "./ClerkRoot.js";
 import "./siteHeader.css";
+import "./jobsNavigation.css";
 export function useSiteAccount() {
   const ready = useAuthReady();
   const [snapshot, setSnapshot] = useState<AuthSnapshot | null>(() =>
@@ -95,6 +96,7 @@ export function SiteHeader({
 }) {
   const account = useSiteAccount();
   const menu = useRef<HTMLDetailsElement>(null);
+  const jobsMenu = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
     if (menu.current) menu.current.open = false;
   }, [path]);
@@ -111,9 +113,14 @@ export function SiteHeader({
       setBusy(false);
     }
   };
+  const jobsPage = path === "/jobs";
   return (
     <>
-      <header className="sf-header cr-site-navbar">
+      <header
+        className={
+          "sf-header cr-site-navbar" + (jobsPage ? " jobs-product-navbar" : "")
+        }
+      >
         <a
           className="auth-logo"
           href="/jobs"
@@ -153,6 +160,7 @@ export function SiteHeader({
             career<span>radar</span>
           </span>
         </a>
+        {jobsPage ? <span className="jobs-mobile-active">Jobs</span> : null}
         <nav className="cr-market-tabs" aria-label="Explore CareerRadar">
           <a
             href="/jobs"
@@ -179,22 +187,50 @@ export function SiteHeader({
             <Building2 size={15} aria-hidden="true" />
             <span>Companies</span>
           </a>
-          <a
-            href="/refer"
-            aria-current={path === "/refer" ? "page" : undefined}
-            title="Referrals · Coming soon"
-          >
-            <UsersRound size={15} aria-hidden="true" />
-            <span>Refer</span>
-          </a>
+          {!jobsPage ? (
+            <a
+              href="/refer"
+              aria-current={path === "/refer" ? "page" : undefined}
+              title="Referrals · Coming soon"
+            >
+              <UsersRound size={15} aria-hidden="true" />
+              <span>Refer</span>
+            </a>
+          ) : (
+            <a href="/pricing">Pricing</a>
+          )}
         </nav>
-        <div className="sf-account">
-          <a
-            href="/pricing"
-            aria-current={path === "/pricing" ? "page" : undefined}
+        {jobsPage ? (
+          <details
+            ref={jobsMenu}
+            className="jobs-product-menu"
+            onKeyDown={(event) => {
+              if (event.key === "Escape") {
+                event.preventDefault();
+                event.currentTarget.open = false;
+                event.currentTarget.querySelector("summary")?.focus();
+              }
+            }}
           >
-            Pricing
-          </a>
+            <summary>Menu</summary>
+            <nav aria-label="Jobs navigation">
+              <a href="/jobs" aria-current="page">
+                Jobs
+              </a>
+              <a href="/companies">Companies</a>
+              <a href="/pricing">Pricing</a>
+            </nav>
+          </details>
+        ) : null}
+        <div className="sf-account">
+          {!jobsPage ? (
+            <a
+              href="/pricing"
+              aria-current={path === "/pricing" ? "page" : undefined}
+            >
+              Pricing
+            </a>
+          ) : null}
           {account.userId ? (
             <details ref={menu} className="sf-account-menu">
               <summary aria-label="Profile menu">
