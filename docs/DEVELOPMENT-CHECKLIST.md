@@ -165,3 +165,14 @@ F4B final verification
 - [x] Complete Jobs browser regression: 151 assertions passed, 39 intercepted Jobs requests; no live catalogue access.
 - [ ] Remote checkpoint, safe merge, automatic deployment and hosted verification.
 - [ ] Owner visual acceptance and physical Safari verification remain pending. No live catalogue/database reads; no F6 or backend work.
+
+### F6 · Job Details audit and design preview only
+
+- [x] Owner accepts F5B; freeze Jobs and defer further mobile-heading refinement to Companies redesign. Physical Safari status remains separate.
+- [x] Verify origin/main 00abb2396f17b19d3b13bf81070bdef40752b840; create docs/f6-job-details-preview without changing production routes or recovery branches.
+- [x] Audit details routes/components, public fields, formatting, same-company roles, application restrictions, failure/freshness states and caching. Record setup-enforcement gap, omitted source-company prose, checked labels, unused facets and missing cancellation propagation.
+- [x] 35 focused existing tests / 7 files and TypeScript passed; no live databases or migrations. Controlled deployed-shell audit captured 13 cases; cold/reload 3 public requests, same-context cached return 0.
+- [x] Isolated preview build and 237 browser checks passed at eight requested sizes. All access states, long/missing source-layout slots, related/loading/error/unavailable states, native scroll and compact safe-area CTA previewed. Zero API/auth/payment requests or canvases; shared footer trio static.
+- [x] Permanent all-user-facing-page design scope recorded in DESIGN.md and F6 audit; exact future routes deferred to their relevant phases. Existing manual-motion accessibility limitation retained.
+- [ ] Commit/push dedicated non-production checkpoint; verify retention and unchanged main.
+- [ ] Owner F6 design approval; production implementation NOT STARTED. Backend setup gate requires separate coordination; physical Safari/live catalogue/real-user performance not verified. Do not begin F7.

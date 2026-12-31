@@ -49,3 +49,11 @@ Pair Opportunities and sorting in one row where space permits; at 320px let sort
 ### F5B · Final heading and date correction
 
 On mobile through 600px, keep “Your next move” and “is on the radar.” on exactly two separate, unbroken lines, using the existing 36px regular forest and italic olive serif. Desktop remains inline at its approved size. Jobs cards show only relative actual published_at dates (today, hours, days); omit missing, invalid or future dates. Never display checked labels or substitute checked time for posted time. Retain checked timestamps internally for sorting, freshness and expiry. No other Jobs or landing presentation changes.
+
+### F6 · Owner-accepted Jobs and future frontend scope
+
+F5B Jobs design is owner accepted. Freeze the current Jobs route; further mobile-heading refinement is deferred until the Companies redesign phase. Do not treat older heading instructions as authorization to change Jobs during F6.
+
+All user-facing pages must eventually follow the approved CareerRadar design system: Companies, Company Profile, Sign In, Sign Up, Onboarding, User Profile, Resume, Settings, Subscription, Billing, Application Access, Information and Legal pages. Audit exact route availability during each relevant phase. Do not introduce routes or redesign these pages ahead of their approved phase.
+
+F6 is audit/isolated preview only. Show genuine posted dates; never checked-as-posted. Omit unavailable metadata. Preserve source prose/sanitization and protected application access. Mocked access states never carry destinations or grant entitlements. Production layout and the preview’s mobile sticky CTA require later owner design approval before implementation.
