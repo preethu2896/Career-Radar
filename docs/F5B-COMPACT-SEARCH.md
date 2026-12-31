@@ -44,3 +44,21 @@ Implementation/local tests, GitHub retention, merge, production deployment and h
 ## Asset and bundle impact
 
 No asset addition or new animation loop. Discovery route JS grows 97,486→99,063 bytes (+1,577); Python gzip comparison 28,988→29,501 bytes (+513). Entry stays 257,478 bytes; gzip changes 81,337→81,343 bytes (+6, changed chunk references). These are local generated-bundle sizes, not measured network transfer. Landing geometry/nav comparisons are identical. No F4C re-optimization or new performance claim. Browser checks recorded no JavaScript exceptions. Controlled catalogue requests never reached a live backend; this does not assert real database-read counts.
+
+## Final release — hosted verification
+
+- IMPLEMENTED / LOCALLY TESTED: `7d0fe0d0972f37c5a8d874e5bf701f82c53c624b` on `frontend/f5b-compact-search`. Remote SHA verified before merge.
+- MERGED / MAIN REMOTELY VERIFIED: `34e036e07920e670269c2c7a789a0f4c216b33fd`.
+- PRODUCTION DEPLOYED: automatic successful Vercel `G9eWJjHieuYM5CyrQTfqbRe45UeW`; actual https://career-radar-eta.vercel.app/jobs checked. No duplicate manual production deployment.
+- HOSTED VERIFIED: 151 existing regression + 94 compact assertions, 39 + 27 intercepted Jobs requests. All eight hosted Jobs geometry records match local after records exactly. All eight hosted landing geometries match. Desktop/mobile Jobs and Home asset HTTP and JavaScript checks passed (intentional intercepted API failures excluded). Three normal hosted animation/route cycles passed active/offscreen groups, simulated hidden-tab suspension, automatic reduced motion and cleanup.
+- Counts/requests: typing+Enter+arrow coalesce to one request; settled resubmit zero; combined quick toggles within the debounce one; draft/cancel/open-panel zero; Apply one; cached Back zero; explicit blocked-response retry one fresh request. This is controlled frontend evidence, not live database-read accounting.
+- Evidence uses the deployed JavaScript and intercepted labelled fixture records. No fixture appears in production source. Before screenshots are the unchanged starting-main build, after screenshots the actual production website with the same viewport/response. Review media stays outside application assets/loading paths.
+- PHYSICALLY VERIFIED: not performed; Chromium emulation only, no WebKit installed for this task. Owner acceptance pending. Actual originating response behind the owner’s zero label remains unknown. No live catalogue or recovery budget consumed.
+- Rollback retained: `65680629ef22f97f3eb0471a1baf4b05bdc33cfb` / Vercel `FK7FXJJetghCCUnpfhgjj7ABQqxr`. No claim of authenticated one-click rollback access.
+- Final release docs retained on `docs/f5b-compact-hosted-verification`, not merged to main solely for documentation. No backend/auth/payment/entitlement implementation touched; purchasing remains disabled. Cost Rs.0 / $0. Stop pending owner acceptance; no F6.
+
+Gallery: https://34bbe5bf63588191a1d45332cca24f72--3000--preview.chatgpt.site/jobs-compact/
+
+Desktop before/after: before-viewport-1440x900.png / hosted-viewport-1440x900.png. Mobile: before-viewport-390x844.png / hosted-viewport-390x844.png. All eight complete pages and initial viewport captures retained. Hosted quick filters, city/role autocomplete, filter sheet, card, pagination, Mark, Glide, loading/error/retry evidence and actual browser interaction recordings are listed in the gallery. Layout, request and bundle JSON plus test/build logs are available there. Existing accepted manual-motion WCAG 2.2.2 limitation is unchanged; no full WCAG-compliance claim. Arbitrary unvisited pages, backend cache discrepancy and real-data verification remain separate coordination items.
+
+Hosted landing functional follow-up: fixed-clock decorative-idle isolation after hero entrance measured 0px stopped, reverse and return differences for all three travelling canvases at desktop/mobile. Normal clocks were separately exercised in the three animation cycles. Landing menu, FAQ and all three pricing durations passed; purchasing stayed disabled. Original six canvases were retained. See hosted-journey.json and compact-hosted-visibility.log in the gallery.
