@@ -165,3 +165,17 @@ F4B final verification
 - [x] Complete Jobs browser regression: 151 assertions passed, 39 intercepted Jobs requests; no live catalogue access.
 - [ ] Remote checkpoint, safe merge, automatic deployment and hosted verification.
 - [ ] Owner visual acceptance and physical Safari verification remain pending. No live catalogue/database reads; no F6 or backend work.
+
+### F6 · Approved production implementation and product navigation
+
+- [x] Owner accepts F5B and F6 preview 3f3cf8456112fe46156f603c3f5bf3f82fde4144. Verify remote main 00abb2396f17b19d3b13bf81070bdef40752b840; clean frontend/f6-job-details branch. Preserve recovery/preview checkpoints.
+- [x] Implement source-driven editorial details, company overview restoration, posted-only metadata/related dates, supported related roles and shared-controller mobile CTA. No production preview controls/records.
+- [x] Product navbar: direct Jobs/Companies, no hamburger/main Pricing; existing Profile/Settings/Subscription/Pricing/Sign out and guest Sign in/Pricing. Controlled account routes, sign-in/out, keyboard dismissal/focus verified. Landing navbar unchanged.
+- [x] Remove unused detail facets; propagate cancellation, preserve deadlines/cache and explicit retry. Two public cold detail requests instead of three; cached return zero. Sticky visibility makes no access request. No new DB query or API contract.
+- [x] 128 focused tests across 27 files; TypeScript, frontend build and existing API build-safety checks passed. 283 details + 151 Jobs + 153 controlled-auth browser assertions passed. All eight responsive sizes. No live catalogue reads.
+- [x] All eight landing and Jobs-body geometries match baseline. Landing navbar styles/dimensions unchanged. Three normal animation cycles passed reduced motion/offscreen/hidden-tab/route cleanup. Jobs heading untouched; correction deferred F7.
+- [x] Existing server three-unlock/reopen/paid/expiry enforcement preserved. No frontend pretend onboarding gate; server setup requirement remains separately coordinated. Purchasing disabled, no payments/backend/recovery changes.
+- [x] Paired local cold-cache sample recorded: transfer +880B, request counts unchanged, equal CLS at desktop/mobile; no material loading regression observed in these individual lab samples.
+- [ ] Frontend-only feature checkpoint/remote retention, safe merge and automatic production deployment.
+- [ ] Actual hosted regression and owner evidence. Physical Safari and real signed-in production accounts remain distinct from controlled verification; accepted manual-motion WCAG 2.2.2 limitation retained.
+- [ ] Stop after F6 hosted verification; do not begin F7, account/Companies redesign or payments.

@@ -1,0 +1,571 @@
+/* Approved F6 layout. Legacy .sf-role-* rules remain for company profiles. */
+.cr-site-shell .sf-role-page > .sf-main:has(> .job-detail) {
+  width: min(1120px, calc(100% - 64px));
+  max-width: none;
+  padding: 0;
+  margin: 24px auto 64px;
+}
+.job-detail {
+  color: #15372f;
+  min-width: 0;
+}
+.job-detail .jd-back {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 14px;
+  text-decoration: none;
+  color: #15372f;
+  margin-bottom: 18px;
+}
+.job-detail .jd-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 312px;
+  column-gap: 64px;
+  grid-template-areas: "header access" "body access";
+  align-items: start;
+}
+.job-detail .jd-header {
+  grid-area: header;
+  padding-bottom: 28px;
+  border-bottom: 1px solid #15372f26;
+  min-width: 0;
+}
+.job-detail .jd-company-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.job-detail .jd-company-logo {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border: 1px solid #15372f24;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: #faf9f4;
+  font:
+    500 20px "DM Sans",
+    sans-serif;
+  color: #15372f;
+}
+.job-detail .jd-company-logo img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+.job-detail .jd-company-identity > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  font:
+    500 15px/1.5 "DM Sans",
+    sans-serif;
+  color: #15372f;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.job-detail .jd-company-identity > a svg {
+  flex: none;
+}
+.cr-product-type .job-detail .jd-header h1 {
+  font:
+    400 48px/1.08 "Instrument Serif",
+    serif;
+  letter-spacing: -0.02em;
+  margin: 0 0 20px;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+  color: #15372f;
+}
+.job-detail .jd-role-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  font:
+    400 14px/1.6 "DM Sans",
+    sans-serif;
+}
+.job-detail .jd-role-meta ul {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  flex: 1 1 auto;
+  gap: 6px 16px;
+  min-width: 0;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.job-detail .jd-role-meta li {
+  margin: 0;
+  padding: 0;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  font: inherit;
+}
+.job-detail .jd-role-meta li + li:before {
+  content: "·";
+  margin-right: 16px;
+  color: #50682c;
+}
+.job-detail .jd-posted {
+  font:
+    400 13px/1.6 "DM Sans",
+    sans-serif;
+  color: #50682c;
+  margin: 0;
+}
+.job-detail .jd-role-meta > .jd-posted {
+  margin-left: auto;
+  flex: none;
+  white-space: nowrap;
+}
+.job-detail .jd-role-meta > .jd-posted:only-child {
+  margin-left: 0;
+}
+.job-detail .jd-side {
+  grid-area: access;
+  position: sticky;
+  top: 90px;
+  min-width: 0;
+}
+.job-detail .jd-access-card {
+  padding: 24px;
+  border: 1px solid #15372f30;
+  border-radius: 16px;
+  background: #faf9f4;
+}
+.job-detail .jd-access-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font:
+    400 13px/1.5 "DM Sans",
+    sans-serif;
+  color: #50682c;
+  margin-bottom: 15px;
+}
+.cr-product-type .job-detail .jd-access-card h2 {
+  font:
+    500 22px/1.23 "DM Sans",
+    sans-serif;
+  letter-spacing: -0.035em;
+  margin: 0 0 12px;
+  color: #15372f;
+}
+.job-detail .jd-access-card p {
+  font:
+    400 14px/1.6 "DM Sans",
+    sans-serif;
+  margin: 0 0 20px;
+  color: #15372f;
+}
+.job-detail .jd-action,
+.jd-mobile-application .jd-action {
+  min-height: 48px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 11px 16px;
+  border: 1px solid #15372f;
+  background: #15372f;
+  color: #faf9f4;
+  border-radius: 28px;
+  font:
+    500 14px/1.4 "DM Sans",
+    sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+  text-align: center;
+}
+.jd-action svg {
+  flex: none;
+}
+.job-detail .jd-action:disabled,
+.jd-mobile-application .jd-action:disabled {
+  color: #15372f99;
+  background: #15372f0b;
+  border-color: #15372f30;
+  cursor: default;
+}
+.job-detail .jd-access-card .jd-access-note {
+  font:
+    400 12px/1.6 "DM Sans",
+    sans-serif;
+  margin: 13px 0 20px;
+  color: #50682c;
+}
+.job-detail .jd-access-assurance {
+  padding-top: 15px;
+  border-top: 1px solid #15372f22;
+  display: flex;
+  align-items: start;
+  gap: 6px;
+  font:
+    400 12px/1.5 "DM Sans",
+    sans-serif;
+}
+.job-detail .jd-access-assurance svg {
+  flex: none;
+  margin-top: 2px;
+}
+.job-detail .jd-access-failed {
+  border-color: #cd563480;
+}
+.job-detail .jd-access-failed .jd-access-eyebrow {
+  color: #cd5634;
+}
+.job-detail .jd-company-context {
+  padding-top: 25px;
+  margin-top: 26px;
+  border-top: 1px solid #15372f26;
+  overflow-wrap: anywhere;
+}
+.cr-product-type .job-detail .jd-company-context h2 {
+  font:
+    500 16px/1.4 "DM Sans",
+    sans-serif;
+  margin: 0 0 18px;
+  color: #15372f;
+}
+.job-detail .jd-company-name {
+  font:
+    500 15px/1.5 "DM Sans",
+    sans-serif;
+  margin: 0 0 12px;
+}
+.job-detail .jd-company-context > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font:
+    400 14px/1.5 "DM Sans",
+    sans-serif;
+  text-underline-offset: 4px;
+  margin-top: 12px;
+  color: #15372f;
+}
+.job-detail .jd-company-context .sf-rich-description :is(p, li) {
+  font:
+    400 14px/1.7 "DM Sans",
+    sans-serif;
+  color: #50682c;
+  margin: 0 0 12px;
+}
+.job-detail .jd-company-context .sf-rich-description h3 {
+  font:
+    600 15px/1.5 "DM Sans",
+    sans-serif;
+  margin: 18px 0 8px;
+}
+.job-detail .jd-body {
+  grid-area: body;
+  min-width: 0;
+}
+.job-detail .jd-description {
+  padding-top: 32px;
+}
+.cr-product-type .job-detail .jd-body h2 {
+  font:
+    400 30px/1.2 "Instrument Serif",
+    serif;
+  letter-spacing: -0.02em;
+  margin: 0 0 22px;
+  color: #15372f;
+}
+.cr-product-type .job-detail .jd-body h3 {
+  font:
+    600 17px/1.5 "DM Sans",
+    sans-serif;
+  margin: 26px 0 12px;
+  color: #15372f;
+}
+.job-detail .jd-body p,
+.job-detail .jd-body .sf-rich-description li {
+  font:
+    400 15px/1.8 "DM Sans",
+    sans-serif;
+  margin: 0 0 16px;
+  color: #15372f;
+  overflow-wrap: anywhere;
+}
+.job-detail .sf-rich-description :is(ul, ol) {
+  padding-left: 22px;
+  margin: 0 0 22px;
+}
+.job-detail .sf-rich-description ul {
+  list-style: disc outside;
+}
+.job-detail .sf-rich-description ol {
+  list-style: decimal outside;
+}
+.job-detail .sf-rich-description li::marker {
+  color: #50682c;
+}
+.job-detail .sf-rich-description > :first-child {
+  margin-top: 0;
+}
+.job-detail .sf-rich-description > :last-child {
+  margin-bottom: 0;
+}
+.job-detail .jd-section {
+  border-top: 1px solid #15372f26;
+  margin-top: 36px;
+  padding-top: 30px;
+}
+.job-detail .jd-additional dl {
+  margin: 0;
+}
+.job-detail .jd-additional dl > div {
+  display: grid;
+  grid-template-columns: 115px minmax(0, 1fr);
+  gap: 20px;
+  padding: 12px 0;
+  font:
+    400 14px/1.6 "DM Sans",
+    sans-serif;
+}
+.job-detail .jd-additional dt {
+  color: #50682c;
+}
+.job-detail .jd-additional dd {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.job-detail .jd-related-list article {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 18px 0;
+  border-bottom: 1px solid #15372f20;
+}
+.job-detail .jd-related-list article:last-child {
+  border: 0;
+}
+.job-detail .jd-related-list article > div {
+  min-width: 0;
+  flex: 1;
+}
+.cr-product-type .job-detail .jd-related-list h3 {
+  font:
+    600 16px/1.4 "DM Sans",
+    sans-serif;
+  margin: 0 0 4px;
+  color: #15372f;
+  overflow-wrap: anywhere;
+}
+.job-detail .jd-related-list p {
+  font:
+    400 13px/1.5 "DM Sans",
+    sans-serif;
+  margin: 0;
+  color: #50682c;
+}
+.job-detail .jd-related-logo {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+}
+.job-detail .jd-related-logo img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
+.job-detail .jd-view-role {
+  display: grid;
+  place-items: center;
+  border: 1px solid #15372f26;
+  border-radius: 50%;
+  width: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  background: none;
+  color: #15372f;
+  flex: none;
+}
+.job-detail .jd-text-button {
+  min-height: 44px;
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  background: none;
+  border: 0;
+  padding: 8px 0;
+  color: #15372f;
+  font:
+    500 14px/1.5 "DM Sans",
+    sans-serif;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.job-detail :is(a, button):focus-visible,
+.jd-mobile-application :is(a, button):focus-visible {
+  outline: 2px solid #cd5634;
+  outline-offset: 4px;
+}
+.jd-mobile-application {
+  display: none;
+}
+@media (max-width: 800px) {
+  .cr-site-shell .sf-role-page > .sf-main:has(> .job-detail) {
+    width: calc(100% - 32px);
+    margin-top: 12px;
+    margin-bottom: 0;
+  }
+  .job-detail {
+    padding-bottom: 80px;
+  }
+  .job-detail .jd-back {
+    margin-bottom: 12px;
+  }
+  .job-detail .jd-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "header" "access" "body" "company";
+    gap: 24px;
+  }
+  .job-detail .jd-header {
+    padding-bottom: 24px;
+  }
+  .cr-product-type .job-detail .jd-header h1 {
+    font-size: 36px;
+    line-height: 1.1;
+    margin-bottom: 16px;
+  }
+  .job-detail .jd-company-identity {
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .job-detail .jd-company-identity > a {
+    font-size: 14px;
+  }
+  .job-detail .jd-role-meta {
+    font-size: 13px;
+    gap: 8px 12px;
+  }
+  .job-detail .jd-role-meta ul {
+    gap: 5px 12px;
+  }
+  .job-detail .jd-role-meta li + li:before {
+    margin-right: 12px;
+  }
+  .job-detail .jd-side {
+    display: contents;
+    position: static;
+  }
+  .job-detail .jd-access-card {
+    grid-area: access;
+    padding: 20px;
+  }
+  .cr-product-type .job-detail .jd-access-card h2 {
+    font-size: 20px;
+  }
+  .job-detail .jd-access-card p {
+    margin-bottom: 16px;
+  }
+  .job-detail .jd-access-card .jd-access-note {
+    margin: 12px 0 14px;
+  }
+  .job-detail .jd-access-eyebrow {
+    margin-bottom: 12px;
+  }
+  .job-detail .jd-company-context {
+    grid-area: company;
+    margin-top: 0;
+    padding-top: 24px;
+  }
+  .job-detail .jd-company-context > a {
+    display: none;
+  }
+  .job-detail .jd-description {
+    padding-top: 0;
+  }
+  .cr-product-type .job-detail .jd-body h2 {
+    font-size: 28px;
+    margin-bottom: 18px;
+  }
+  .job-detail .jd-section {
+    margin-top: 30px;
+    padding-top: 26px;
+  }
+  .job-detail .jd-additional dl > div {
+    grid-template-columns: 90px minmax(0, 1fr);
+    gap: 12px;
+  }
+  .job-detail .jd-related-logo {
+    display: none;
+  }
+  .job-detail :is(a, button) {
+    scroll-margin-block: 100px;
+  }
+  .jd-mobile-application:not([hidden]) {
+    position: fixed;
+    z-index: 24;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+    background: #f4f1e8;
+    border-top: 1px solid #15372f30;
+    color: #15372f;
+  }
+  .jd-mobile-application > span {
+    font:
+      400 12px/1.5 "DM Sans",
+      sans-serif;
+    color: #50682c;
+    flex: 1;
+    white-space: nowrap;
+  }
+  .jd-mobile-application .jd-action {
+    width: auto;
+    flex: 2;
+    min-height: 44px;
+    padding: 9px 14px;
+  }
+}
+@media (max-width: 360px) {
+  .cr-site-shell .sf-role-page > .sf-main:has(> .job-detail) {
+    width: calc(100% - 28px);
+  }
+  .job-detail {
+    padding-bottom: 104px;
+  }
+  .jd-mobile-application > span {
+    flex-basis: 100%;
+  }
+  .jd-mobile-application .jd-action {
+    width: 100%;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .job-detail .jd-action:not(:disabled):hover,
+  .jd-mobile-application .jd-action:hover {
+    background: #21493e;
+  }
+  .job-detail .jd-view-role:hover {
+    background: #15372f0b;
+  }
+  .job-detail .jd-company-identity > a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}

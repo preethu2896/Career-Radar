@@ -205,11 +205,11 @@ function Jobs({
     [cursor, setCursor] = useState<string | null>(null),
     [loadingMore, setLoadingMore] = useState(false);
   useEffect(() => {
-    if (catalogueEnabled)
+    if (catalogueEnabled && !path.startsWith("/jobs/"))
       void catalogueFacets()
         .then(setFacets)
         .catch(() => {});
-  }, [revision]);
+  }, [revision, path]);
   const [filters, setFilters] = useState<JobFilters>(() => ({
     ...EMPTY_JOB_FILTERS,
     ...Object.fromEntries(
@@ -229,7 +229,9 @@ function Jobs({
       () => {
         void (
           path.startsWith("/jobs/")
-            ? loadOpportunityByPath(path).then((row) => (row ? [row] : []))
+            ? loadOpportunityByPath(path, controller.signal, revision > 0).then(
+                (row) => (row ? [row] : []),
+              )
             : catalogueEnabled
               ? catalogueJobs(filters, cursor, controller.signal).then(
                   (page) => {

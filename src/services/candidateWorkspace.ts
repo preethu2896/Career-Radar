@@ -120,10 +120,43 @@ export async function loadOpportunities(): Promise<Opportunity[]> {
   }
   return jobs.map(displayOpportunity);
 }
-export async function loadOpportunity(id: string): Promise<Opportunity | null> {
+function opportunityResult(value: {
+  job: Opportunity | null;
+}): Opportunity | null {
+  if (
+    !value ||
+    typeof value !== "object" ||
+    ("code" in value && value.code === "CATALOGUE_READS_BLOCKED") ||
+    ("error" in value && value.error) ||
+    !("job" in value) ||
+    value.job === undefined
+  )
+    throw new Error("This opening could not be loaded. Please retry.");
+  const job = value.job;
+  if (
+    job !== null &&
+    (typeof job !== "object" ||
+      typeof job.id !== "string" ||
+      typeof job.title !== "string" ||
+      typeof job.company_name !== "string")
+  )
+    throw new Error("This opening could not be loaded. Please retry.");
+  return job;
+}
+export async function loadOpportunity(
+  id: string,
+  signal?: AbortSignal,
+  refresh = false,
+): Promise<Opportunity | null> {
   if (catalogueEnabled)
-    return (await catalogueRequest<{ job: Opportunity | null }>("job", { id }))
-      .job;
+    return opportunityResult(
+      await catalogueRequest<{ job: Opportunity | null }>(
+        "job",
+        { id },
+        signal,
+        refresh,
+      ),
+    );
   if (
     !supabase ||
     !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)
@@ -134,6 +167,7 @@ export async function loadOpportunity(id: string): Promise<Opportunity | null> {
     .select("*")
     .eq("publication_state", "PUBLISHED")
     .eq("id", id)
+    .abortSignal(signal ?? new AbortController().signal)
     .maybeSingle();
   if (error) throw new Error("This opening could not be loaded. Please retry.");
   return data ? displayOpportunity(data as Opportunity) : null;
@@ -149,6 +183,8 @@ export function publishedContact(job: Opportunity) {
 /** Exact count and a small preview from the same fresh public feed as the board. */
 export async function loadCompanyOpenings(
   job: Opportunity,
+  signal?: AbortSignal,
+  refresh = false,
 ): Promise<{ jobs: Opportunity[]; total: number }> {
   if (catalogueEnabled) {
     const page = await catalogueRequest<{ rows: Opportunity[]; total: number }>(
@@ -159,7 +195,24 @@ export async function loadCompanyOpenings(
         exclude: job.id,
         limit: 6,
       },
+      signal,
+      refresh,
     );
+    if (
+      !page ||
+      typeof page !== "object" ||
+      ("code" in page && page.code === "CATALOGUE_READS_BLOCKED") ||
+      ("error" in page && page.error) ||
+      !Array.isArray(page?.rows) ||
+      !page.rows.every(
+        (row) =>
+          row &&
+          typeof row.id === "string" &&
+          typeof row.title === "string" &&
+          typeof row.company_name === "string",
+      )
+    )
+      throw new Error("Company openings could not be loaded.");
     return { jobs: page.rows, total: page.total };
   }
   if (!supabase) throw new Error("Company openings could not be loaded.");
@@ -175,7 +228,8 @@ export async function loadCompanyOpenings(
     .lte("last_checked_at", new Date(Date.now() + 5 * 60000).toISOString())
     .order("last_checked_at", { ascending: false })
     .order("id")
-    .limit(6);
+    .limit(6)
+    .abortSignal(signal ?? new AbortController().signal);
   if (error || count === null)
     throw new Error("Company openings could not be loaded.");
   return {
@@ -210,26 +264,31 @@ export async function loadHiringCompany(
 
 export async function loadOpportunityByPath(
   path: string,
+  signal?: AbortSignal,
+  refresh = false,
 ): Promise<Opportunity | null> {
   const route = parseJobPath(path);
   if (!route) return null;
   if (catalogueEnabled)
-    return (
+    return opportunityResult(
       await catalogueRequest<{ job: Opportunity | null }>(
         "job",
         "id" in route
           ? { id: route.id }
           : { company: route.company, role: route.role },
-      )
-    ).job;
+        signal,
+        refresh,
+      ),
+    );
   if (!supabase) return null;
-  if ("id" in route) return loadOpportunity(route.id);
+  if ("id" in route) return loadOpportunity(route.id, signal, refresh);
   const { data, error } = await supabase
     .from("career_opportunities")
     .select("*")
     .eq("publication_state", "PUBLISHED")
     .eq("company_slug", route.company)
     .eq("role_slug", route.role)
+    .abortSignal(signal ?? new AbortController().signal)
     .maybeSingle();
   if (error) throw new Error("This opening could not be loaded. Please retry.");
   return data ? displayOpportunity(data as Opportunity) : null;

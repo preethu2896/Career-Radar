@@ -49,3 +49,15 @@ Pair Opportunities and sorting in one row where space permits; at 320px let sort
 ### F5B · Final heading and date correction
 
 On mobile through 600px, keep “Your next move” and “is on the radar.” on exactly two separate, unbroken lines, using the existing 36px regular forest and italic olive serif. Desktop remains inline at its approved size. Jobs cards show only relative actual published_at dates (today, hours, days); omit missing, invalid or future dates. Never display checked labels or substitute checked time for posted time. Retain checked timestamps internally for sorting, freshness and expiry. No other Jobs or landing presentation changes.
+
+### F6 · Approved details and shared product navigation
+
+F5B Jobs and the F6 preview are owner accepted. Implement the editorial details layout with 48px/36px Instrument Serif title, source description/requirements and restored source company overview, a 312px desktop application sidebar and a single mobile column. Keep body sections on cream with dividers and one restrained paper access surface. Preserve source prose and sanitization; do not invent missing metadata. Genuine posted dates belong in the metadata row, aligned right on desktop and wrapping naturally on phones. Never display checked-date labels on details or its related cards; preserve freshness/sorting internally.
+
+The shared product navbar shows original branding, Jobs, Companies and the account control. Keep both discovery links directly visible at 320px, with no separate navigation hamburger and no Pricing in the main links. Signed-in disclosure: Profile, Settings, Subscription, Pricing, Sign out. Guests get Sign in and Pricing only. Use existing routes and auth functions, native keyboard access, Arrow/Home/End navigation, Escape/outside dismissal and focus restoration. These selectors never apply to the accepted landing navbar.
+
+One private application controller serves inline and sticky presentations. Do not recheck or consume on scroll. Only user activation consumes a free unlock; the server remains authoritative. Mobile CTA is below navigation/modals, respects safe areas, hides at the inline card/footer and cleans up on route exit. No fake setup gate: existing server onboarding-completion enforcement remains backend coordination. Purchases stay disabled.
+
+Freeze the Jobs heading/content/layout. The deferred mobile Jobs heading correction belongs to F7; do not implement it during F6. Company/account page bodies and the landing remain unchanged apart from the explicitly approved shared product header.
+
+Permanent future scope: all user-facing Companies, Company Profile, Sign In, Sign Up, Onboarding, User Profile, Resume, Settings, Subscription, Billing, Application Access, Information and Legal pages eventually follow the approved design system. Audit exact routes in their relevant phases; do not invent destinations or start those redesigns now.
