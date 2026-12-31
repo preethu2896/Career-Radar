@@ -42,12 +42,10 @@ it("sends long saved-company lists in the request body with a deadline", async (
 });
 
 it("reuses public browse responses without sharing mutable objects between callers", async () => {
-  const fetcher = vi
-    .fn()
-    .mockResolvedValue({
-      ok: true,
-      json: async () => ({ rows: [{ id: "one" }], total: 1 }),
-    });
+  const fetcher = vi.fn().mockResolvedValue({
+    ok: true,
+    json: async () => ({ rows: [{ id: "one" }], total: 1 }),
+  });
   vi.stubGlobal("fetch", fetcher);
   const { catalogueRequest } = await client();
   const first = await catalogueRequest<any>("companies", { limit: 24 });
@@ -57,12 +55,10 @@ it("reuses public browse responses without sharing mutable objects between calle
   expect(fetcher).toHaveBeenCalledTimes(1);
 });
 it("never caches access checks or saved-company lists", async () => {
-  const fetcher = vi
-    .fn()
-    .mockImplementation(async () => ({
-      ok: true,
-      json: async () => ({ rows: [], remaining: 3 }),
-    }));
+  const fetcher = vi.fn().mockImplementation(async () => ({
+    ok: true,
+    json: async () => ({ rows: [], remaining: 3 }),
+  }));
   vi.stubGlobal("fetch", fetcher);
   const { catalogueRequest } = await client();
   for (let i = 0; i < 2; i++) {
@@ -108,4 +104,31 @@ it("uses the shared public proxy in production while private lists and access st
   expect(String(fetcher.mock.calls[2]![0])).toContain(
     "https://catalogue.example.test/",
   );
+});
+
+it("explicit expired-page recovery refreshes the first response without reusing an old cursor", async () => {
+  const fetcher = vi
+    .fn()
+    .mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        rows: [],
+        total: 0,
+        postedCounts: {},
+        nextCursor: "new-cursor",
+      }),
+    });
+  vi.stubGlobal("fetch", fetcher);
+  const { catalogueRequest } = await client();
+  await catalogueRequest("jobs", { query: "design", limit: 24 });
+  await catalogueRequest("jobs", { query: "design", limit: 24 });
+  expect(fetcher).toHaveBeenCalledTimes(1);
+  await catalogueRequest(
+    "jobs",
+    { query: "design", limit: 24 },
+    undefined,
+    true,
+  );
+  expect(fetcher).toHaveBeenCalledTimes(2);
+  expect(fetcher.mock.calls[1]![1].cache).toBe("reload");
 });

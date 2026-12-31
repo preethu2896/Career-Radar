@@ -16,6 +16,7 @@ export async function catalogueRequest<T>(
   action: string,
   values: Record<string, string | number | boolean | undefined> = {},
   signal?: AbortSignal,
+  refresh = false,
 ): Promise<T> {
   const url = new URL(catalogueUrl);
   url.searchParams.set("action", action);
@@ -24,7 +25,7 @@ export async function catalogueRequest<T>(
   if (signal?.aborted) throw signal.reason;
   const cacheKey = publicCatalogueCacheKey(url),
     cached = responseCache.get(cacheKey);
-  if (cached) return JSON.parse(cached) as T;
+  if (cached && !refresh) return JSON.parse(cached) as T;
   const guarded = shortJobSearchResult(url);
   if (guarded) {
     responseCache.set(cacheKey, JSON.stringify(guarded), 30000);
@@ -43,6 +44,7 @@ export async function catalogueRequest<T>(
       url.href.length > 2000
         ? {
             signal: requestSignal,
+            cache: refresh ? "reload" : "default",
             method: "POST",
             headers: {
               accept: "application/json",
@@ -50,7 +52,11 @@ export async function catalogueRequest<T>(
             },
             body: JSON.stringify({ action, ...values }),
           }
-        : { signal: requestSignal, headers: { accept: "application/json" } },
+        : {
+            signal: requestSignal,
+            cache: refresh ? "reload" : "default",
+            headers: { accept: "application/json" },
+          },
     );
     if (!response.ok) {
       if (response.status === 400 && values.cursor)
@@ -117,11 +123,13 @@ export const catalogueJobs = (
   filters: JobFilters,
   cursor: string | null = null,
   signal?: AbortSignal,
+  refresh = false,
 ) =>
   catalogueRequest<PublicJobPage>(
     "jobs",
     { ...filters, cursor: cursor ?? undefined, limit: 24 },
     signal,
+    refresh,
   );
 export const catalogueCompany = (path: string) =>
   catalogueRequest<{ company: LocalCompanyRecord | null }>(

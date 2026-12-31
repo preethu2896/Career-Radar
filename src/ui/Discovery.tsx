@@ -26,6 +26,7 @@ import {
 import { CompaniesBoard } from "./CompaniesBoard.js";
 import { CompanyProfile } from "./CompanyProfile.js";
 import { JobDetails } from "./JobDetails.js";
+import { JobsPage } from "./JobsPage.js";
 import { JobsBoard } from "./JobsBoard.js";
 import { LoadingSkeleton } from "./LoadingSkeleton.js";
 import { PricingSection } from "./PricingSection.js";
@@ -171,6 +172,8 @@ export function DiscoveryRoute({
               account={account}
             />
           )
+        ) : path === "/jobs" ? (
+          <JobsPage />
         ) : (
           <Jobs
             key={account.userId ?? "public"}

@@ -54,3 +54,13 @@ Chrome's saved-login suggestions are browser-managed credentials, not a website 
    support contact and checkout prerequisites. Contacts remain private, saves/tracker retired.
 5. Add crawlable public pages and acquisition measurement after source freshness and
    the browse-to-employer workflow are dependable.
+
+## F5B engineering learnings and known limitations
+
+- Owner explicitly approved the final Jobs heading, Jobs-specific navigation and removal of all preview/evidence copy. Keep production messages user-facing; use separate review media for engineering evidence.
+- Do not reuse a cached first-page response after cursor expiry: it can contain the same expired next cursor. Explicit recovery now requests revalidation without adding backend parameters. Keep expiry visible until the user chooses recovery.
+- A guarded short query is not a successful zero-match search: omit counts and the no-match mascot in guidance states.
+- Condition-based browser assertions must wait for the target page rows rather than sampling a prior aria-busy=false frame immediately after a click.
+- Numbered controls cover known/reachable cursors only. Fresh distant links and arbitrary unvisited jumps still need F5E backend coordination. No intermediate-page walks or fabricated totals.
+- Preserve F5A's production proxy localCache discrepancy for backend coordination. Browser request counts and local hits do not prove database billing/cache behavior.
+- Physical Safari and real-user performance remain unverified. Owner landing acceptance does not constitute comprehensive physical regression testing. The accepted manual-motion WCAG 2.2.2 limitation remains.
