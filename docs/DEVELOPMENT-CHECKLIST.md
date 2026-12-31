@@ -143,3 +143,15 @@ F4B final verification
 - [ ] F5E arbitrary-page/backend cache-generation coordination; live-data integration only with separate authorization. Physical Safari remains pending.
 
 - [x] Correct same-path Jobs navigation after additional hosted validation: active Jobs and footer Jobs synchronize URL/controls, Back restores prior filters/page and mobile Jobs selection closes its menu. Shared landing router untouched.
+
+### F5B · Compact Jobs search and mobile correction
+
+- [x] Verified origin/main 65680629ef22f97f3eb0471a1baf4b05bdc33cfb and successful rollback deployment FK7FXJJetghCCUnpfhgjj7ABQqxr; clean frontend/f5b-compact-search branch. Existing docs/f5b-hosted-verification checkpoint d9e7b47 retained.
+- [x] Remove Jobs-introduction Stack, container allocation and image rules. One combined search pill on desktop/mobile, precise location retained in Filters, Remote and Last 24h quick toggles synchronized with panel/chips/URL.
+- [x] All eight before/after layouts measured under identical controlled responses. 16px input and 44px controls retained; no horizontal overflow. First card moves up 210.78px at 390px and 137.78px at 320px. Card widths unchanged.
+- [x] Isolated existing API contract verifies title/company/city/skills, Bangalore/Bengaluru alias and existing Remote/24h filters. No backend implementation changes or live reads.
+- [x] Controlled reproduction identifies contradictory-zero and HTTP-200 blocked-payload display paths; reject blocked payloads and omit unreliable counts. Actual owner screenshot response remains unavailable, not diagnosed as an empty catalogue.
+- [x] 151 controlled Jobs regression assertions; eight exact landing geometry comparisons; three normal animation cycles with reduced-motion, offscreen/hidden-document suspension and route cleanup passed.
+- [x] 94 compact-specific browser assertions passed (27 intercepted Jobs requests), in addition to the 151 existing assertions. 75 focused tests across 16 files plus one isolated API-contract test passed; TypeScript, production frontend build, API build safety and Git diff checks passed on Node 24.22.3.
+- [ ] Remote implementation retention, merge and hosted verification. Release evidence will be recorded at docs/f5b-compact-hosted-verification after deployment.
+- [ ] Owner acceptance; physical Safari/live-data verification remain separate. Arbitrary unvisited page jumps remain F5E. Preserve owner-accepted WCAG 2.2.2 manual-control limitation; do not start F6.
