@@ -124,6 +124,10 @@
 ## Entry 26 — 2026-12-29 — R6B-PRECHECK Owner Confirmation: DDL Rollback vs. Independent Data Backups
 - **Lesson:** When a migration only replaces a function, adds a read-only RPC, and creates unused `NOLOGIN NOINHERIT` roles, **DDL rollback** is completely achievable on free-tier Postgres without paid PITR/backups by keeping the exact pre-migration `pg_get_functiondef` output and using `BEGIN; ... COMMIT;`. That does **not** substitute for an independent data backup — keep backup retention explicitly labeled `NOT VERIFIED` and track retention deadlines (`2027-02-01` auto-prune).
 
+## Entry 27 — 2026-12-31 — R6B-MIGRATE: Never Share Production DB Secrets Just to Run 3 SQL Files
+- **Lesson:** When a cloud workspace lacks direct DB tooling (`supabase` CLI / `psql` / plugin), delivering PGlite-verified, transaction-wrapped (`BEGIN;...COMMIT;`) SQL Editor blocks keeps database credentials off the VM and chat, avoids unnecessary installs, and preserves an exact audit trail while tracking `PROD` truthfully as not yet executed.
+
+
 
 
 

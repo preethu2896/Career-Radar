@@ -268,3 +268,12 @@ Must be completed **before `2027-02-01`** (auto-prune in `record_catalogue_usage
   8. **Cross-month fix:** Split `historicalEvidenceMonth = "2026-12"` from `currentBillingMonth = "2027-01"` (currently `validateRecoveryUsageEvidence` requires `HISTORICAL_PARTIAL_REQUEST_ID` inside `expectedMonth`).
   9. Confirm `TURSO_READ_BASELINE_MONTH = "2027-01"` / `TURSO_READ_BASELINE = 0` on fresh Jan 1 reset.
 
+### 6.10 Phase R6B-MIGRATE — Live Execution Handoff (`2026-12-31`)
+- **Owner approval:** GRANTED for `202612110001` -> `202612120001` -> `202612120002` ONLY.
+- **Execution status:** **NOT YET EXECUTED** — cloud VM has no `supabase` CLI, `psql`, Supabase plugin, or DB credentials (`NO_CLI_TOOLS`).
+- **Action taken:** Verified all 3 migrations wrapped individually in `BEGIN; ... COMMIT;` plus post-migration verification queries in disposable PGlite, then delivered exact copy-paste SQL Editor blocks + rollback SQL for owner execution on `fahvirvrmozvkanmuwnu`.
+- **External branch note:** Production `main` has advanced to `65680629ef22f97f3eb0471a1baf4b05bdc33cfb` (parallel frontend work; untouched).
+- **Backup retention:** Remains **NOT VERIFIED** (owner-accepted risk; no paid backups/PITR purchased).
+- **Operational guardrails:** Kill switch ON, schedules OFF, zero Turso calls, zero deploys, additional cost `$0.00`.
+
+
