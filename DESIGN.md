@@ -31,3 +31,7 @@ Footer artwork uses 135% of its original box with unchanged aspect ratio and dec
 ### F4C · Performance under the approved design freeze
 
 Keep the approved layout, artwork, six canvases, static footer and animation paths intact. Optimize discovery and delivery of the same resources. Preserve reduced motion and visibility suspension. Keep the owner-accepted manual-pause limitation documented. Use repeatable lab results and distinguish them from real-user p75 data.
+
+### F5B · Jobs direction and review boundary
+
+The owner approved a compact functional Jobs direction: cream/forest identity; Instrument Serif page heading at 48px desktop/36px mobile; DM Sans section headings 22/20, titles 18/17, company names/filter labels/buttons 14, search inputs 16 and metadata 13. Keep search and location visible. Use a desktop filter sidebar and a mobile draft-and-apply bottom sheet with 44px controls. Cards have one internal View role action and only supplied metadata. Reuse static original Stack, Mark and Glide for the introduction, no-match and end states. Preserve the actual shared header/footer. Remove Job alerts from the proposal. Numbered pagination replaces the audit's initial Show more recommendation, subject to safe cursor availability; never invent totals or fetch intermediate pages for distant jumps. F5B is an isolated structural review; final layout approval and production implementation remain pending. See docs/F5B-JOBS-DESIGN-REVIEW.md.

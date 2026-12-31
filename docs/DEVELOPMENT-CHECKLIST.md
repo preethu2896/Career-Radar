@@ -152,3 +152,14 @@ Final F4C production results
 - [x] Document UI sizing, hidden mobile search, desktop suggestion limits, salary DTO omission, tag truncation, alerts copy, cursor/history gaps and proxy-cache documentation discrepancy.
 - [ ] Populated cards, real counts, successful pagination and signed-in unlocks remain unverified without authorized catalogue/account evidence.
 - [ ] Await owner design references and layout approval before F5B. No application code changed, no merge or deployment.
+
+### F5B · Jobs isolated design review
+
+- [x] Preserve F5A audit and push non-production checkpoint `docs/f5a-jobs-audit` / `3a35b42fa3fcca865938bd9dac93a6cd735eaebf`; main not merged.
+- [x] Record F4C/landing owner visual acceptance; design remains frozen. Physical Safari status and manual-motion limitation remain separate.
+- [x] Create isolated review using original fonts/assets/shared header and footer, structural placeholder cards and supported filters only.
+- [x] Prepare all eight requested full-page sizes plus desktop/mobile autocomplete, active filters, sheet, loading, no-match, error/retry, pagination and end states.
+- [x] Document 24-job cursor pagination, known-page navigation and backend dependency for arbitrary unvisited jumps; no live requests or backend changes.
+- [ ] Owner final F5B visual approval.
+- [ ] Implement production Jobs redesign only after approval; no main merge/deploy in this review milestone.
+- [x] Isolated Vite build and 125 browser checks passed; 64 screenshots retained. No horizontal overflow at eight sizes; guarded primary sweep observed zero API/external requests, JS errors or failed responses. Production application source unchanged.
