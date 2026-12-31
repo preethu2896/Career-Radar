@@ -1205,3 +1205,12 @@
     width: 100%;
   }
 }
+
+/* Owner-approved two-line mobile heading; desktop stays inline. */
+@media (max-width: 600px) {
+  .jobs-page .jobs-intro h1 > span,
+  .jobs-page .jobs-intro h1 > em {
+    display: block;
+    white-space: nowrap;
+  }
+}

@@ -155,3 +155,13 @@ F4B final verification
 - [x] 94 compact-specific browser assertions passed (27 intercepted Jobs requests), in addition to the 151 existing assertions. 75 focused tests across 16 files plus one isolated API-contract test passed; TypeScript, production frontend build, API build safety and Git diff checks passed on Node 24.22.3.
 - [ ] Remote implementation retention, merge and hosted verification. Release evidence will be recorded at docs/f5b-compact-hosted-verification after deployment.
 - [ ] Owner acceptance; physical Safari/live-data verification remain separate. Arbitrary unvisited page jumps remain F5E. Preserve owner-accepted WCAG 2.2.2 manual-control limitation; do not start F6.
+
+### F5B · Final mobile heading / posted-only date correction
+
+- [x] Clean frontend/f5b-heading-posted-date from verified origin/main 34e036e07920e670269c2c7a789a0f4c216b33fd. Rollback deployment G9eWJjHieuYM5CyrQTfqbRe45UeW verified successful.
+- [x] Mobile heading exactly two lines, desktop inline preserved; 36px/48px typography retained. All eight controlled viewports passed heading geometry and overflow checks.
+- [x] Relative published_at only; no Checked labels. Missing/invalid/future dates omitted; internal checked values unchanged. Controlled today/2-hour/3-day and missing-date records verified.
+- [x] 78 focused tests across 17 files, TypeScript, production frontend build and existing API bundle safety passed. Tests updated only for the owner-revised heading markup and checked-label removal.
+- [x] Complete Jobs browser regression: 151 assertions passed, 39 intercepted Jobs requests; no live catalogue access.
+- [ ] Remote checkpoint, safe merge, automatic deployment and hosted verification.
+- [ ] Owner visual acceptance and physical Safari verification remain pending. No live catalogue/database reads; no F6 or backend work.

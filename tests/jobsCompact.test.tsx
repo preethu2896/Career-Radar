@@ -82,7 +82,7 @@ it("renders one compact search control and no introductory Stack or location fie
   expect(html).not.toMatch(/mStack\.webp|id="jobs-location"/);
   expect(html).toContain("Last 24h");
   expect(html).toContain('aria-pressed="false"');
-  expect(html).toContain("Your next move <em>is on the radar.</em>");
+  expect(html).toContain("<span>Your next move</span> <em>is on the radar.</em>");
   vi.unstubAllGlobals();
 });
 it("keeps the shared autocomplete submit presentation unchanged by default", () => {
