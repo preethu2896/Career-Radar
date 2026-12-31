@@ -163,5 +163,6 @@ F4B final verification
 - [x] Relative published_at only; no Checked labels. Missing/invalid/future dates omitted; internal checked values unchanged. Controlled today/2-hour/3-day and missing-date records verified.
 - [x] 78 focused tests across 17 files, TypeScript, production frontend build and existing API bundle safety passed. Tests updated only for the owner-revised heading markup and checked-label removal.
 - [x] Complete Jobs browser regression: 151 assertions passed, 39 intercepted Jobs requests; no live catalogue access.
-- [ ] Remote checkpoint, safe merge, automatic deployment and hosted verification.
+- [x] Remote feature 4148b2c987dd1b7624b5afba903aefd7435917e2 verified; frontend-only merge 00abb2396f17b19d3b13bf81070bdef40752b840 retained on origin/main. Automatic Vercel EAi6CLk7scs8hXQ3nTkDLX2s9JJD succeeded.
+- [x] Actual hosted heading/date checks passed all eight requested viewports; 151 hosted Jobs regression assertions passed with 39 intercepted Jobs requests. No unexpected JavaScript/asset HTTP failures in the eight-size correction sweep. Screenshots and logs retained outside application assets at /jobs-final-corrections/.
 - [ ] Owner visual acceptance and physical Safari verification remain pending. No live catalogue/database reads; no F6 or backend work.
