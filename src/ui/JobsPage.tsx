@@ -22,7 +22,14 @@ import {
   jobsPageCache,
   pageWindow,
   readJobsLocation,
+  toggleJobsQuickFilter,
+  reliableJobsTotal,
+  usableJobsResponse,
 } from "../services/jobsPageState.js";
+import {
+  CITY_SUGGESTIONS,
+  locationSuggestions,
+} from "../services/directoryPolicy.js";
 import { ROLE_TITLES } from "../services/careerCatalog.js";
 import { loadCompanySearchNames } from "../services/searchCatalog.js";
 import { jobPath } from "../services/jobUrls.js";
@@ -51,8 +58,12 @@ export function JobsPage() {
     [compact, setCompact] = useState(
       () => matchMedia("(max-width:600px)").matches,
     ),
-    [companies, setCompanies] = useState<string[]>([]);
+    [companies, setCompanies] = useState<string[]>([]),
+    [narrow, setNarrow] = useState(
+      () => matchMedia("(max-width:900px)").matches,
+    );
   const refreshFirst = useRef(false);
+  const responseIdentity = useRef("");
   const dialog = useRef<HTMLDialogElement>(null),
     opener = useRef<HTMLButtonElement>(null),
     restoring = useRef(false),
@@ -63,6 +74,15 @@ export function JobsPage() {
   useEffect(() => {
     const media = matchMedia("(max-width:600px)");
     const sync = () => setCompact(media.matches);
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
+  useEffect(() => {
+    const media = matchMedia("(max-width:900px)");
+    const sync = () => {
+      setNarrow(media.matches);
+      if (!media.matches) setOpen(false);
+    };
     media.addEventListener("change", sync);
     return () => media.removeEventListener("change", sync);
   }, []);
@@ -144,7 +164,7 @@ export function JobsPage() {
           setLoading(false);
           return;
         }
-        const refresh = refreshFirst.current && page === 1;
+        const refresh = (refreshFirst.current && page === 1) || revision > 0;
         const cached =
           revision === 0 && !refresh ? jobsPageCache.get(key, page) : null;
         const request = cached
@@ -155,8 +175,13 @@ export function JobsPage() {
         request
           .then((value) => {
             if (!active) return;
+            if (!usableJobsResponse(value)) {
+              refreshFirst.current = true;
+              throw Error("CATALOGUE_UNAVAILABLE");
+            }
             if (!cached) jobsPageCache.put(key, page, value);
             if (refresh) refreshFirst.current = false;
+            responseIdentity.current = key + ":" + page;
             setData(value);
             if (pendingScroll.current !== null) {
               const y = pendingScroll.current;
@@ -226,24 +251,40 @@ export function JobsPage() {
       });
   };
   const choices = useMemo(
-    () =>
-      [
+    () => [
+      ...[
         ...new Set([
-          ...(data?.rows ?? []).map((j) => j.company_name),
+          ...(data?.rows ?? []).map((job) => job.company_name),
           ...companies,
         ]),
-      ]
-        .map((value) => ({ value, kind: "Company" }))
-        .concat(
-          [
-            ...new Set([
-              ...(data?.rows ?? []).map((j) => j.title),
-              ...ROLE_TITLES,
-            ]),
-          ].map((value) => ({ value, kind: "Role" })),
-        ),
+      ].map((value) => ({ value, kind: "Company" })),
+      ...[
+        ...new Set([
+          ...(data?.rows ?? []).map((job) => job.title),
+          ...ROLE_TITLES,
+        ]),
+      ].map((value) => ({ value, kind: "Role" })),
+      ...locationSuggestions([
+        ...CITY_SUGGESTIONS,
+        ...(data?.rows ?? []).map((job) => job.location ?? ""),
+      ])
+        .filter((value) => value !== "Remote")
+        .map((value) => ({ value, kind: "Location" })),
+    ],
     [data, companies],
   );
+  const submitSearch = () => {
+    if (error) retry((n) => n + 1);
+  };
+  const showFilters = () => {
+    if (narrow) {
+      setDraft({ ...filters });
+      setOpen(true);
+    } else
+      document
+        .querySelector<HTMLInputElement>("#jobs-sidebar input")
+        ?.focus({ preventScroll: true });
+  };
   const apply = () => {
     commit({ ...draft });
     setOpen(false);
@@ -352,7 +393,12 @@ export function JobsPage() {
   };
   const pages = pageWindow(jobsPageCache.reachable(key), page, compact);
   const noResults =
-    !loading && !error && !unavailable && data?.rows.length === 0;
+    !loading &&
+    !error &&
+    !unavailable &&
+    data?.rows.length === 0 &&
+    data.total === 0 &&
+    !data.nextCursor;
   const ended =
     !loading &&
     !error &&
@@ -360,6 +406,13 @@ export function JobsPage() {
     data &&
     data.rows.length > 0 &&
     !data.nextCursor;
+  const resultTotal =
+    !loading &&
+    !error &&
+    !unavailable &&
+    responseIdentity.current === key + ":" + page
+      ? reliableJobsTotal(data)
+      : null;
   return (
     <div className="jobs-review jobs-page">
       <header className="jobs-intro">
@@ -372,61 +425,75 @@ export function JobsPage() {
             directly from the source.
           </p>
         </div>
-        <img
-          src="/hero/mStack.webp"
-          width={88}
-          height={88}
-          alt=""
-          aria-hidden="true"
-        />
       </header>
-      <form
-        className="search-row"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (error) retry((n) => n + 1);
-        }}
-      >
-        <div className="search-unit">
-          <label htmlFor="jobs-query">Search jobs</label>
-          <div className="input-line">
-            <Search size={19} aria-hidden="true" />
-            <SearchAutocomplete
-              id="jobs-query"
-              label="Search jobs"
-              maxLength={160}
-              value={filters.query}
-              onChange={(v) => change("query", v)}
-              choices={choices}
-              onFocus={loadSuggestions}
-              recentKey="careerradar.recent.jobs"
-              placeholder="Job title, company or keyword"
-              onEnter={() => {
-                if (error) retry((n) => n + 1);
-              }}
-            />
-          </div>
+      <div className="jobs-search-zone">
+        <form
+          className="search-row combined-search"
+          role="search"
+          aria-label="Search opportunities"
+          onSubmit={(event) => {
+            event.preventDefault();
+            submitSearch();
+          }}
+        >
+          <Search size={20} aria-hidden="true" />
+          <SearchAutocomplete
+            id="jobs-query"
+            label="Role, company or city"
+            placeholder="Role, company or city"
+            maxLength={160}
+            value={filters.query}
+            onChange={(value) => change("query", value)}
+            choices={choices}
+            onFocus={loadSuggestions}
+            recentKey="careerradar.recent.jobs"
+            onSearch={submitSearch}
+            showSubmitButton={false}
+          />
+          <button
+            type="submit"
+            className="search-button"
+            aria-label="Search jobs"
+          >
+            <ArrowRight size={20} aria-hidden="true" />
+          </button>
+        </form>
+        <div className="jobs-quick-actions" aria-label="Quick job filters">
+          <button
+            ref={opener}
+            type="button"
+            className="open-filters"
+            aria-label="Filters"
+            aria-haspopup={narrow ? "dialog" : undefined}
+            aria-expanded={narrow ? open : undefined}
+            aria-controls={narrow ? "jobs-filter-dialog" : "jobs-sidebar"}
+            onClick={showFilters}
+          >
+            <SlidersHorizontal size={17} aria-hidden="true" />
+            Filters
+          </button>
+          <button
+            type="button"
+            aria-pressed={filters.workMode === "Remote"}
+            onClick={() => commit(toggleJobsQuickFilter(filters, "remote"))}
+          >
+            Remote
+          </button>
+          <button
+            type="button"
+            aria-pressed={filters.posted === "1"}
+            onClick={() => commit(toggleJobsQuickFilter(filters, "day"))}
+          >
+            Last 24h
+          </button>
         </div>
-        <div className="search-unit">
-          <label htmlFor="jobs-location">Location</label>
-          <div className="input-line">
-            <MapPin size={18} aria-hidden="true" />
-            <input
-              id="jobs-location"
-              value={filters.location}
-              maxLength={160}
-              onChange={(e) => change("location", e.target.value)}
-              placeholder="City, region or country"
-            />
-          </div>
-        </div>
-        <button type="submit" className="search-button">
-          <Search size={18} aria-hidden="true" />
-          Search jobs
-        </button>
-      </form>
+      </div>
       <div className="jobs-layout">
-        <aside className="review-sidebar" aria-label="Job filters">
+        <aside
+          id="jobs-sidebar"
+          className="review-sidebar"
+          aria-label="Job filters"
+        >
           <div className="filter-heading">
             <h2>Filters</h2>
             <button
@@ -460,29 +527,11 @@ export function JobsPage() {
                 aria-live="polite"
                 aria-atomic="true"
               >
-                {!loading &&
-                !error &&
-                !unavailable &&
-                !data?.searchNotice &&
-                Number.isSafeInteger(data?.total) &&
-                data!.total >= 0
-                  ? `${data!.total.toLocaleString()} ${data!.total === 1 ? "opportunity" : "opportunities"}`
+                {resultTotal !== null
+                  ? `${resultTotal.toLocaleString()} ${resultTotal === 1 ? "opportunity" : "opportunities"}`
                   : "\u00a0"}
               </p>
             </div>
-            <button
-              ref={opener}
-              className="open-filters"
-              aria-haspopup="dialog"
-              aria-expanded={open}
-              onClick={() => {
-                setDraft({ ...filters });
-                setOpen(true);
-              }}
-            >
-              <SlidersHorizontal size={17} />
-              Filters
-            </button>
             <label className="sort-control">
               <span>Sort by</span>
               <select
@@ -565,6 +614,15 @@ export function JobsPage() {
                 <ArrowRight size={16} />
               </button>
             </div>
+          ) : data?.rows.length === 0 ? (
+            <div className="result-state">
+              <h3>No roles on this page.</h3>
+              <p>Try another page or adjust your search.</p>
+              <button onClick={() => (page > 1 ? go(1) : retry((n) => n + 1))}>
+                {page > 1 ? "Return to first page" : "Try again"}
+                <ArrowRight size={16} />
+              </button>
+            </div>
           ) : (
             <div className="card-stack">
               {data?.rows.map((job) => (
@@ -643,6 +701,7 @@ export function JobsPage() {
       </div>
       <dialog
         ref={dialog}
+        id="jobs-filter-dialog"
         className="filter-sheet"
         aria-labelledby="jobs-filter-heading"
         onCancel={(e) => {

@@ -345,3 +345,16 @@ it("does not match Indianapolis when filtering the country India", async () => {
   expect((await f.read("action=jobs&location=India")).total).toBe(0);
   expect((await f.read("action=jobs&location=Indianapolis")).total).toBe(1);
 });
+
+it("supports the existing combined title, company, city and skill query contract", async () => {
+ const f=await fixture(6);
+ for(const query of ['engineer','Test employer','Bangalore','Bengaluru','Python','C++','Python Bangalore']){
+  const page=await f.read('action=jobs&query='+encodeURIComponent(query));
+  expect(page.total,query).toBeGreaterThan(0);
+  expect(page.rows.every((row:any)=>row.application_url===null)).toBe(true);
+ }
+ const alias=await f.read('action=jobs&query=Bangalore'), canonical=await f.read('action=jobs&query=Bengaluru');
+ expect(alias.total).toBe(canonical.total);
+ const quick=await f.read('action=jobs&workMode=Remote&posted=1');
+ expect(quick.total).toBe(3);expect(quick.rows.every((row:any)=>row.work_mode==='Remote')).toBe(true);
+});

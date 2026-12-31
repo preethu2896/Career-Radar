@@ -120,3 +120,47 @@ export function jobsLinkLocation(href: string, origin: string) {
     return null;
   }
 }
+
+export function toggleJobsQuickFilter(
+  filters: JobFilters,
+  filter: "remote" | "day",
+): JobFilters {
+  return filter === "remote"
+    ? { ...filters, workMode: filters.workMode === "Remote" ? "" : "Remote" }
+    : { ...filters, posted: filters.posted === "1" ? "" : "1" };
+}
+/** Successful HTTP status alone does not confirm a usable catalogue response. */
+export function usableJobsResponse(value: unknown): value is PublicJobPage {
+  if (!value || typeof value !== "object") return false;
+  const page = value as Record<string, unknown>;
+  if (
+    page.code === "CATALOGUE_READS_BLOCKED" ||
+    page.error ||
+    page.success === false ||
+    page.available === false
+  )
+    return false;
+  return (
+    Array.isArray(page.rows) &&
+    page.rows.every(
+      (row) =>
+        row &&
+        typeof row === "object" &&
+        typeof row.id === "string" &&
+        typeof row.title === "string" &&
+        typeof row.company_name === "string",
+    )
+  );
+}
+/** Count is optional: never substitute a zero for missing/inconsistent evidence. */
+export function reliableJobsTotal(page: PublicJobPage | null): number | null {
+  if (!usableJobsResponse(page) || page.searchNotice || !page.rows.length)
+    return null;
+  const total = page.total;
+  return Number.isSafeInteger(total) &&
+    total > 0 &&
+    total >= page.rows.length &&
+    (!page.nextCursor || total > page.rows.length)
+    ? total
+    : null;
+}
