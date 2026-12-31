@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
-  BriefcaseBusiness,
-  Building2,
-  UsersRound,
-  ChevronDown,
   UserRound,
+  ChevronDown,
+  Settings,
+  CreditCard,
+  Tag,
+  LogOut,
+  LogIn,
 } from "lucide-react";
 import {
   getAuthSnapshot,
@@ -87,6 +89,220 @@ export function useSiteAccount() {
   };
 }
 export type SiteAccount = ReturnType<typeof useSiteAccount>;
+/** Shared product navigation. The landing page owns a separate navbar. */
+export function ProductNavigation({
+  path,
+  account,
+  onSignOut,
+  busy = false,
+}: {
+  path: string;
+  account: SiteAccount;
+  onSignOut: () => void | Promise<void>;
+  busy?: boolean;
+}) {
+  const menu = useRef<HTMLDetailsElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  const panelId = "product-account-" + useId();
+  const close = (restore = false) => {
+    if (menu.current) menu.current.open = false;
+    setExpanded(false);
+    if (restore) menu.current?.querySelector("summary")?.focus();
+  };
+  useEffect(() => {
+    close();
+  }, [path]);
+  useEffect(() => {
+    const outside = (event: PointerEvent) => {
+      if (
+        menu.current?.open &&
+        event.target instanceof Node &&
+        !menu.current.contains(event.target)
+      )
+        close(true);
+    };
+    document.addEventListener("pointerdown", outside);
+    return () => document.removeEventListener("pointerdown", outside);
+  }, []);
+  const companies =
+    path.startsWith("/companies") ||
+    (path.startsWith("/jobs/") && path.split("/").length >= 5);
+  const jobs =
+    !companies &&
+    (path === "/jobs" || path === "/explore" || path.startsWith("/jobs/"));
+  const guest = !account.userId && !account.loading && !account.error;
+  const links = account.userId
+    ? ([
+        ["/profile", "Profile", UserRound],
+        ["/settings", "Settings", Settings],
+        ["/settings#settings-subscription", "Subscription", CreditCard],
+        ["/pricing", "Pricing", Tag],
+      ] as const)
+    : guest
+      ? ([
+          ["/login", "Sign in", LogIn],
+          ["/pricing", "Pricing", Tag],
+        ] as const)
+      : ([["/pricing", "Pricing", Tag]] as const);
+  return (
+    <header
+      className="sf-header cr-site-navbar product-navbar jobs-product-navbar"
+      onClick={(event) => {
+        if (event.target instanceof Element && event.target.closest("a"))
+          close();
+      }}
+    >
+      <a
+        className="auth-logo"
+        href="/jobs"
+        aria-label="CareerRadar — jobs, back to top"
+        onClick={(event) => {
+          if (
+            event.button !== 0 ||
+            event.metaKey ||
+            event.ctrlKey ||
+            event.shiftKey ||
+            event.altKey
+          )
+            return;
+          if (window.location.pathname === "/jobs") {
+            event.preventDefault();
+            event.stopPropagation();
+            close();
+            window.scrollTo({
+              top: 0,
+              behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
+                .matches
+                ? "instant"
+                : "smooth",
+            });
+          }
+        }}
+      >
+        <img
+          className="cr-navbar-mark"
+          src="/hero/logo.png"
+          width={28}
+          height={28}
+          alt=""
+          aria-hidden="true"
+          decoding="async"
+        />
+        <span className="cr-navbar-wordmark">
+          career<span>radar</span>
+        </span>
+      </a>
+      <nav className="cr-market-tabs" aria-label="Explore CareerRadar">
+        <a href="/jobs" aria-current={jobs ? "page" : undefined}>
+          Jobs
+        </a>
+        <a href="/companies" aria-current={companies ? "page" : undefined}>
+          Companies
+        </a>
+      </nav>
+      <details
+        ref={menu}
+        className="product-account"
+        onToggle={(event) => setExpanded(event.currentTarget.open)}
+        onBlur={(event) => {
+          if (
+            event.relatedTarget instanceof Node &&
+            !event.currentTarget.contains(event.relatedTarget)
+          )
+            close();
+        }}
+        onKeyDown={(event) => {
+          const items = [
+            ...event.currentTarget.querySelectorAll<
+              HTMLAnchorElement | HTMLButtonElement
+            >(
+              ".product-account-panel a,.product-account-panel button:not(:disabled)",
+            ),
+          ];
+          if (event.key === "Escape") {
+            event.preventDefault();
+            close(true);
+            return;
+          }
+          if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key))
+            return;
+          const summary = event.currentTarget.querySelector("summary");
+          if (event.target === summary && ["Home", "End"].includes(event.key))
+            return;
+          event.preventDefault();
+          event.currentTarget.open = true;
+          setExpanded(true);
+          const index = items.indexOf(
+            document.activeElement as HTMLAnchorElement,
+          );
+          const next =
+            event.key === "Home"
+              ? 0
+              : event.key === "End"
+                ? items.length - 1
+                : index < 0
+                  ? event.key === "ArrowUp"
+                    ? items.length - 1
+                    : 0
+                  : (index +
+                      (event.key === "ArrowUp" ? -1 : 1) +
+                      items.length) %
+                    items.length;
+          items[next]?.focus();
+        }}
+      >
+        <summary
+          aria-label={
+            account.userId
+              ? "Profile menu"
+              : guest
+                ? "Sign in and pricing"
+                : "Account options"
+          }
+          aria-expanded={expanded}
+          aria-controls={panelId}
+        >
+          <UserRound size={18} aria-hidden="true" />
+          <span>
+            {account.userId ? "Profile" : guest ? "Sign in" : "Account"}
+          </span>
+          <ChevronDown
+            className="product-account-chevron"
+            size={14}
+            aria-hidden="true"
+          />
+        </summary>
+        <div
+          id={panelId}
+          className="product-account-panel"
+          aria-label="Account destinations"
+        >
+          {account.loading && !account.userId ? (
+            <p role="status">Checking account…</p>
+          ) : null}
+          {account.error && !account.userId ? (
+            <>
+              <p role="alert">Account unavailable.</p>
+              <button onClick={account.retry}>Retry account</button>
+            </>
+          ) : null}
+          {links.map(([href, label, Icon]) => (
+            <a href={href} key={href}>
+              <Icon size={16} aria-hidden="true" />
+              {label}
+            </a>
+          ))}
+          {account.userId ? (
+            <button disabled={busy} onClick={() => void onSignOut()}>
+              <LogOut size={16} aria-hidden="true" />
+              {busy ? "Signing out…" : "Sign out"}
+            </button>
+          ) : null}
+        </div>
+      </details>
+    </header>
+  );
+}
 export function SiteHeader({
   navigate,
   path,
@@ -95,15 +311,11 @@ export function SiteHeader({
   path: string;
 }) {
   const account = useSiteAccount();
-  const menu = useRef<HTMLDetailsElement>(null);
-  const jobsMenu = useRef<HTMLDetailsElement>(null);
-  useEffect(() => {
-    if (menu.current) menu.current.open = false;
-  }, [path]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const logout = async () => {
     setBusy(true);
+    setError("");
     try {
       await signOut();
       navigate("/");
@@ -113,173 +325,14 @@ export function SiteHeader({
       setBusy(false);
     }
   };
-  const jobsPage = path === "/jobs";
   return (
     <>
-      <header
-        className={
-          "sf-header cr-site-navbar" + (jobsPage ? " jobs-product-navbar" : "")
-        }
-      >
-        <a
-          className="auth-logo"
-          href="/jobs"
-          aria-label="CareerRadar — jobs, back to top"
-          onClick={(event) => {
-            if (
-              event.button !== 0 ||
-              event.metaKey ||
-              event.ctrlKey ||
-              event.shiftKey ||
-              event.altKey
-            )
-              return;
-            if (window.location.pathname === "/jobs") {
-              event.preventDefault();
-              event.stopPropagation();
-              window.scrollTo({
-                top: 0,
-                behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
-                  .matches
-                  ? "instant"
-                  : "smooth",
-              });
-            }
-          }}
-        >
-          <img
-            className="cr-navbar-mark"
-            src="/hero/logo.png"
-            width={28}
-            height={28}
-            alt=""
-            aria-hidden="true"
-            decoding="async"
-          />
-          <span className="cr-navbar-wordmark">
-            career<span>radar</span>
-          </span>
-        </a>
-        {jobsPage ? <span className="jobs-mobile-active">Jobs</span> : null}
-        <nav className="cr-market-tabs" aria-label="Explore CareerRadar">
-          <a
-            href="/jobs"
-            aria-current={
-              path === "/jobs" ||
-              path === "/explore" ||
-              (path.startsWith("/jobs/") && path.split("/").length < 5)
-                ? "page"
-                : undefined
-            }
-          >
-            <BriefcaseBusiness size={15} aria-hidden="true" />
-            <span>Jobs</span>
-          </a>
-          <a
-            href="/companies"
-            aria-current={
-              path.startsWith("/companies") ||
-              (path.startsWith("/jobs/") && path.split("/").length >= 5)
-                ? "page"
-                : undefined
-            }
-          >
-            <Building2 size={15} aria-hidden="true" />
-            <span>Companies</span>
-          </a>
-          {!jobsPage ? (
-            <a
-              href="/refer"
-              aria-current={path === "/refer" ? "page" : undefined}
-              title="Referrals · Coming soon"
-            >
-              <UsersRound size={15} aria-hidden="true" />
-              <span>Refer</span>
-            </a>
-          ) : (
-            <a href="/pricing">Pricing</a>
-          )}
-        </nav>
-        {jobsPage ? (
-          <details
-            ref={jobsMenu}
-            className="jobs-product-menu"
-            onKeyDown={(event) => {
-              if (event.key === "Escape") {
-                event.preventDefault();
-                event.currentTarget.open = false;
-                event.currentTarget.querySelector("summary")?.focus();
-              }
-            }}
-          >
-            <summary>Menu</summary>
-            <nav aria-label="Jobs navigation">
-              <a
-                href="/jobs"
-                aria-current="page"
-                onClick={() => {
-                  if (jobsMenu.current) jobsMenu.current.open = false;
-                }}
-              >
-                Jobs
-              </a>
-              <a href="/companies">Companies</a>
-              <a href="/pricing">Pricing</a>
-            </nav>
-          </details>
-        ) : null}
-        <div className="sf-account">
-          {!jobsPage ? (
-            <a
-              href="/pricing"
-              aria-current={path === "/pricing" ? "page" : undefined}
-            >
-              Pricing
-            </a>
-          ) : null}
-          {account.userId ? (
-            <details ref={menu} className="sf-account-menu">
-              <summary aria-label="Profile menu">
-                <UserRound
-                  className="sf-mobile-account-icon"
-                  size={18}
-                  aria-hidden="true"
-                />
-                <span>Profile</span>
-                <ChevronDown className="sf-account-chevron" size={14} />
-              </summary>
-              <div>
-                <a href="/profile">Profile</a>
-
-                <a href="/settings">Settings</a>
-                <a href="/settings#settings-subscription">Subscription</a>
-                <button disabled={busy} onClick={() => void logout()}>
-                  {busy ? "Signing out…" : "Sign out"}
-                </button>
-              </div>
-            </details>
-          ) : account.loading ? (
-            <span
-              className="cr-account-pending"
-              role="status"
-              aria-label="Loading account"
-            />
-          ) : account.error ? (
-            <button className="cr-text-button" onClick={account.retry}>
-              Retry account
-            </button>
-          ) : (
-            <a className="auth-secondary" href="/login" aria-label="Sign in">
-              <UserRound
-                className="sf-mobile-account-icon"
-                size={18}
-                aria-hidden="true"
-              />
-              <span>Sign in</span>
-            </a>
-          )}
-        </div>
-      </header>
+      <ProductNavigation
+        path={path}
+        account={account}
+        onSignOut={logout}
+        busy={busy}
+      />
       {error ? (
         <p className="cr-error sf-header-error" role="alert">
           {error}
