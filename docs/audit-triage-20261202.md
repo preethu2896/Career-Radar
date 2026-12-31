@@ -54,3 +54,8 @@ Chrome's saved-login suggestions are browser-managed credentials, not a website 
    support contact and checkout prerequisites. Contacts remain private, saves/tracker retired.
 5. Add crawlable public pages and acquisition measurement after source freshness and
    the browse-to-employer workflow are dependable.
+
+
+## F4C engineering follow-up
+
+Removing a redundant font import made text ready during the initial route fade. This exposed a late text LCP candidate when the headline word rotated. Start the initial homepage visibly and retain route transitions only for subsequent navigation. The video now uses its approved poster and starts without waiting for font/mascot decode plus a 3300ms timer. Keep the source videos, textures and canvas density unchanged. LCP candidate traces and repeatable lab runs are needed to distinguish asset discovery, ancestor opacity and server response latency. Known issues remain physical Safari acceptance, real-user p75 and occasional slow HTML responses.
