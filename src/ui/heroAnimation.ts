@@ -18,6 +18,8 @@ const video=document.createElement('video')
 video.muted=video.defaultMuted=video.loop=video.playsInline=true
 video.setAttribute('aria-hidden','true')
 video.preload='none'
+// Reuse the approved still while the unchanged responsive film becomes playable.
+video.poster=mobile?'/hero/phone.webp':'/hero/field.webp'
 hero.prepend(video)
 let ready=false,failed=false
 function syncFilm(){
@@ -46,6 +48,8 @@ function refresh(){
  syncFilm()
  hero.classList.toggle('quiet',paused||!visible||document.hidden)
 }
+// Start independently of font decoding and the mascot texture queue.
+ready=true
 refresh()
 function act(a,key,delay=0){
  if(reduced||paused||time<3.11)return
@@ -266,7 +270,7 @@ Promise.all([...names,'book','tassel','rust','gingham','face'].map(load)).then((
  })
  hero.onpointermove=e=>{if(!fine.matches||e.pointerType!=='mouse'||reduced||paused)return;mouse={x:e.clientX,y:e.clientY+scrollY,t:time}}
  hero.onpointerleave=()=>mouse=null
- document.fonts.ready.then(()=>{later(()=>{ready=true;syncFilm()},3300)})
+
  observe(ResizeObserver,resize,scene)
  observe(ResizeObserver,resize,perch.closest('.company-signals'))
  observe(IntersectionObserver,([e])=>{groupVisible=e.isIntersecting;prev=0;wake()},perch)

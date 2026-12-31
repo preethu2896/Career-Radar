@@ -27,3 +27,7 @@ Show standard dollar prices without region labels or a currency selector. Let us
 End the landing page directly after Pricing. Use the navigation brand at top left with the opportunity tagline. Arrange Explore, Company, Resources and Legal beside it, switching to two columns on phones. Keep links at least 44px tall. Reuse the lowercase wordmark with a downward fade and three tiny static textile mascots. No new animation, extra promotions or unfinished links. The owner removed manual pause controls and accepted the potential WCAG 2.2.2 limitation.
 
 Footer artwork uses 135% of its original box with unchanged aspect ratio and decorative region. The owner explicitly removed manual motion controls, accepting the potential WCAG 2.2.2 limitation. Preserve automatic reduced motion, visibility suspension and scheduling.
+
+### F4C · Performance under the approved design freeze
+
+Keep the approved layout, artwork, six canvases, static footer and animation paths intact. Optimize discovery and delivery of the same resources. Preserve reduced motion and visibility suspension. Keep the owner-accepted manual-pause limitation documented. Use repeatable lab results and distinguish them from real-user p75 data.

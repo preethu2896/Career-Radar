@@ -115,3 +115,13 @@ F4B final verification
 - Footer artwork is 135% of original, with Glide clearance up to 7px on narrow screens.
 - Seventeen focused tests, TypeScript, production build and build safety checks passed. Browser group regression passed, including gaze, offscreen suspension, reduced motion and route cleanup.
 - Original footer and wordmark dimensions verified against saved production measurements on homepage and /pricing. Production evidence pending release.
+
+### F4C · Landing performance
+
+- [x] Verify main 0847b10bc868174b22d14db058d03657d0a8a5fe and Vercel success 12su7UNZi2vZVZjMe4WdHhtG4kC5 before changes.
+- [x] Five sequential cold production runs per primary configuration, Chromium without CPU throttling, 10 Mbps download, 2 Mbps upload, 80ms latency, 15 seconds per run. Mobile 390×844 DPR3 and desktop 1440×900 DPR1. No concurrent benchmark runs or recordings.
+- [x] Trace and LCP candidates locate a font/mascot dependency followed by a 3300ms timer before video request. The mobile video sometimes replaces the poster as LCP at 5–8 seconds. Remove that delay, reuse the approved still as video poster, preload the responsive still and three local fonts, and remove the redundant Google font import. Authentication is unchanged.
+- [x] 21 focused tests, TypeScript, production build and build safety checks passed. Eight old/new geometry comparisons matched within 0.1px. Both DPR2 and DPR3 mobile configurations checked. Native menu, FAQ and pricing checks passed.
+- [x] Mascot group browser regression passed. Three repeated route cycles verified active/offscreen groups, simulated hidden-document suspension, reduced motion and canvas cleanup. Exactly six landing mascot canvases remain.
+- [ ] Final hosted performance measurements and evidence.
+- [ ] Owner acceptance and physical iPhone Safari testing. WebKit is unavailable locally.
