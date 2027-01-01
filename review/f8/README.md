@@ -1,0 +1,7 @@
+# F8 isolated company-profile review
+
+Audit/design only, no production route imports this entry. Reuses existing product navbar, account presentation, footer, logo utilities, posted-date helper, fonts and assets. All employer/role text and counts are controlled structural fixtures, not real records. Existing local Atlan logo is a placement sample only. Career URLs are entirely absent; paid action deliberately disabled. Account state only changes review presentation, never real auth. Scoped search, expiry/unavailable state copy and reachable-page presentation are proposals; read the audit for current API limitations.
+
+Use existing installed dependencies: `tsc --noEmit -p review/f8/tsconfig.json`, `vite build --config review/f8/vite.config.ts`. Build output lives outside the application at `/workspace/shared/F0/f8-company-profile/interactive/`, served by the existing managed port-3000 static preview. Run `python review/f8/verify.py` for controlled browser checks and `python review/f8/audit.py` for intercepted current-production UI audit. Both block live catalogue/auth access. Run `python review/f8/gallery.py` after captures. No dependencies or credentials included.
+
+Private Cloud preview is for the environment owner and persists with this environment's managed static server; it is not a public production deployment. All output screenshots/logs are outside production and Git, while source and audit are checkpointed.

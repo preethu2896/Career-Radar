@@ -1,0 +1,711 @@
+@font-face {
+  font-family: "DM Sans";
+  src: url("/hero/1.woff");
+  font-display: swap;
+  font-weight: 400;
+}
+@font-face {
+  font-family: "DM Sans";
+  src: url("/hero/2.woff");
+  font-display: swap;
+  font-weight: 500 900;
+}
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("/hero/5.woff");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("/hero/4.woff");
+  font-display: swap;
+  font-style: italic;
+}
+:root {
+  --deep: #15372f;
+  --paper: #f4f1e8;
+  --surface: #faf9f4;
+  --olive: #50682c;
+  --lime: #c8f269;
+  --coral: #cd5634;
+  --line: #15372f26;
+  --muted: #58665f;
+  font:
+    400 15px/1.6 "DM Sans",
+    sans-serif;
+  color: var(--deep);
+  background: var(--paper);
+  font-synthesis: none;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button,
+a,
+summary {
+  touch-action: manipulation;
+}
+button,
+summary,
+select {
+  cursor: pointer;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+button,
+a,
+summary {
+  min-height: 44px;
+}
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--coral);
+  outline-offset: 3px;
+}
+.review-tools {
+  font-size: 11px;
+  background: var(--surface);
+  border-bottom: 1px dashed var(--line);
+}
+.review-tools > summary {
+  padding: 7px max(16px, calc((100vw - 1120px) / 2));
+  min-height: 32px;
+}
+.review-tools > div {
+  padding: 12px max(16px, calc((100vw - 1120px) / 2));
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.review-tools select,
+.review-tools button {
+  font-size: 12px;
+  min-height: 32px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 5px;
+  background: transparent;
+}
+.review-tools p {
+  width: 100%;
+  max-width: 850px;
+  font-size: 11px;
+}
+.review-tools a {
+  text-decoration: underline;
+}
+.profile-review {
+  max-width: 1120px;
+  width: 90%;
+  margin: 24px auto 64px;
+}
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  margin: 0 0 20px;
+}
+.company-identity {
+  padding: 0 0 20px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 28px;
+}
+.identity-name {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+}
+.identity-name > div {
+  min-width: 0;
+}
+.identity-logo {
+  flex: 0 0 64px;
+  width: 64px;
+  height: 64px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+  color: var(--olive);
+}
+.identity-logo img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+.company-identity h1 {
+  font:
+    400 48px/1.08 "Instrument Serif",
+    serif;
+  letter-spacing: -0.018em;
+  margin: 0 0 10px;
+  overflow-wrap: anywhere;
+}
+.identity-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.identity-meta a {
+  display: inline-flex;
+  align-items: center;
+  color: var(--olive);
+  min-height: 24px;
+}
+.company-identity nav {
+  display: flex;
+  gap: 24px;
+  margin-top: 16px;
+}
+.company-identity nav a {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 14px;
+}
+.company-identity nav a:last-child {
+  color: var(--olive);
+}
+.profile-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 312px;
+  gap: 30px 56px;
+  align-items: start;
+}
+.profile-main {
+  display: contents;
+}
+.overview,
+.open-roles,
+.related {
+  grid-column: 1;
+  min-width: 0;
+}
+.profile-aside {
+  grid-column: 2;
+  grid-row: 1/4;
+  min-width: 0;
+}
+.overview h2,
+.roles-heading h2,
+.related h2 {
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  margin: 0 0 14px;
+}
+.source-prose {
+  max-width: 70ch;
+  color: var(--muted);
+}
+.source-prose p {
+  font-size: 15px;
+  line-height: 1.75;
+  margin: 0 0 16px;
+}
+.text-action {
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  padding: 7px 0;
+  color: var(--olive);
+  font-size: 14px;
+}
+.career-card {
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.card-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--olive);
+  margin-bottom: 18px;
+}
+.career-card h2 {
+  font-size: 22px;
+  line-height: 1.25;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  margin: 0 0 16px;
+}
+.career-card p {
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--muted);
+  margin: 0 0 22px;
+}
+.primary {
+  background: var(--deep);
+  color: var(--surface);
+  border: 0;
+  border-radius: 26px;
+  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 48px;
+  width: 100%;
+  font-size: 14px;
+  font-weight: 500;
+}
+.career-card small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 12px;
+}
+.company-details {
+  border-top: 1px solid var(--line);
+  margin: 24px 0 0;
+  padding: 20px 0;
+}
+.company-details h2 {
+  font-size: 16px;
+  font-weight: 500;
+  margin: 0 0 16px;
+}
+.company-details dl {
+  font-size: 13px;
+  margin: 0 0 12px;
+}
+.company-details dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.company-details dt {
+  color: var(--muted);
+}
+.company-details dd {
+  margin: 0;
+  text-align: right;
+}
+.company-details a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+.company-details small {
+  font-size: 11px;
+  color: var(--muted);
+  display: block;
+}
+.roles-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.roles-heading h2 {
+  margin: 0;
+}
+.roles-heading > span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.role-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 5px 5px 16px;
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  background: var(--surface);
+  height: 56px;
+}
+.role-search input {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+  border: 0;
+  background: transparent;
+  min-height: 44px;
+  outline-offset: 0;
+}
+.role-search button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  flex: 0 0 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--deep);
+  color: var(--surface);
+}
+.role-controls {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 12px 0 18px;
+}
+.role-controls label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.role-controls select {
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: transparent;
+  font-size: 14px;
+  padding: 8px 10px;
+  max-width: 170px;
+}
+.role-list {
+  display: grid;
+  gap: 12px;
+}
+.role-card {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  padding: 20px;
+}
+.role-card-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.role-card-top > div {
+  min-width: 0;
+}
+.role-card .cr-company-logo {
+  display: grid;
+  place-items: center;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  font-size: 18px;
+  color: var(--olive);
+}
+.role-card h3 {
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.4;
+  margin: 0 0 4px;
+  overflow-wrap: anywhere;
+}
+.role-card-top p {
+  font-size: 14px;
+  margin: 0;
+  color: var(--muted);
+}
+.role-metadata {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 16px;
+}
+.role-metadata span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.role-card footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+  padding-top: 9px;
+  margin-top: 16px;
+  font-size: 13px;
+  color: var(--olive);
+}
+.role-card footer a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  color: var(--deep);
+  font-size: 14px;
+  font-weight: 500;
+}
+.pagination {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+}
+.pagination button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: transparent;
+  padding: 9px;
+  font-size: 14px;
+  min-width: 44px;
+}
+.pagination button[aria-current="page"] {
+  background: var(--deep);
+  color: var(--surface);
+}
+.state {
+  border-block: 1px solid var(--line);
+  padding: 30px 16px;
+  text-align: center;
+}
+.state h1 {
+  font:
+    400 40px/1.12 "Instrument Serif",
+    serif;
+}
+.state h3 {
+  font:
+    400 28px/1.2 "Instrument Serif",
+    serif;
+  margin: 10px 0;
+}
+.state p {
+  color: var(--muted);
+  font-size: 14px;
+}
+.state button {
+  padding: 10px 18px;
+  background: var(--deep);
+  color: var(--surface);
+  border: 0;
+  border-radius: 24px;
+  font-size: 14px;
+}
+.related {
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}
+.related p {
+  font-size: 13px;
+  color: var(--muted);
+}
+.related a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.review-notice {
+  font-size: 12px;
+  color: var(--muted);
+  border-left: 2px solid var(--olive);
+  padding: 12px;
+}
+.profile-loading {
+  min-height: 600px;
+}
+.profile-loading span {
+  display: block;
+  background: #15372f0c;
+  border-radius: 10px;
+  height: 80px;
+  margin: 20px 0;
+}
+.profile-loading span:nth-child(2) {
+  width: 70%;
+  height: 160px;
+}
+.profile-loading span:nth-child(3) {
+  height: 180px;
+}
+.visually-hidden {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+@media (max-width: 900px) {
+  .profile-columns {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .profile-main {
+    display: contents;
+  }
+  .overview {
+    order: 0;
+    width: 100%;
+  }
+  .profile-aside {
+    order: 1;
+    width: 100%;
+  }
+  .open-roles {
+    order: 2;
+    width: 100%;
+  }
+  .related {
+    order: 3;
+    width: 100%;
+  }
+  .company-details {
+    margin: 8px 0 0;
+    padding: 0;
+    border: 0;
+  }
+  .company-details h2,
+  .company-details dl,
+  .company-details small {
+    display: none;
+  }
+  .career-card {
+    padding: 20px;
+  }
+  .career-card h2 {
+    margin-bottom: 10px;
+  }
+  .career-card p {
+    margin-bottom: 14px;
+  }
+  .card-label {
+    margin-bottom: 12px;
+  }
+  .company-identity h1 {
+    font-size: 40px;
+  }
+}
+@media (max-width: 600px) {
+  .profile-review {
+    width: calc(100% - 32px);
+    margin: 16px auto 40px;
+  }
+  .back-link {
+    margin-bottom: 14px;
+  }
+  .company-identity {
+    margin-bottom: 22px;
+    padding-bottom: 14px;
+  }
+  .identity-name {
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .identity-logo {
+    flex-basis: 48px;
+    width: 48px;
+    height: 48px;
+    font-size: 23px;
+    border-radius: 11px;
+  }
+  .company-identity h1 {
+    font-size: 36px;
+    line-height: 1.1;
+    margin-bottom: 8px;
+  }
+  .identity-meta {
+    gap: 6px 12px;
+    font-size: 13px;
+  }
+  .company-identity nav {
+    margin-top: 12px;
+  }
+  .profile-columns {
+    gap: 22px;
+  }
+  .overview h2,
+  .roles-heading h2 {
+    font-size: 20px;
+  }
+  .source-prose p {
+    font-size: 14px;
+    line-height: 1.65;
+  }
+  .career-card h2 {
+    font-size: 20px;
+  }
+  .role-card {
+    padding: 16px;
+  }
+  .role-card h3 {
+    font-size: 17px;
+  }
+  .role-controls select {
+    font-size: 16px;
+    max-width: 175px;
+  }
+  .role-controls {
+    gap: 8px;
+  }
+  .role-controls label {
+    font-size: 12px;
+  }
+  .role-card footer {
+    flex-wrap: wrap;
+  }
+  .role-card footer a {
+    margin-left: auto;
+  }
+  .review-tools > div {
+    padding: 12px 16px;
+  }
+  .review-tools p {
+    font-size: 11px;
+  }
+  .state h1 {
+    font-size: 34px;
+  }
+  .roles-heading {
+    flex-wrap: wrap;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .back-link:hover,
+  .role-card footer a:hover {
+    color: var(--olive);
+  }
+}

@@ -194,3 +194,18 @@ F4B final verification
 - [ ] Final frontend-only implementation commit and remote retention.
 - [ ] Safely merge current main, verify automatic Vercel deployment/commit association and actual hosted regressions; retain production review gallery and rollback evidence.
 - [ ] Final owner implementation review, physical Safari/live-data/real-user checks remain separate. Arbitrary unvisited jumps/fallback count parity and existing backend onboarding/cache coordination remain pending; purchases disabled. No F8; cost Rs.0 / $0.
+
+## F8 · Audit and isolated company-profile preview
+
+- [x] Record F7 directory and Jobs Option B owner acceptance; verify production main a0f7088c15d836f2a99e32cbe425225ec90fee8d.
+- [x] Audit profile routes, source metadata, count accuracy, career entitlements, public sanitization, cursor/cache/cancellation contracts.
+- [x] Controlled hosted current-route request audit: 3 normal, 4 missing-description, 1 more-page request; no live catalogue reads.
+- [x] Isolated interactive preview and 152-image gallery; 9 viewports including tablet, DPR 2/3; 295 browser checks passed.
+- [x] Preview TypeScript/build pass; existing focused source tests 26 pass / 4 pre-existing mock failures documented.
+- [x] Production application source, packages and accepted designs unchanged; no merge or production deployment.
+- [ ] Owner F8 visual approval and future production implementation.
+- [ ] Correct profile blocked-response/count/date handling and complete cancellation during approved implementation.
+- [ ] Backend coordination: onboarding gate, zero-job profile eligibility, career availability/expiry reasons, arbitrary unvisited pages.
+- [ ] Physical Safari, real-user performance and live-data/private-entitlement verification remain unclaimed.
+
+Checkpoint retention and preview evidence are recorded in F8-COMPANY-PROFILE-AUDIT.md. F9 not started; cost Rs.0 / $0.
