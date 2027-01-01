@@ -1,0 +1,667 @@
+.f8-profile {
+  --deep: #15372f;
+  --paper: #f4f1e8;
+  --surface: #faf9f4;
+  --olive: #50682c;
+  --lime: #c8f269;
+  --coral: #cd5634;
+  --line: #15372f26;
+  --muted: #58665f;
+  font:
+    400 15px/1.6 "DM Sans",
+    sans-serif;
+  color: var(--deep);
+  background: var(--paper);
+  font-synthesis: none;
+}
+.f8-profile button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.f8-profile button:focus-visible,
+.f8-profile a:focus-visible,
+.f8-profile summary:focus-visible,
+.f8-profile input:focus-visible,
+.f8-profile select:focus-visible {
+  outline: 2px solid var(--coral);
+  outline-offset: 3px;
+}
+.f8-profile {
+  max-width: 1120px;
+  width: 90%;
+  margin: 24px auto 64px;
+}
+.f8-profile .back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  margin: 0 0 20px;
+}
+.f8-profile .company-identity {
+  padding: 0 0 20px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 28px;
+}
+.f8-profile .identity-name {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+}
+.f8-profile .identity-name > div {
+  min-width: 0;
+}
+.f8-profile .identity-logo {
+  flex: 0 0 64px;
+  width: 64px;
+  height: 64px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+  color: var(--olive);
+}
+.f8-profile .identity-logo img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+.f8-profile .company-identity h1 {
+  font:
+    400 48px/1.08 "Instrument Serif",
+    serif;
+  letter-spacing: -0.018em;
+  margin: 0 0 10px;
+  overflow-wrap: anywhere;
+}
+.f8-profile .identity-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.f8-profile .identity-meta a {
+  display: inline-flex;
+  align-items: center;
+  color: var(--olive);
+  min-height: 24px;
+}
+.f8-profile .company-identity nav {
+  display: flex;
+  gap: 24px;
+  margin-top: 16px;
+}
+.f8-profile .company-identity nav a {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 14px;
+}
+.f8-profile .company-identity nav a:last-child {
+  color: var(--olive);
+}
+.f8-profile .profile-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 312px;
+  gap: 30px 56px;
+  align-items: start;
+}
+.f8-profile .profile-main {
+  display: contents;
+}
+.f8-profile .overview,
+.f8-profile .open-roles,
+.f8-profile .related {
+  grid-column: 1;
+  min-width: 0;
+}
+.f8-profile .profile-aside {
+  grid-column: 2;
+  grid-row: 1/4;
+  min-width: 0;
+}
+.f8-profile .overview h2,
+.f8-profile .roles-heading h2,
+.f8-profile .related h2 {
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  margin: 0 0 14px;
+}
+.f8-profile .source-prose {
+  max-width: 70ch;
+  color: var(--muted);
+}
+.f8-profile .source-prose p {
+  font-size: 15px;
+  line-height: 1.75;
+  margin: 0 0 16px;
+}
+.f8-profile .text-action {
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  padding: 7px 0;
+  color: var(--olive);
+  font-size: 14px;
+}
+.f8-profile .career-card {
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.f8-profile .card-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--olive);
+  margin-bottom: 18px;
+}
+.f8-profile .career-card h2 {
+  font-size: 22px;
+  line-height: 1.25;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  margin: 0 0 16px;
+}
+.f8-profile .career-card p {
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--muted);
+  margin: 0 0 22px;
+}
+.f8-profile .primary {
+  background: var(--deep);
+  color: var(--surface);
+  border: 0;
+  border-radius: 26px;
+  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 48px;
+  width: 100%;
+  font-size: 14px;
+  font-weight: 500;
+}
+.f8-profile .career-card small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 12px;
+}
+.f8-profile .company-details {
+  border-top: 1px solid var(--line);
+  margin: 24px 0 0;
+  padding: 20px 0;
+}
+.f8-profile .company-details h2 {
+  font-size: 16px;
+  font-weight: 500;
+  margin: 0 0 16px;
+}
+.f8-profile .company-details dl {
+  font-size: 13px;
+  margin: 0 0 12px;
+}
+.f8-profile .company-details dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.f8-profile .company-details dt {
+  color: var(--muted);
+}
+.f8-profile .company-details dd {
+  margin: 0;
+  text-align: right;
+}
+.f8-profile .company-details a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+.f8-profile .company-details small {
+  font-size: 11px;
+  color: var(--muted);
+  display: block;
+}
+.f8-profile .roles-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.f8-profile .roles-heading h2 {
+  margin: 0;
+}
+.f8-profile .roles-heading > span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.f8-profile .role-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 5px 5px 16px;
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  background: var(--surface);
+  height: 56px;
+}
+.f8-profile .role-search input {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+  border: 0;
+  background: transparent;
+  min-height: 44px;
+  outline-offset: 0;
+}
+.f8-profile .role-search button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  flex: 0 0 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--deep);
+  color: var(--surface);
+}
+.f8-profile .role-controls {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 12px 0 18px;
+}
+.f8-profile .role-controls label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.f8-profile .role-controls select {
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: transparent;
+  font-size: 14px;
+  padding: 8px 10px;
+  max-width: 170px;
+}
+.f8-profile .role-list {
+  display: grid;
+  gap: 12px;
+}
+.f8-profile .role-card {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  padding: 20px;
+}
+.f8-profile .role-card-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.f8-profile .role-card-top > div {
+  min-width: 0;
+}
+.f8-profile .role-card .cr-company-logo {
+  display: grid;
+  place-items: center;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  font-size: 18px;
+  color: var(--olive);
+}
+.f8-profile .role-card h3 {
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.4;
+  margin: 0 0 4px;
+  overflow-wrap: anywhere;
+}
+.f8-profile .role-card-top p {
+  font-size: 14px;
+  margin: 0;
+  color: var(--muted);
+}
+.f8-profile .role-metadata {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 16px;
+}
+.f8-profile .role-metadata span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.f8-profile .role-card footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+  padding-top: 9px;
+  margin-top: 16px;
+  font-size: 13px;
+  color: var(--olive);
+}
+.f8-profile .role-card footer a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  color: var(--deep);
+  font-size: 14px;
+  font-weight: 500;
+}
+.f8-profile .pagination {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+}
+.f8-profile .pagination button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: transparent;
+  padding: 9px;
+  font-size: 14px;
+  min-width: 44px;
+}
+.f8-profile .pagination button[aria-current="page"] {
+  background: var(--deep);
+  color: var(--surface);
+}
+.f8-profile .state {
+  border-block: 1px solid var(--line);
+  padding: 30px 16px;
+  text-align: center;
+}
+.f8-profile .state h1 {
+  font:
+    400 40px/1.12 "Instrument Serif",
+    serif;
+}
+.f8-profile .state h3 {
+  font:
+    400 28px/1.2 "Instrument Serif",
+    serif;
+  margin: 10px 0;
+}
+.f8-profile .state p {
+  color: var(--muted);
+  font-size: 14px;
+}
+.f8-profile .state button {
+  padding: 10px 18px;
+  background: var(--deep);
+  color: var(--surface);
+  border: 0;
+  border-radius: 24px;
+  font-size: 14px;
+}
+.f8-profile .related {
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}
+.f8-profile .related p {
+  font-size: 13px;
+  color: var(--muted);
+}
+.f8-profile .related a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.f8-profile .profile-loading {
+  min-height: 600px;
+}
+.f8-profile .profile-loading span {
+  display: block;
+  background: #15372f0c;
+  border-radius: 10px;
+  height: 80px;
+  margin: 20px 0;
+}
+.f8-profile .profile-loading span:nth-child(2) {
+  width: 70%;
+  height: 160px;
+}
+.f8-profile .profile-loading span:nth-child(3) {
+  height: 180px;
+}
+@media (max-width: 900px) {
+  .f8-profile .profile-columns {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .f8-profile .profile-main {
+    display: contents;
+  }
+  .f8-profile .overview {
+    order: 0;
+    width: 100%;
+  }
+  .f8-profile .profile-aside {
+    order: 1;
+    width: 100%;
+  }
+  .f8-profile .open-roles {
+    order: 2;
+    width: 100%;
+  }
+  .f8-profile .related {
+    order: 3;
+    width: 100%;
+  }
+  .f8-profile .company-details {
+    margin: 8px 0 0;
+    padding: 0;
+    border: 0;
+  }
+  .f8-profile .company-details h2,
+  .f8-profile .company-details dl,
+  .f8-profile .company-details small {
+    display: none;
+  }
+  .f8-profile .career-card {
+    padding: 20px;
+  }
+  .f8-profile .career-card h2 {
+    margin-bottom: 10px;
+  }
+  .f8-profile .career-card p {
+    margin-bottom: 14px;
+  }
+  .f8-profile .card-label {
+    margin-bottom: 12px;
+  }
+  .f8-profile .company-identity h1 {
+    font-size: 40px;
+  }
+}
+@media (max-width: 600px) {
+  .f8-profile {
+    width: calc(100% - 32px);
+    margin: 16px auto 40px;
+  }
+  .f8-profile .back-link {
+    margin-bottom: 14px;
+  }
+  .f8-profile .company-identity {
+    margin-bottom: 22px;
+    padding-bottom: 14px;
+  }
+  .f8-profile .identity-name {
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .f8-profile .identity-logo {
+    flex-basis: 48px;
+    width: 48px;
+    height: 48px;
+    font-size: 23px;
+    border-radius: 11px;
+  }
+  .f8-profile .company-identity h1 {
+    font-size: 36px;
+    line-height: 1.1;
+    margin-bottom: 8px;
+  }
+  .f8-profile .identity-meta {
+    gap: 6px 12px;
+    font-size: 13px;
+  }
+  .f8-profile .company-identity nav {
+    margin-top: 12px;
+  }
+  .f8-profile .profile-columns {
+    gap: 22px;
+  }
+  .f8-profile .overview h2,
+  .f8-profile .roles-heading h2 {
+    font-size: 20px;
+  }
+  .f8-profile .source-prose p {
+    font-size: 14px;
+    line-height: 1.65;
+  }
+  .f8-profile .career-card h2 {
+    font-size: 20px;
+  }
+  .f8-profile .role-card {
+    padding: 16px;
+  }
+  .f8-profile .role-card h3 {
+    font-size: 17px;
+  }
+  .f8-profile .role-controls select {
+    font-size: 16px;
+    max-width: 175px;
+  }
+  .f8-profile .role-controls {
+    gap: 8px;
+  }
+  .f8-profile .role-controls label {
+    font-size: 12px;
+  }
+  .f8-profile .role-card footer {
+    flex-wrap: wrap;
+  }
+  .f8-profile .role-card footer a {
+    margin-left: auto;
+  }
+  .f8-profile .state h1 {
+    font-size: 34px;
+  }
+  .f8-profile .roles-heading {
+    flex-wrap: wrap;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+}
+@media (hover: hover) and (pointer: fine) {
+  .f8-profile .back-link:hover,
+  .f8-profile .role-card footer a:hover {
+    color: var(--olive);
+  }
+}
+
+.sf-company-profile-page .sf-main {
+  max-width: none;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+}
+.f8-profile button,
+.f8-profile input,
+.f8-profile select {
+  font: inherit;
+  color: inherit;
+}
+.f8-profile button,
+.f8-profile a,
+.f8-profile select {
+  min-height: 44px;
+  touch-action: manipulation;
+}
+.f8-profile a {
+  color: inherit;
+  text-decoration: none;
+}
+.f8-profile button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.f8-profile :is(button, a, input, select):focus-visible {
+  outline: 2px solid var(--coral);
+  outline-offset: 3px;
+}
+.f8-profile .overview-collapsed .source-prose {
+  max-height: 180px;
+  overflow: hidden;
+  mask-image: linear-gradient(#000 65%, transparent);
+}
+.f8-profile .role-skeleton {
+  height: 180px;
+  margin-bottom: 12px;
+  background: #15372f0c;
+  border-radius: 16px;
+}
+.f8-profile .company-details dd,
+.f8-profile .source-prose,
+.f8-profile .role-metadata {
+  overflow-wrap: anywhere;
+}
+.f8-profile .company-details a {
+  display: inline-flex;
+}
+.f8-profile .primary {
+  color: var(--surface);
+}
+.f8-profile .company-identity {
+  display: block;
+}
+.f8-profile .identity-meta span {
+  font: inherit;
+  color: inherit;
+}
+.f8-profile h2,
+.f8-profile h3 {
+  color: var(--deep);
+}
+.f8-profile h2 {
+  line-height: 1.6;
+}

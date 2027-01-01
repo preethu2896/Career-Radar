@@ -1,5 +1,9 @@
 import { beforeEach, expect, it, vi } from "vitest";
-const mock = vi.hoisted(() => ({ limit: vi.fn(), from: vi.fn() }));
+const mock = vi.hoisted(() => ({
+  limit: vi.fn(),
+  from: vi.fn(),
+  abortSignal: vi.fn(),
+}));
 vi.mock("../src/services/auth.js", () => ({
   supabase: { from: mock.from },
   getSession: vi.fn(),
@@ -28,11 +32,13 @@ beforeEach(() => {
     lte: () => chain,
     order: () => chain,
     limit: mock.limit,
+    abortSignal: mock.abortSignal,
   };
   mock.from.mockReturnValue(chain);
+  mock.limit.mockReturnValue(chain);
 });
 it("uses the exact server count rather than pretending the six-card preview is the company total", async () => {
-  mock.limit.mockResolvedValue({
+  mock.abortSignal.mockResolvedValue({
     data: [{ id: "other" }],
     count: 48,
     error: null,
@@ -42,7 +48,7 @@ it("uses the exact server count rather than pretending the six-card preview is t
   expect(result.jobs).toEqual([{ id: "other" }]);
 });
 it("does not count an unavailable current role as open", async () => {
-  mock.limit.mockResolvedValue({ data: [], count: 0, error: null });
+  mock.abortSignal.mockResolvedValue({ data: [], count: 0, error: null });
   expect(
     (await loadCompanyOpenings({ ...current(), status: "CLOSED" })).total,
   ).toBe(0);
@@ -53,9 +59,17 @@ it.each([
 ])(
   "reports unavailable counts instead of inventing company totals",
   async (response) => {
-    mock.limit.mockResolvedValue(response);
+    mock.abortSignal.mockResolvedValue(response);
     await expect(loadCompanyOpenings(current())).rejects.toThrow(
       "could not be loaded",
     );
   },
 );
+
+it("passes caller cancellation through the production query chain", async () => {
+  const signal = new AbortController().signal;
+  mock.abortSignal.mockResolvedValue({ data: [], count: 0, error: null });
+  await loadCompanyOpenings(current(), signal);
+  expect(mock.limit).toHaveBeenCalledWith(6);
+  expect(mock.abortSignal).toHaveBeenCalledWith(signal);
+});

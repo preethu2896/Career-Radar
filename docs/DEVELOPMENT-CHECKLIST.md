@@ -194,3 +194,17 @@ F4B final verification
 - [ ] Final frontend-only implementation commit and remote retention.
 - [ ] Safely merge current main, verify automatic Vercel deployment/commit association and actual hosted regressions; retain production review gallery and rollback evidence.
 - [ ] Final owner implementation review, physical Safari/live-data/real-user checks remain separate. Arbitrary unvisited jumps/fallback count parity and existing backend onboarding/cache coordination remain pending; purchases disabled. No F8; cost Rs.0 / $0.
+
+## F8 · Original company profile implementation
+
+- [x] Owner accepts original F8 209c7a1 and declines competitor-inspired revision; both historical branches retained.
+- [x] Implement original editorial identity/overview, 312px career aside and original select-based role controls/cards; preserve mobile overview → career access → roles order.
+- [x] Preserve paid-only career authorization, ordinary website distinction, genuine posted dates and disabled purchasing.
+- [x] Add cancellation/active guards, validated company/jobs envelopes, truthful unknown/zero/error states and bounded reachable cursor/history cache.
+- [x] Remove unused related-company request; preserve one optional source-overview detail fallback with cancellation/cache.
+- [x] Correct outdated companyOpenings abortSignal mocks without weakening assertions; add focused failure/cancellation coverage.
+- [x] Final local verification: 118 tests/19 files; 253 profile + 14 cancellation browser checks; 272 Companies / 151 Jobs / 283 details checks; eight landing comparisons and three animation lifecycle cycles passed.
+- [x] TypeScript, production frontend build and existing catalogue/assistant build-safety passed.
+- [ ] Complete remote retention, merge, deployment association and hosted evidence before claiming release.
+- [ ] Backend coordination remains: zero-eligible-job company retention, server onboarding gate, explicit expiry reason, arbitrary unvisited pagination.
+- [ ] Physical Safari, real-user/live-catalogue assessment, SEO architecture and F9 remain pending/out of scope.
