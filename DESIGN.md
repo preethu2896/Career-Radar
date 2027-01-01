@@ -61,3 +61,11 @@ One private application controller serves inline and sticky presentations. Do no
 Freeze the Jobs heading/content/layout. The deferred mobile Jobs heading correction belongs to F7; do not implement it during F6. Company/account page bodies and the landing remain unchanged apart from the explicitly approved shared product header.
 
 Permanent future scope: all user-facing Companies, Company Profile, Sign In, Sign Up, Onboarding, User Profile, Resume, Settings, Subscription, Billing, Application Access, Information and Legal pages eventually follow the approved design system. Audit exact routes in their relevant phases; do not invent destinations or start those redesigns now.
+
+### F7 · Companies audit and design review only
+
+Owner accepts F6 Job Details and shared product navigation at production ea6d6578ecdeb8b7a36a6519d06b4376c469d0fd. Keep accepted pages frozen. F7 introduces only an isolated Companies directory proposal and mobile Jobs-heading alternatives; no production route, Jobs heading, Company Profile, account, backend or entitlement changes before approval.
+
+The owner requires a compact, mascot-free Companies introduction, one Jobs-consistent company search, supported filters/sorts and a responsive card grid. Show only source-supported optional company metadata; omit unavailable counts instead of implying zero. Reuse the accepted product navbar/account disclosure and global footer. Numbered pages must be genuinely reachable through existing cursors; arbitrary jumps require backend coordination. Controlled fixtures and review controls stay outside production entry points. These are explicit owner requirements; proposed copy, grid geometry and heading alternative remain for owner review.
+
+The mobile Jobs wording is preserved in three isolated typographic alternatives. Do not select or implement one until the owner approves it. Desktop Jobs, landing, F6 and all production behavior remain unchanged. Keep physical Safari/real-user verification and the accepted WCAG 2.2.2 manual-motion limitation separate from owner visual acceptance.

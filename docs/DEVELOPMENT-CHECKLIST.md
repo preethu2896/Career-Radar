@@ -179,3 +179,17 @@ F4B final verification
 - [ ] Frontend-only feature checkpoint/remote retention, safe merge and automatic production deployment.
 - [ ] Actual hosted regression and owner evidence. Physical Safari and real signed-in production accounts remain distinct from controlled verification; accepted manual-motion WCAG 2.2.2 limitation retained.
 - [ ] Stop after F6 hosted verification; do not begin F7, account/Companies redesign or payments.
+
+### F7 · Companies audit / isolated preview
+
+- [x] Record F6 owner acceptance; fetched origin/main equals ea6d6578ecdeb8b7a36a6519d06b4376c469d0fd. Dedicated docs/f7-companies-preview directly from this checkpoint; preserve parallel branches and retained F6 docs.
+- [x] Audit PublicCompanies / CompaniesBoard, shared logos/search/URL utilities, hot/snapshot contracts, public sanitization, private careers authorization and request/cursor/cache behavior. Supported, partial and absent features separated in F7-COMPANIES-AUDIT.md.
+- [x] Current hosted route shell captured at all eight requested sizes using controlled intercepted responses, never live catalogue reads. Confirm desktop suggestion gating, mobile immediate commit and HTTP200 blocked→empty defect; controlled desktop/mobile rapid typing, cached revisit and superseded-request cancellation measured; do not repair production during preview.
+- [x] Isolated Companies proposal: approved tokens/fonts, exact shared ProductNavigation and PublicFooter, mascot-free compact intro/search, responsive 3/2/1 card grid, native draft/Cancel/Apply filters, supported sort/chips, optional metadata/counts and reachable-only pagination demonstration.
+- [x] Three mobile Jobs-heading alternatives preserve exact wording. All requested widths captured, including 320px. Production Jobs/desktop heading untouched; final selection remains pending.
+- [x] Existing focused audit tests: 32 / 8 files passed. Isolated preview TypeScript and Vite build pass. 276 controlled preview browser checks passed across eight viewports; zero catalogue/auth requests, zero canvases/new loops. Final machine-readable evidence/gallery retained outside production loading paths.
+- [x] Cold preview font-discovery diagnosis: reuse three existing production font preloads, no new fonts/requests. Sequential lab CLS 1440px: 0.002271→0.000046; 390px DPR3: 0.036312→0.000074. Preview samples, not production/real-user p75 claims.
+- [ ] Push and verify remote docs/f7-companies-preview checkpoint, complete gallery service readback and retain exact SHA in final evidence.
+- [ ] Owner Companies layout/copy and mobile Jobs-heading choice. Final implementation/merge/deployment NOT authorized by this preview milestone. No F8.
+- [ ] Future implementation: strict response validation/error semantics, desktop autocomplete, batched filters, bounded cursor/history/retry handling. Backend coordination: arbitrary unvisited jumps, fallback count parity/cache discrepancy; no backend modification here.
+- [ ] Physical Safari/live-data verification remains separate. Preserve missing server onboarding-gate coordination, purchasing disabled and accepted WCAG 2.2.2 limitation. Cost Rs.0 / $0.

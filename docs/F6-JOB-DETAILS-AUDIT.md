@@ -153,3 +153,7 @@ Transfer grows 880B in both samples; entry JS 257,478→259,930B raw, Python gzi
 Remote retention, frontend-only merge, automatic deployment and actual hosted verification remain required before declaring delivery complete. Final hosted release records will be retained on a non-production docs/f6-hosted-verification branch, avoiding a second production deployment solely for documentation.
 
 Evidence gallery: https://34bbe5bf63588191a1d45332cca24f72--3000--preview.chatgpt.site/f6-implementation/ . Controlled-auth media is clearly labelled; all other hosted captures use actual deployed UI with public catalogue interception, never verified live listings. Media stays outside application loading paths. Owner design approval already granted; final implemented production experience remains for owner review. Do not begin F7.
+
+## F7 owner acceptance record
+
+The owner explicitly accepted F6 Job Details implementation and shared product navigation at production main ea6d6578ecdeb8b7a36a6519d06b4376c469d0fd. Final F6 hosted release documentation remains retained on docs/f6-hosted-verification at db1ebbe14ffc538dbc2f1d84927f0d35e49dd1aa. This acceptance does not establish physical Safari, real-user p75 or real-account authentication verification. F7 is audit/isolated preview only; no accepted production design changes.
