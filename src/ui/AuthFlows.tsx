@@ -1,3 +1,5 @@
+import {useCompanions} from "./authentication/Frame.js";
+import googleIcon from "./authentication/google.svg";
 import {
   clerkEnabled,
   clerkCodeRequired,
@@ -204,13 +206,7 @@ function AuthShell({
 
 function ConfigNotice() {
   return !authConfigured ? (
-    <div className="auth-preview-notice" role="status">
-      <strong>Preview mode</strong>
-      <span>
-        Authentication is not connected yet. Add <code>VITE_SUPABASE_URL</code>{" "}
-        and <code>VITE_SUPABASE_ANON_KEY</code> to enable account actions.
-      </span>
-    </div>
+    <p role="alert">Sign-in is currently unavailable. Please try again later.</p>
   ) : null;
 }
 
@@ -260,6 +256,79 @@ function Field({
   );
 }
 
+function LoginField({
+  label,
+  name,
+  value,
+  onChange,
+  type = "text",
+  placeholder,
+  error,
+  autoComplete,
+}: {
+  label: string;
+  name: string;
+  value: string;
+  onChange: (value: string) => void;
+  type?: string;
+  placeholder?: string | undefined;
+  error?: string | undefined;
+  autoComplete?: string | undefined;
+}) {
+  const scene = useCompanions();
+  return (
+    <label className="field">
+      <span>{label}</span>
+      <input
+        inputMode={autoComplete === "one-time-code" ? "numeric" : undefined}
+        onFocus={() => {
+          if (name === "firstName" || name === "email")
+            scene.current?.event(name === "firstName" ? "name" : "email");
+        }}
+        onInput={
+          name === "firstName"
+            ? (e) => {
+                const field = e.currentTarget;
+                scene.current?.typing(
+                  () => field.value,
+                  (e.nativeEvent as InputEvent).isComposing,
+                );
+              }
+            : undefined
+        }
+        onCompositionEnd={
+          name === "firstName"
+            ? (e) => {
+                const field = e.currentTarget;
+                scene.current?.typing(() => field.value, false);
+              }
+            : undefined
+        }
+        onBlur={
+          name === "firstName"
+            ? (e) => scene.current?.completed(e.currentTarget.value)
+            : undefined
+        }
+        required={!label.includes("(optional)")}
+        aria-label={label}
+        name={name}
+        type={type}
+        value={value}
+        placeholder={placeholder}
+        onChange={(event) => onChange(event.target.value)}
+        autoComplete={autoComplete}
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? `${name}-error` : undefined}
+      />
+      {error ? (
+        <small id={`${name}-error`} className="field-error">
+          {error}
+        </small>
+      ) : null}
+    </label>
+  );
+}
+
 function PasswordField({
   label,
   name,
@@ -278,13 +347,18 @@ function PasswordField({
   autoComplete?: string | undefined;
 }) {
   const [visible, setVisible] = useState(false);
+  const scene = useCompanions();
   return (
-    <label className="auth-field">
-      <span>
-        {label}
-        <RequiredMark />
+    <label className="field">
+      <span className="caption">
+        <span>{label}</span>
+        {clerkEnabled &&
+          name === "password" &&
+          autoComplete === "new-password" && (
+            <small>At least 15 characters</small>
+          )}
       </span>
-      <div className="auth-password-wrap">
+      <div className="password-wrap">
         <input
           required
           aria-label={label}
@@ -292,13 +366,22 @@ function PasswordField({
           type={visible ? "text" : "password"}
           value={value}
           onChange={(event) => onChange(event.target.value)}
-          onFocus={onFocus}
+          data-private=""
+          minLength={
+            clerkEnabled && autoComplete === "new-password" ? 15 : undefined
+          }
+          onFocus={() => {
+            scene.current?.privacy(true);
+            onFocus?.();
+          }}
+          onBlur={() => scene.current?.privacy(false)}
           autoComplete={autoComplete}
           aria-invalid={Boolean(error)}
-          aria-describedby={error ? `${name}-error` : name==='confirmPassword'?'confirmPassword-help':undefined}
+          aria-describedby={error ? `${name}-error` : undefined}
         />
         <button
-          className="password-toggle"
+          className="visibility"
+          aria-pressed={visible}
           type="button"
           onClick={() => setVisible((current) => !current)}
           aria-label={
@@ -310,9 +393,8 @@ function PasswordField({
           {visible ? <EyeOff size={16} /> : <Eye size={16} />}
         </button>
       </div>
-      {!error&&name==='confirmPassword'?<small id="confirmPassword-help">Enter the same password again.</small>:null}
       {error ? (
-        <small id={`${name}-error`} className="auth-error">
+        <small id={`${name}-error`} className="field-error">
           {error}
         </small>
       ) : null}
@@ -320,18 +402,18 @@ function PasswordField({
   );
 }
 
-function AuthLinks({
+function GoogleAccess({
   mode,
-  navigate,
   onError,
   termsAccepted = false,
 }: {
   mode: AuthMode;
-  navigate: Navigate;
   onError: (message: string) => void;
   termsAccepted?: boolean;
 }) {
-  const [googleEnabled, setGoogleEnabled] = useState(false);
+  const [googleEnabled, setGoogleEnabled] = useState(
+    clerkEnabled && authConfigured,
+  );
   useEffect(() => {
     let active = true;
     void getAuthProviders()
@@ -345,29 +427,14 @@ function AuthLinks({
       active = false;
     };
   }, []);
-  const redirectParam =
-    typeof window !== "undefined"
-      ? new URLSearchParams(window.location.search).get("redirect")
-      : null;
-  const safeParam = redirectParam
-    ? safeInternalRedirect(redirectParam, "")
-    : "";
-  const switchTarget = mode === "signup" ? "/login" : "/signup";
-  const switchUrl = safeParam
-    ? `${switchTarget}?redirect=${encodeURIComponent(safeParam)}`
-    : switchTarget;
-
   return (
     <>
       {googleEnabled ? (
         <>
-          <div className="auth-divider">
-            <span>OR</span>
-          </div>
           <button
-            className="auth-google"
+            className="google"
             type="button"
-            disabled={!googleEnabled}
+            disabled={!googleEnabled || !authConfigured}
             onClick={async () => {
               try {
                 if (mode === "signup" && !termsAccepted)
@@ -385,22 +452,43 @@ function AuthLinks({
               }
             }}
           >
-            <span className="google-mark">G</span>
+            <img src={googleIcon} width="20" height="20" alt="" />
             {googleEnabled
               ? "Continue with Google"
               : "Google sign-in unavailable"}
           </button>
+          <div className="divider">
+            <span>or use email</span>
+          </div>
         </>
       ) : null}
-      <p className="auth-switch">
-        {mode === "signup"
-          ? "Already have an account?"
-          : "Don't have an account?"}{" "}
-        <button type="button" onClick={() => navigate(switchUrl)}>
-          {mode === "signup" ? "Log in" : "Sign up"}
-        </button>
-      </p>
     </>
+  );
+}
+function Switch({ mode, navigate }: { mode: AuthMode; navigate: Navigate }) {
+  const redirectParam =
+    typeof window !== "undefined"
+      ? new URLSearchParams(window.location.search).get("redirect")
+      : null;
+  const safeParam = redirectParam
+    ? safeInternalRedirect(redirectParam, "")
+    : "";
+  const switchTarget = mode === "signup" ? "/login" : "/signup";
+  const switchUrl = safeParam
+    ? `${switchTarget}?redirect=${encodeURIComponent(safeParam)}`
+    : switchTarget;
+
+  return (
+    <p className="switch">
+      {mode === "signup" ? "Already have an account?" : "New to CareerRadar?"}{" "}
+      <button
+        className="text-link"
+        type="button"
+        onClick={() => navigate(switchUrl)}
+      >
+        {mode === "signup" ? "Sign in" : "Create an account"}
+      </button>
+    </p>
   );
 }
 
@@ -411,12 +499,16 @@ export function AuthRoute({
   path: string;
   navigate: Navigate;
 }) {
+  const scene = useCompanions();
   const mode: AuthMode = path === "/login" ? "login" : "signup";
   // Capture once: auth listeners may navigate before the submit promise resolves.
-  const redirectTarget = useMemo(() => new URLSearchParams(window.location.search).get('redirect'), [path]);
-  const [checkingSession,setCheckingSession]=useState(Boolean(supabase));
+  const redirectTarget = useMemo(
+    () => new URLSearchParams(window.location.search).get("redirect"),
+    [path],
+  );
+  const [checkingSession, setCheckingSession] = useState(Boolean(supabase));
   const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -442,19 +534,28 @@ export function AuthRoute({
         const redirectParam = redirectTarget;
         const dest = await destinationForUser(validated.user);
         if (active) navigate(safeInternalRedirect(redirectParam, dest));
-      }else if(active)setCheckingSession(false);
+      } else if (active) setCheckingSession(false);
     };
     void getSession({ validate: true })
       .then(redirect)
-      .catch(() => {if(active)setCheckingSession(false);});
+      .catch(() => {
+        if (active) setCheckingSession(false);
+      });
     const unsubscribe = subscribeToAuthChanges((snapshot) => {
       if (active && snapshot.session?.user) {
         setCheckingSession(true);
         const redirectParam = redirectTarget;
-        void destinationForUser(snapshot.session.user).then((destination) => {
-          if (active)
-            navigate(safeInternalRedirect(redirectParam, destination));
-        }).catch(error=>{if(active){setErrors({form:friendlyAuthError(error)});setCheckingSession(false);}});
+        void destinationForUser(snapshot.session.user)
+          .then((destination) => {
+            if (active)
+              navigate(safeInternalRedirect(redirectParam, destination));
+          })
+          .catch((error) => {
+            if (active) {
+              setErrors({ form: friendlyAuthError(error) });
+              setCheckingSession(false);
+            }
+          });
       }
     });
     return () => {
@@ -463,6 +564,19 @@ export function AuthRoute({
     };
   }, [navigate]);
 
+  useEffect(() => {
+    scene.current?.stage(
+      busy
+        ? "pending"
+        : Object.keys(errors).length
+          ? "error"
+          : confirmationPending
+            ? "verification"
+            : mode === "login"
+              ? "signin"
+              : "signup",
+    );
+  }, [busy, errors, confirmationPending, mode, scene]);
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     const next: Record<string, string> = {};
@@ -477,13 +591,23 @@ export function AuthRoute({
       next.password =
         passwordPolicyError(password) || "Choose a stronger password.";
     }
-    if(mode==='signup'&&!confirmPassword)next.confirmPassword='Confirm your password.';
+    if (mode === "signup" && !confirmPassword)
+      next.confirmPassword = "Confirm your password.";
     else if (mode === "signup" && password !== confirmPassword)
       next.confirmPassword = "Passwords do not match.";
     if (mode === "signup" && !terms)
       next.terms = "Accept the terms to create your account.";
     setErrors(next);
-    if (Object.keys(next).length || !authConfigured){requestAnimationFrame(()=>document.querySelector<HTMLInputElement>('.auth-form [aria-invalid="true"]')?.focus());return;}
+    if (Object.keys(next).length || !authConfigured) {
+      requestAnimationFrame(() =>
+        document
+          .querySelector<HTMLInputElement>(
+            '.cr-auth9 form [aria-invalid="true"]',
+          )
+          ?.focus(),
+      );
+      return;
+    }
     setBusy(true);
     try {
       if (mode === "signup") {
@@ -491,7 +615,7 @@ export function AuthRoute({
           email: normalizedEmail,
           password,
           firstName: firstName.trim(),
-          lastName: lastName.trim(),
+          lastName: "",
         });
         if (error) throw error;
 
@@ -514,6 +638,7 @@ export function AuthRoute({
 
         if (data.session) {
           await getAuthSnapshot(data.session);
+          scene.current?.stage("created");
           navigate(safeNext);
         } else {
           // Email confirmation is required by Supabase project settings
@@ -530,6 +655,7 @@ export function AuthRoute({
         }
         if (!data.user) throw new Error("No authenticated user returned.");
         const snapshot = await getAuthSnapshot(data.session);
+        scene.current?.stage("success");
         navigate(
           safeInternalRedirect(
             redirectTarget,
@@ -556,6 +682,7 @@ export function AuthRoute({
         if (!session)
           throw new Error("Verification is incomplete. Please try again.");
         const snapshot = await getAuthSnapshot(session);
+        scene.current?.stage(mode === "signup" ? "created" : "success");
         navigate(
           safeInternalRedirect(
             redirectTarget,
@@ -569,16 +696,19 @@ export function AuthRoute({
       }
     };
     return (
-      <AuthShell title="Check your email" navigate={navigate}>
+      <>
+        <header className="form-intro">
+          <h1>Check your email</h1>
+        </header>
         <p className="auth-intro">
           Enter the verification code sent to <strong>{confirmedEmail}</strong>.
         </p>
         <form
-          className="auth-form"
+          aria-busy={busy}
           noValidate
           onSubmit={(event) => void verify(event)}
         >
-          <Field
+          <LoginField
             label="Verification code"
             name="verificationCode"
             value={verificationCode}
@@ -586,17 +716,17 @@ export function AuthRoute({
             autoComplete="one-time-code"
           />
           {errors.form ? (
-            <p className="auth-form-error" role="alert">
+            <p className="message" role="alert">
               {errors.form}
             </p>
           ) : null}
-          <button className="auth-primary" disabled={busy}>
+          <button className="primary" disabled={busy}>
             {busy ? "Verifying…" : "Verify and continue"}
             <ArrowRight size={16} />
           </button>
           <button
             type="button"
-            className="auth-secondary"
+            className="secondary"
             disabled={resending}
             onClick={() => {
               setResending(true);
@@ -610,7 +740,7 @@ export function AuthRoute({
           </button>
           <button
             type="button"
-            className="cr-text-button"
+            className="text-link"
             onClick={() => {
               setConfirmationPending(false);
               setVerificationCode("");
@@ -621,7 +751,7 @@ export function AuthRoute({
           </button>
         </form>
         {resendStatus ? <p role="status">{resendStatus}</p> : null}
-      </AuthShell>
+      </>
     );
   }
   if (confirmationPending) {
@@ -648,7 +778,10 @@ export function AuthRoute({
     };
 
     return (
-      <AuthShell title="Check your email" navigate={navigate}>
+      <>
+        <header className="form-intro">
+          <h1>Check your email</h1>
+        </header>
         <p className="auth-intro">
           We sent an activation link to <strong>{confirmedEmail}</strong>.
           Please check your inbox and click the link to confirm your account.
@@ -670,7 +803,7 @@ export function AuthRoute({
         </div>
         {resendStatus ? (
           <div
-            className="auth-success"
+            className="status"
             role="status"
             style={{ marginBottom: "1rem" }}
           >
@@ -686,7 +819,7 @@ export function AuthRoute({
           }}
         >
           <button
-            className="auth-primary"
+            className="primary"
             type="button"
             onClick={() => navigate(loginUrl)}
           >
@@ -694,7 +827,7 @@ export function AuthRoute({
             <ArrowRight size={16} />
           </button>
           <button
-            className="auth-secondary"
+            className="secondary"
             type="button"
             disabled={resending}
             onClick={handleResend}
@@ -703,60 +836,72 @@ export function AuthRoute({
             {resending ? "Resending…" : "Resend confirmation email"}
           </button>
         </div>
-      </AuthShell>
+      </>
     );
   }
 
-  if(checkingSession)return <main className="cr-loading"><LoadingSkeleton label="Checking your sign-in" rows={5}/></main>;
+  if (checkingSession)
+    return (
+      <div role="status">
+        <LoadingSkeleton label="Checking your sign-in" rows={5} />
+      </div>
+    );
   return (
-    <AuthShell
-      compact={mode === "signup"}
-      title={mode === "signup" ? "Create your account" : "Welcome back"}
-      navigate={navigate}
-    >
+    <>
+      <header className="form-intro">
+        <h1>
+          {mode === "signup" ? (
+            <>
+              Your next chapter <em>starts here.</em>
+            </>
+          ) : (
+            <>
+              Welcome <em>back.</em>
+            </>
+          )}
+        </h1>
+        <p>
+          {mode === "signup"
+            ? "Discover companies, explore roles and find your next opportunity."
+            : "Your next opportunity is waiting."}
+        </p>
+      </header>
       <ConfigNotice />
-      <p className="auth-intro">
-        {mode === "signup"
-          ? "Find companies that fit you. Keep your next steps in one place."
-          : "Pick up where you left off and keep exploring your career possibilities."}
-      </p>
+      <GoogleAccess
+        mode={mode}
+        termsAccepted={terms}
+        onError={(message) => setErrors({ form: message })}
+      />
       {errors.form ? (
-        <div className="auth-form-error" role="alert">
+        <div className="message" role="alert">
           {errors.form}
         </div>
       ) : null}
-      {mode==='login'?<p className="auth-account-hint">Check the email below if your browser filled a different account.</p>:null}
-      <form className="auth-form" onSubmit={submit} noValidate>
+      <form aria-busy={busy} onSubmit={submit} noValidate>
         {mode === "signup" ? (
           <>
-            <div className="auth-two-col">
-              <Field
-                label="First name"
-                name="firstName"
-                value={firstName}
-                onChange={setFirstName}
-                error={errors.firstName}
-                autoComplete="given-name"
-              />
-              <Field
-                label="Last name (optional)"
-                name="lastName"
-                value={lastName}
-                onChange={setLastName}
-                error={errors.lastName}
-                autoComplete="family-name"
-              />
-            </div>
+            <LoginField
+              label="First name"
+              name="firstName"
+              value={firstName}
+              onChange={(value) => {
+                setFirstName(value);
+                if (errors.firstName || errors.form)
+                  setErrors(({ firstName, form, ...rest }) => rest);
+              }}
+              error={errors.firstName}
+              autoComplete="given-name"
+            />
           </>
         ) : null}
-        <Field
+        <LoginField
           label="Email address"
           name="email"
           value={email}
           onChange={setEmail}
           error={errors.email}
           type="email"
-          placeholder="you@example.com"
+
           autoComplete="username"
         />
         <PasswordField
@@ -777,7 +922,7 @@ export function AuthRoute({
               error={errors.confirmPassword}
               autoComplete="new-password"
             />
-            <label className="auth-check">
+            <label className="terms">
               <input
                 type="checkbox"
                 required
@@ -794,16 +939,16 @@ export function AuthRoute({
                 <a href="/privacy" target="_blank" rel="noopener noreferrer">
                   Privacy Policy
                 </a>
-                .<RequiredMark />
+                .
               </span>
             </label>
             {errors.terms ? (
-              <small className="auth-error">{errors.terms}</small>
+              <small className="field-error">{errors.terms}</small>
             ) : null}
           </>
         ) : (
           <button
-            className="auth-forgot"
+            className="forgot"
             type="button"
             onClick={() => navigate("/forgot-password")}
           >
@@ -812,21 +957,16 @@ export function AuthRoute({
         )}
         <div id="clerk-captcha" />
         <button
-          className="auth-primary"
+          className="primary"
           type="submit"
           disabled={busy || !authConfigured}
         >
-          {busy ? "Working…" : mode === "signup" ? "Create account" : "Log in"}
+          {busy ? "Working…" : mode === "signup" ? "Create account" : "Sign in"}
           <ArrowRight size={16} />
         </button>
       </form>
-      <AuthLinks
-        termsAccepted={terms}
-        mode={mode}
-        navigate={navigate}
-        onError={(message) => setErrors({ form: message })}
-      />
-    </AuthShell>
+      <Switch mode={mode} navigate={navigate} />
+    </>
   );
 }
 
@@ -844,7 +984,7 @@ export function ForgotPasswordRoute({ navigate }: { navigate: Navigate }) {
       return;
     }
     if (!authConfigured) {
-      setError("Password reset is unavailable until Supabase is configured.");
+      setError("Password reset is unavailable. Please try again later.");
       return;
     }
     setBusy(true);
@@ -861,15 +1001,23 @@ export function ForgotPasswordRoute({ navigate }: { navigate: Navigate }) {
       setBusy(false);
     }
   };
+  const scene = useCompanions();
+  useEffect(() => {
+    scene.current?.stage(busy ? "pending" : error ? "error" : "recovery");
+  }, [busy, error, scene]);
   return (
-    <AuthShell title="Reset your password" navigate={navigate}>
+    <>
+      <header className="form-intro">
+        <h1>Reset your password</h1>
+        <p>
+          {clerkEnabled
+            ? "We’ll send a code to help you reset your password."
+            : "Reset your password."}
+        </p>
+      </header>
       <ConfigNotice />
-      <p className="auth-intro">
-        Enter your email address and we'll send you instructions to reset your
-        password.
-      </p>
-      <form className="auth-form" onSubmit={submit} noValidate>
-        <Field
+      <form aria-busy={busy} onSubmit={submit} noValidate>
+        <LoginField
           label="Email address"
           name="email"
           value={email}
@@ -879,25 +1027,33 @@ export function ForgotPasswordRoute({ navigate }: { navigate: Navigate }) {
           autoComplete="email"
         />
         <button
-          className="auth-primary"
+          className="primary"
           type="submit"
           disabled={busy || !authConfigured}
         >
-          {busy ? "Sending…" : clerkEnabled ? "Send reset code" : "Send reset link"}
+          {busy
+            ? "Sending…"
+            : clerkEnabled
+              ? "Send reset code"
+              : "Send reset link"}
           <ArrowRight size={16} />
         </button>
       </form>
       {message ? (
-        <div className="auth-success" role="status">
+        <div className="status" role="status">
           {message}
         </div>
       ) : null}
-      <p className="auth-switch">
-        <button type="button" onClick={() => navigate("/login")}>
+      <p className="switch">
+        <button
+          className="text-link"
+          type="button"
+          onClick={() => navigate("/login")}
+        >
           Return to login
         </button>
       </p>
-    </AuthShell>
+    </>
   );
 }
 
@@ -919,7 +1075,7 @@ export function ResetPasswordRoute({ navigate }: { navigate: Navigate }) {
       return;
     }
     if (!authConfigured) {
-      setError("Password reset is unavailable until Supabase is configured.");
+      setError("Password reset is unavailable. Please try again later.");
       return;
     }
     setBusy(true);
@@ -934,12 +1090,24 @@ export function ResetPasswordRoute({ navigate }: { navigate: Navigate }) {
       setBusy(false);
     }
   };
+  const scene = useCompanions();
+  useEffect(() => {
+    scene.current?.stage(busy ? "pending" : error ? "error" : "reset");
+  }, [busy, error, scene]);
   return (
-    <AuthShell title="Choose a new password" navigate={navigate}>
-      <p className="auth-intro">Choose a new password for your account.</p>
-      <form className="auth-form" onSubmit={submit} noValidate>
+    <>
+      <header className="form-intro">
+        <h1>Choose a new password</h1>
+        <p>
+          {clerkEnabled
+            ? "Use your reset code to choose a new password."
+            : "Choose a new password."}
+        </p>
+      </header>
+      <ConfigNotice />
+      <form aria-busy={busy} onSubmit={submit} noValidate>
         {clerkEnabled ? (
-          <Field
+          <LoginField
             label="Verification code"
             name="resetCode"
             value={resetCode}
@@ -962,12 +1130,12 @@ export function ResetPasswordRoute({ navigate }: { navigate: Navigate }) {
           autoComplete="new-password"
         />
         {error ? (
-          <div className="auth-form-error" role="alert">
+          <div className="message" role="alert">
             {error}
           </div>
         ) : null}
         <button
-          className="auth-primary"
+          className="primary"
           type="submit"
           disabled={busy || !authConfigured}
         >
@@ -975,15 +1143,22 @@ export function ResetPasswordRoute({ navigate }: { navigate: Navigate }) {
           <ArrowRight size={16} />
         </button>
       </form>
+      {!message && (
+        <p className="switch">
+          <button className="text-link" onClick={() => navigate("/login")}>
+            Back to sign in
+          </button>
+        </p>
+      )}
       {message ? (
-        <div className="auth-success" role="status">
+        <div className="status" role="status">
           {message}{" "}
           <button type="button" onClick={() => navigate("/login")}>
             Log in
           </button>
         </div>
       ) : null}
-    </AuthShell>
+    </>
   );
 }
 
@@ -1001,11 +1176,19 @@ export function AuthCallbackRoute({ navigate }: { navigate: Navigate }) {
       const client = supabase;
       try {
         if (clerkEnabled) {
-          const returnTo = new URLSearchParams(window.location.search).get('redirect');
+          const returnTo = new URLSearchParams(window.location.search).get(
+            "redirect",
+          );
           const session = await getSession();
           if (session) {
             const snapshot = await getAuthSnapshot(session);
-            if (active) navigate(safeInternalRedirect(returnTo, destinationForProfile(snapshot.profile)));
+            if (active)
+              navigate(
+                safeInternalRedirect(
+                  returnTo,
+                  destinationForProfile(snapshot.profile),
+                ),
+              );
           } else await clerkCallback();
           return;
         }

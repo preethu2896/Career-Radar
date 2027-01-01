@@ -1,4 +1,4 @@
-import { mountHero } from "./heroAnimation.js";
+import Frame from "./authentication/Frame.js";
 import "./hero.css";
 import {
   ArrowRight,
@@ -102,7 +102,13 @@ function Landing({
     }
   };
   const heroRef = useRef<HTMLElement>(null);
-  useEffect(() => heroRef.current ? mountHero(heroRef.current) : undefined, []);
+  useEffect(() => {
+    const hero=heroRef.current;
+    if(!hero)return;
+    let disposed=false, cleanup:(()=>void)|undefined;
+    void import("./heroAnimation.js").then(({mountHero})=>{if(!disposed)cleanup=mountHero(hero)});
+    return ()=>{disposed=true;cleanup?.()};
+  }, []);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const nav = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -706,7 +712,8 @@ export default function App() {
 
   usePageMetadata(path, entered);
 
-  const pageKey = entered ? "app-shell" : path;
+  const authForm=["/login","/signup","/forgot-password","/reset-password"].includes(path);
+  const pageKey = authForm ? "auth-forms" : entered ? "app-shell" : path;
   const withoutSiteNavbar = [
     "/",
     "",
@@ -722,7 +729,7 @@ export default function App() {
   if (path === "/terms" || path === "/privacy") {
     pageContent = <LegalPage kind={path === "/terms" ? "terms" : "privacy"} />;
   } else if (path === "/signup" || path === "/login") {
-    pageContent = <AuthRoute path={path} navigate={navigate} />;
+    pageContent = <AuthRoute key={path} path={path} navigate={navigate} />;
   } else if (path === "/forgot-password") {
     pageContent = <ForgotPasswordRoute navigate={navigate} />;
   } else if (path === "/reset-password") {
@@ -834,7 +841,7 @@ export default function App() {
             "/radar",
             "/connect/approve",
           ].includes(path) ? (
-            <AuthReady>{pageContent}</AuthReady>
+            <AuthReady>{authForm ? <Frame path={path}>{pageContent}</Frame> : pageContent}</AuthReady>
           ) : (
             pageContent
           )}

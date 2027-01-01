@@ -208,3 +208,11 @@ F4B final verification
 - [ ] Complete remote retention, merge, deployment association and hosted evidence before claiming release.
 - [ ] Backend coordination remains: zero-eligible-job company retention, server onboarding gate, explicit expiry reason, arbitrary unvisited pagination.
 - [ ] Physical Safari, real-user/live-catalogue assessment, SEO architecture and F9 remain pending/out of scope.
+
+## F9 approved authentication integration
+
+- [x] Record F9C acceptance and integrate the approved forms with existing Clerk adapters.
+- [x] Check dynamic local greetings, injection fallback, password focus, suspension and narrow-screen exclusion.
+- [x] Reconcile F8 test harness changes and verify local regression, type and build checks.
+- [ ] Confirm hosted commit and anonymous Clerk boot after release.
+- [ ] Verify consented account flows, Google return, verification, recovery, session restoration, sign-out and physical Safari.

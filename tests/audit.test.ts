@@ -11,9 +11,9 @@ describe("Career Radar — Website Quality Audit Verification Suite", () => {
       "utf-8",
     );
     expect(indexHtml).toContain(
-      '<link rel="icon" type="image/png" href="/careerradar-logo.png" />',
+      '<link rel="icon" type="image/png" href="/hero/logo.png" />',
     );
-    const faviconPath = path.join(rootDir, "public", "careerradar-logo.png");
+    const faviconPath = path.join(rootDir, "public", "hero", "logo.png");
     expect(fs.existsSync(faviconPath)).toBe(true);
     const image = fs.readFileSync(faviconPath);
     expect([...image.subarray(0, 8)]).toEqual([
@@ -47,12 +47,17 @@ describe("Career Radar — Website Quality Audit Verification Suite", () => {
     }
   });
 
-  it("3. landing keeps its hand asset and employer apply links use safe external URLs", () => {
+  it("3. landing keeps its meadow and mascot rig and employer apply links use safe external URLs", () => {
     const appTsx = fs.readFileSync(
       path.join(rootDir, "src", "ui", "App.tsx"),
       "utf-8",
     );
-    expect(appTsx).toContain('import handUrl from "../../hand.webp";');
+    expect(appTsx).toContain('id="scene" className="hero" ref={heroRef}');
+    expect(appTsx).toContain('import("./heroAnimation.js")');
+    for (const asset of ["field", "phone", "Stack", "Mark", "Glide"]) {
+      const bytes = fs.readFileSync(path.join(rootDir, "public", "hero", asset + ".webp"));
+      expect(bytes.toString("ascii", 8, 12)).toBe("WEBP");
+    }
     expect(appTsx).toContain("NotFoundRoute");
     expect(appTsx).toContain("usePageMetadata");
     const links = fs.readFileSync(

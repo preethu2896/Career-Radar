@@ -21,3 +21,7 @@ F7 owner accepts the Companies review and mobile Jobs Option B at preview checkp
 F8 owner selects original preview 209c7a1 and declines competitor refinement. Implementation on frontend/f8-company-profile starts directly from verified main a0f7088; original identity/overview/career-card-before-roles mobile order and 312px desktop aside implemented. Public request validation/cancellation and reachable history added, unused related request removed and outdated abortSignal mocks corrected. Historical previews retained; SEO findings deferred. Final local/hosted release gates pending; no live catalogue/database testing, backend/auth/entitlement/payment changes. No F9.
 
 F8 local verification complete: 118 tests in 19 files, 253 profile and 14 cancellation browser checks; Companies/Jobs/details and landing/animation regressions pass. No live catalogue data or physical Safari claims. Production release/hosted evidence follows the implementation checkpoint.
+
+## F9 approved authentication integration
+
+The owner approved F9C. Branch frontend/f9-clerk-auth starts at 9c7e9ff, rollback deployment 8Jfcjd8qPPD39rqqnTtBXafWAYqW. Local Chromium loaded the connected development SDK without submitting credentials. Release evidence is tracked separately. No change to account services, backend onboarding enforcement or purchase configuration.
