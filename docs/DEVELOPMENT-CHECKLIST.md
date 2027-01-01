@@ -179,3 +179,18 @@ F4B final verification
 - [ ] Frontend-only feature checkpoint/remote retention, safe merge and automatic production deployment.
 - [ ] Actual hosted regression and owner evidence. Physical Safari and real signed-in production accounts remain distinct from controlled verification; accepted manual-motion WCAG 2.2.2 limitation retained.
 - [ ] Stop after F6 hosted verification; do not begin F7, account/Companies redesign or payments.
+
+### F7 · Approved production implementation
+
+- [x] Owner accepts Companies preview 4be0ef46941dcfc79889802646e94d9871d8d12e and Jobs Option B. Verify origin/main ea6d6578ecdeb8b7a36a6519d06b4376c469d0fd; clean frontend/f7-companies worktree. Preserve preview/recovery checkpoints. Confirm rollback Vercel 7C2FB262NYatF2pQg17hffmjrHGM succeeds for the exact starting commit.
+- [x] Implement approved Companies intro/search, 3/2/1 grid, optional source metadata/counts, local logos/fallbacks, supported filters/sorts and single internal profile action. Exact existing navbar/footer retained. No preview records/UI shipped.
+- [x] Desktop/mobile suggestions and recents; 400ms debounce, idempotent Enter/arrow, typed multiword spaces/recents, cancellation/deadline and bounded cache preserved. Native filter draft/Apply/Cancel/close/focus, chips and URL state implemented; suggestion overlay prevents dialog target movement.
+- [x] Query-specific reachable cursor pages: 24 rows, four chains, 20 cursors/chain, 4MB retained-text estimate and bounded freshness; URL/Back/Forward, explicit missing/expired/reset recovery. No intermediate walks, OFFSET/count queries or arbitrary page-count claims.
+- [x] Reject blocked/error/malformed page envelopes before publication; confirmed empty only, optional totals/counts omitted when unreliable. Explicit retry refreshes rejected cached HTTP200 data. No N+1 count/company requests.
+- [x] Mobile Jobs Option B: exact words, 34px / 1.16, regular forest and italic olive, desktop preserved. 50 targeted heading/profile/account checks passed, including 320px fit and company-profile navigation.
+- [x] 107 focused tests / 18 files, final TypeScript/frontend build and existing API build safety passed. Controlled local Companies suite 272, Jobs 151 and Job Details 283 assertions passed. Eight requested sizes plus 768px tablet; no live catalogue reads.
+- [x] Eight landing geometry comparisons identical; six original canvases, reduced motion and three animation lifecycle/offscreen/hidden-document/cleanup cycles passed. No frozen page/navbar/footer/auth/backend/payment implementation changes.
+- [x] Paired sequential cold-cache lab measurements and actual controlled request counts recorded in F7-COMPANIES-AUDIT.md. No material loading regression observed; Companies route transfer/code grows for approved functionality, catalogue calls remain two.
+- [ ] Final frontend-only implementation commit and remote retention.
+- [ ] Safely merge current main, verify automatic Vercel deployment/commit association and actual hosted regressions; retain production review gallery and rollback evidence.
+- [ ] Final owner implementation review, physical Safari/live-data/real-user checks remain separate. Arbitrary unvisited jumps/fallback count parity and existing backend onboarding/cache coordination remain pending; purchases disabled. No F8; cost Rs.0 / $0.
