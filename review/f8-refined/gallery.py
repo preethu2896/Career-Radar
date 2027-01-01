@@ -2,7 +2,7 @@ from pathlib import Path
 from html import escape
 import json,shutil
 out=Path('/workspace/shared/F0/f8-refined');data=json.loads((out/'preview-verification.json').read_text());sizes=[f"{x['viewport'][0]}x{x['viewport'][1]}" for x in data['geometry']]
-groups=[('Previous F8 — complete pages','previous-full-'),('Revised F8 — complete pages','revised-full-'),('Previous first viewport','previous-viewport-'),('Revised first viewport','revised-viewport-'),('Identity','revised-identity-'),('Source overview and public website','revised-overview-'),('Job card','revised-role-card-'),('Workplace and sorting','revised-controls-'),('Reachable pagination','revised-pagination-'),('Career access states','access-'),('Long, missing, zero, loading and failure states','state-'),('Existing account menu','account-'),('Live competitor review screenshots','remjobs-')]
+groups=[('Previous F8 — complete pages','previous-full-'),('Revised F8 — complete pages','revised-full-'),('Previous first viewport','previous-viewport-'),('Revised first viewport','revised-viewport-'),('Identity','revised-identity-'),('Source overview and public website','revised-overview-'),('Job card','revised-role-card-'),('Responsive career card','revised-career-'),('Workplace and sorting','revised-controls-'),('Reachable pagination','revised-pagination-'),('Career access states','access-'),('Long, missing, zero, loading and failure states','state-'),('Existing account menu','account-'),('Live competitor review screenshots','remjobs-')]
 body=''
 for title,prefix in groups:
  files=sorted(out.glob(prefix+'*.png'));body+=f'<details><summary>{escape(title)} ({len(files)})</summary><div class="grid">'
