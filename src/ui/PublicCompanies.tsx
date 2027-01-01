@@ -209,9 +209,12 @@ export function PublicCompanies() {
       clearTimeout(timer);
     };
   }, [filters, page, key, revision]);
+  // Preserve raw edits; normalization belongs to cache/request identity, not input state.
   const commit = (next: CompanyFilters) => {
     setState((s) =>
-      companiesQueryKey(s.filters) === companiesQueryKey(next)
+      (Object.keys(next) as (keyof CompanyFilters)[]).every(
+        (k) => s.filters[k] === next[k],
+      )
         ? s
         : { filters: next, page: 1 },
     );

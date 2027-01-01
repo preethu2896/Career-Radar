@@ -22,6 +22,7 @@ import {
   type CompanyFilters,
   type CompanyPage,
 } from "../services/companiesPageState.js";
+import { rememberSearch } from "../services/recentSearches.js";
 import "./companiesDirectory.css";
 type Props = {
   filters: CompanyFilters;
@@ -104,6 +105,7 @@ export function CompaniesDirectory(p: Props) {
         role="search"
         onSubmit={(e) => {
           e.preventDefault();
+          rememberSearch("careerradar.recent.companies", p.filters.query);
           p.onSubmit(p.filters.query);
         }}
       >
