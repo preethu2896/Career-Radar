@@ -131,7 +131,10 @@ export function DiscoveryRoute({
           ? " sf-board-page"
           : "") +
         (path.startsWith("/jobs/") ? " sf-role-page" : "") +
-        (path === "/companies" ? " sf-companies-page" : "")
+        (path === "/companies" ? " sf-companies-page" : "") +
+        (parseCompanyProfilePath(path) || path.startsWith("/companies/")
+          ? " sf-company-profile-page"
+          : "")
       }
     >
       <a className="sf-skip" href="#discovery-main">

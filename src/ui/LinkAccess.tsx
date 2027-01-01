@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { LockKeyhole, ExternalLink } from "lucide-react";
+import { LockKeyhole, ExternalLink, ArrowRight } from "lucide-react";
 import { requestLinkAccess, type LinkAccess } from "../services/linkAccess.js";
 import { safeExternalUrl } from "../domain/normalize.js";
 function useLinks(
@@ -213,4 +213,105 @@ export function useJobApplicationAccess(
   enabled = true,
 ) {
   return useLinks(userId, "job", jobId, enabled);
+}
+
+/** Company-profile presentation only. The existing private company controller remains authoritative. */
+export function CompanyCareerAccess({
+  userId,
+  companyId,
+  returnPath,
+}: {
+  userId: string | null;
+  companyId: string;
+  returnPath: string;
+}) {
+  const { access, busy, error, retry } = useLinks(userId, "company", companyId);
+  const links =
+    access?.paid === true &&
+    access.unlocked === true &&
+    Array.isArray(access.urls)
+      ? access.urls.filter(
+          (v) => v && typeof v.url === "string" && safeExternalUrl(v.url),
+        )
+      : [];
+  const unavailable = !!access?.paid && !busy && !error && !links.length;
+  const title = !userId
+    ? "Go straight to the source."
+    : busy
+      ? "Checking your access…"
+      : error
+        ? "We couldn’t check access."
+        : unavailable
+          ? "Career website unavailable"
+          : links.length
+            ? "Your career access is ready."
+            : "Company career access";
+  return (
+    <section
+      className="career-card"
+      aria-labelledby="company-career-heading"
+      aria-busy={busy}
+    >
+      <div className="card-label">
+        <LockKeyhole size={17} />
+        <span>Career website</span>
+      </div>
+      <h2 id="company-career-heading">{title}</h2>
+      <p>
+        {!userId
+          ? "Sign in to check company career website access."
+          : busy
+            ? "Please wait while access is checked."
+            : error
+              ? "Try again in a moment."
+              : unavailable
+                ? "A career website is not available here right now."
+                : links.length
+                  ? "Your active Pro access includes this company’s career website."
+                  : "Company career links are included with active Pro access. Free job application unlocks are separate."}
+      </p>
+      {!userId ? (
+        <a
+          className="primary"
+          href={"/login?redirect=" + encodeURIComponent(returnPath)}
+        >
+          Sign in <ArrowRight size={17} />
+        </a>
+      ) : busy ? (
+        <button className="primary" disabled>
+          Checking access…
+        </button>
+      ) : error ? (
+        <button className="primary" onClick={() => void retry()}>
+          Try again
+        </button>
+      ) : unavailable ? (
+        <button className="primary" disabled>
+          Unavailable
+        </button>
+      ) : links.length ? (
+        links.map((link, i) => (
+          <a
+            className="primary"
+            href={safeExternalUrl(link.url)!}
+            key={i}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {typeof link.label === "string" && link.label
+              ? link.label
+              : "Open career website"}
+            <ExternalLink size={17} />
+          </a>
+        ))
+      ) : (
+        <>
+          <button className="primary" disabled>
+            Pro access — coming soon
+          </button>
+          <small>Purchases are not available yet.</small>
+        </>
+      )}
+    </section>
+  );
 }

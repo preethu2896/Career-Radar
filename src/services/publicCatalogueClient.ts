@@ -131,10 +131,16 @@ export const catalogueJobs = (
     signal,
     refresh,
   );
-export const catalogueCompany = (path: string) =>
+export const catalogueCompany = (
+  path: string,
+  signal?: AbortSignal,
+  refresh = false,
+) =>
   catalogueRequest<{ company: LocalCompanyRecord | null }>(
     "company",
     path.startsWith("/companies/")
       ? { id: decodeURIComponent(path.slice(11)) }
       : { path },
+    signal,
+    refresh,
   );
