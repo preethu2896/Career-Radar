@@ -217,6 +217,7 @@ F4B final verification
 - [x] Create static-default signin/signup and optional finite motion demo; generic-focus enum only, no credential reads/storage/transmission.
 - [x] 433 browser checks at nine sizes + 10 lifecycle checks; 49 mocked auth/helper tests; isolated TypeScript/build and resource evidence retained.
 - [x] Inspect F8 evidence test fixes; document selective reconciliation plan without merging them.
+- [x] Non-production checkpoint ee7c4f9 pushed/remotely verified; 105 screenshot links and all four interactive reference frames verified; main unchanged.
 - [ ] Owner approval of copy/layout/mascot presentation before final F9 implementation.
 - [ ] Connected Clerk/CAPTCHA/OAuth/email/recovery delivery, production-instance readiness, physical Safari/native keyboard and real-user performance remain unverified.
 - [ ] Reconcile reviewed F8 test-only fixes during final implementation; no production merge/deploy/F10 in preview phase.
