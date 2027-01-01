@@ -205,6 +205,9 @@ F4B final verification
 - [x] Correct outdated companyOpenings abortSignal mocks without weakening assertions; add focused failure/cancellation coverage.
 - [x] Final local verification: 118 tests/19 files; 253 profile + 14 cancellation browser checks; 272 Companies / 151 Jobs / 283 details checks; eight landing comparisons and three animation lifecycle cycles passed.
 - [x] TypeScript, production frontend build and existing catalogue/assistant build-safety passed.
-- [ ] Complete remote retention, merge, deployment association and hosted evidence before claiming release.
+- [x] Remote feature 8e5bb54 retained; main 9c7e9ff merged/pushed; Vercel 8Jfcjd8qPPD39rqqnTtBXafWAYqW successful for exact main.
+- [x] Hosted original profile 241 checks + 14 cancellation checks; Companies 272 / Jobs 151 / details 283 / Pricing 54 and landing/animation regressions passed with controlled responses.
+- [x] Production screenshots, served-asset evidence, rollback a0f7088 / 6H5irqm84916UyqS95Rgyaxz6xhW and release documentation retained.
+- [ ] Owner visual acceptance of deployed F8; no F9.
 - [ ] Backend coordination remains: zero-eligible-job company retention, server onboarding gate, explicit expiry reason, arbitrary unvisited pagination.
 - [ ] Physical Safari, real-user/live-catalogue assessment, SEO architecture and F9 remain pending/out of scope.

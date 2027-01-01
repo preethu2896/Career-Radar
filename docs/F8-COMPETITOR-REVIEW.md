@@ -114,3 +114,5 @@ Audit/refinement implementation `2bb0915848f468fda6d1c1083a2084a33f62db40` was p
 ## Owner decision — original design selected
 
 The owner declines this competitor-inspired revision and accepts original F8 checkpoint 209c7a174c840a738c04650ae351691efec1ee14 for production implementation. The historical revised preview/branch remains retained. None of its mobile role-first order, revised section navigation, workplace chips or access guidance is approved for this implementation. Research/SEO findings remain historical evidence and future dedicated SEO coordination, not current implementation scope. See F8-COMPANY-PROFILE-AUDIT.md for original-design implementation and release verification.
+
+Original-design implementation is production-render verified at main 9c7e9ff / deployment 8Jfcjd8qPPD39rqqnTtBXafWAYqW. This competitor-inspired revision remains declined and historical; all SEO architecture findings remain deferred. See F8-COMPANY-PROFILE-AUDIT.md for verification and limitations.
