@@ -151,11 +151,25 @@ One paired cold-cache local sample per configuration/route, sequential Chromium,
 
 | Route / viewport | Bytes before → after | Requests before → after | LCP ms before → after | CLS before → after |
 |---|---:|---:|---:|---:|
-| Landing 1440×900 DPR1 | 1,155,390 → 1,155,395 | 28 → 28 | 632 → 508 | 0.011195 → 0.011195 |
-| Landing 390×844 DPR3 | 788,232 → 788,237 | 24 → 24 | 472 → 492 | 0.000000 → 0.000000 |
-| Companies 1440×900 DPR1 | 477,555 → 482,720 | 22 → 24 | 1068 → 680 | 0.000044 → 0.000044 |
-| Companies 390×844 DPR3 | 446,789 → 451,775 | 22 → 23 | 1044 → 668 | 0.000000 → 0.000000 |
+| Landing 1440×900 DPR1 | 1,155,390 → 1,155,391 | 28 → 28 | 588 → 504 | 0.011195 → 0.000664 |
+| Landing 390×844 DPR3 | 788,232 → 788,233 | 24 → 24 | 456 → 448 | 0.000000 → 0.000000 |
+| Companies 1440×900 DPR1 | 477,734 → 482,554 | 23 → 23 | 1064 → 680 | 0.000044 → 0.000044 |
+| Companies 390×844 DPR3 | 446,789 → 451,788 | 22 → 23 | 1020 → 628 | 0.000000 → 0.000074 |
 
-Total Companies resource requests rise in these samples, while catalogue requests remain two and there are no new API endpoints, external services, assets, fonts, dependencies or continuous loops. Discovery route JS gzip 30,825→34,006B; CSS gzip 17,124→18,675B. Landing entry gzip 82,110→82,117B; landing requests unchanged. Timing variation is not attributed improvement; mobile landing LCP rose 20ms in the paired sample, with equal CLS and verified frozen geometry. Review media remains outside app loading paths. Additional infrastructure cost Rs.0 / $0.
+Final release-candidate local lab samples above replace the earlier pre-input-correction observations retained in gallery candidate JSON. Total Companies resource requests rise 22→23 desktop/mobile in these samples; catalogue calls remain two and no new API endpoints, services, artwork, fonts, dependencies or loops are introduced. Discovery JS gzip 30825→34022B; CSS gzip 17124→18675B. Landing entry gzip 82110→82111B; transfer +1B in both samples, with unchanged 28/24 request counts. Individual timing/CLS variation is not attributed improvement or real-user p75. No material loading regression observed in these samples. Media stays outside production loading paths; cost Rs.0 / $0.
 
 Release gates pending: exact implementation commit/remote retention, current-main scope recheck, safe merge, automatic Vercel deployment association and hosted regression. Evidence gallery: https://34bbe5bf63588191a1d45332cca24f72--3000--preview.chatgpt.site/f7-implementation/ . Final release notes will be retained separately on docs/f7-hosted-verification to avoid a second production deployment solely for documentation. Stop after F7 hosted verification; do not begin F8.
+
+## M. Final hosted release verification
+
+IMPLEMENTED, LOCALLY TESTED, GITHUB RETAINED, MERGED, PRODUCTION DEPLOYED and HOSTED VERIFIED using controlled intercepted catalogue responses. Not REAL-USER / LIVE-DATA VERIFIED and not PHYSICALLY VERIFIED.
+
+- Implementation 62581c1377051b8aeb51f881ce3790442989a475; final typed-input/recents checkpoint 2c261c6a752d18624d8c53d49ef72bdd306ab98e retained on origin/frontend/f7-companies.
+- Main merge a0f7088c15d836f2a99e32cbe425225ec90fee8d retained on origin/main, with parents ea6d6578ecdeb8b7a36a6519d06b4376c469d0fd and the final feature checkpoint. Exactly 15 authorized frontend, test and documentation paths; no unrelated branch merge, force push or history rewrite.
+- Successful automatic Vercel production deployment 6H5irqm84916UyqS95Rgyaxz6xhW is associated with that exact merge through GitHub's Vercel status. Actual deployed https://career-radar-eta.vercel.app/companies and /jobs serve the approved directory and Option B. No manual duplicate production deployment.
+- Hosted suites passed 272 Companies +151 Jobs +283 Job Details +50 heading/profile/account navigation assertions (756). All eight requested sizes plus 768px tablet, DPR2/3 mobile. Controlled API interception, never actual company records or live database reads. No unexpected JS errors in checked UI states; failure-response and broken-logo cases are intentional fixtures. No synthetic fixture record or review controls in application entry assets.
+- Eight hosted landing geometry maps exactly match the verified baseline. Three hosted animation lifecycle cycles passed original six canvases, video playback, offscreen/hidden-document suspension, reduced motion and route cleanup. Four local desktop/tablet Jobs heading geometry/style comparisons remain identical; only approved mobile heading changes. No Company Profile, account, navbar, footer, backend, auth, payment or entitlement source changes.
+- Evidence gallery https://34bbe5bf63588191a1d45332cca24f72--3000--preview.chatgpt.site/f7-implementation/ includes hosted full/viewport screenshots at all nine sizes, cards, autocomplete, filter sheets, pagination, missing/error/empty/loading states, Jobs headings, preserved Job Details/landing, machine-readable tests/performance and release.json. This is the owner-authenticated Cloud preview, not a public production media route.
+- Preserved rollback commit ea6d6578ecdeb8b7a36a6519d06b4376c469d0fd and deployment 7C2FB262NYatF2pQg17hffmjrHGM. No rollback needed or exercised; authenticated rollback operation is not claimed.
+
+Final release documentation is retained on docs/f7-hosted-verification to avoid another production deployment solely for release notes. Source implementation has stopped; final owner visual acceptance, physical Safari and live-user/data verification remain pending. Arbitrary unvisited jumps, fallback count parity and existing backend cache/onboarding-gate coordination remain separate. Existing owner-accepted WCAG 2.2.2 manual-motion limitation remains; no full WCAG-compliance claim. No F8. Additional infrastructure cost Rs.0 / $0.
