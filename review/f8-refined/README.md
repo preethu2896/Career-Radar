@@ -1,0 +1,7 @@
+# F8 competitor-informed isolated review
+
+Read docs/F8-COMPETITOR-REVIEW.md for actual research, supported data, comparison and pending approval. Previous review/f8 and its built owner gallery are retained unchanged. This separate entry never enters production routes. All company/role content remains controlled structural fixtures, not imported competitor data. The existing logo is a placement sample. No protected URLs/auth calls/payments; paid action disabled. Existing shared navbar/footer/assets/fonts are reused.
+
+Use existing installed dependencies: `tsc --noEmit -p review/f8-refined/tsconfig.json`, `vite build --config review/f8-refined/vite.config.ts`. Output is outside production at /workspace/shared/F0/f8-refined/interactive. Existing managed HTTP3000 static server hosts it and restarts on environment wake. Run `python review/f8-refined/verify.py`, then `python review/f8-refined/gallery.py` to capture/check previous+revised and publish the owner-only comparison gallery. Review MD and research evidence remain separate from the preview application loading path. No environment secrets or dependencies committed.
+
+Research scripts open four specified/observed public RemJobs profiles and the Nuvant Jobs tab, capture DOM/SEO/screenshots for review only. They do not import records or assets into CareerRadar. Browser fixtures are labelled, local and never used by production. Private Cloud preview is not a production deployment or a real-user performance result.

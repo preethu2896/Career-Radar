@@ -88,3 +88,7 @@ Next task: owner reviews/approves F8 layout and proposed state/interaction detai
 ## Remote retention and delivery verification
 
 Implementation/audit commit `ef481ec` and gallery correction `086b29e79342daf8cf0c9c4f9ac6eb2afb27fad8` were pushed to `origin/docs/f8-company-profile-preview`; `git ls-remote` verified that checkpoint. Remote main remains exactly `a0f7088c15d836f2a99e32cbe425225ec90fee8d`. No merge or deployment. The gallery's 152 screenshot links and all linked evidence returned HTTP200 in Chromium. The service also returned HTTP200 on the machine's non-loopback address with proxy bypass; the managed owner-authenticated HTTP portal was confirmed by Cloud environment status. The owner browser session itself is not claimed verified. Production application/config/package diff is empty; worktree is clean after checkpointing. Source and evidence are isolated from production loading paths.
+
+## Subsequent isolated refinement
+
+The owner requested actual RemJobs competitor review before F8 implementation. See F8-COMPETITOR-REVIEW.md and review/f8-refined for the independent revised proposal, comparison gallery, nine-size measurements and 356 browser checks. Original F8 source/checkpoint remains unchanged; neither proposal is production implemented. Await revised owner approval.

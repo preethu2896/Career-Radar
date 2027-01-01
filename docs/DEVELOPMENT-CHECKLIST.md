@@ -209,3 +209,13 @@ F4B final verification
 - [ ] Physical Safari, real-user performance and live-data/private-entitlement verification remain unclaimed.
 
 Checkpoint retention and preview evidence are recorded in F8-COMPANY-PROFILE-AUDIT.md. F9 not started; cost Rs.0 / $0.
+
+## F8 · Competitor review and revised proposal
+
+- [x] Inspect Nuvant plus NovaTech, Nue.io and Nureva on actual desktop/mobile RemJobs pages; inspect dedicated company Jobs tab and server-visible SEO structure.
+- [x] Compare supported data/API boundaries; defer unverified aggregates, salaries, reviews, alerts and arbitrary jumps.
+- [x] Preserve previous F8 and accepted production designs; build separate interactive revision and side-by-side gallery.
+- [x] 356 controlled preview checks across nine sizes; TypeScript and isolated build passed; zero catalogue/auth requests.
+- [x] Record before/after first-role geometry, preview bundle delta, SEO evidence and limitations in F8-COMPETITOR-REVIEW.md.
+- [ ] Owner approval of revised proposal before production implementation.
+- [ ] Production profile integration, source metadata/SEO correction and backend coordination remain pending; no merge/deploy/F9.
