@@ -208,3 +208,15 @@ F4B final verification
 - [ ] Complete remote retention, merge, deployment association and hosted evidence before claiming release.
 - [ ] Backend coordination remains: zero-eligible-job company retention, server onboarding gate, explicit expiry reason, arbitrary unvisited pagination.
 - [ ] Physical Safari, real-user/live-catalogue assessment, SEO architecture and F9 remain pending/out of scope.
+
+## F9 · Authentication audit and mascot-led design preview
+
+- [x] Record F8 owner acceptance at 9c7e9ff; preserve all prior checkpoints and production designs.
+- [x] Audit Clerk/Supabase routing, configured public methods, session/identity bridge, redirects, verification/reset/signout and limitations without real auth submissions.
+- [x] Audit original Mark/Stack/Glide assets and approved renderer; reuse Mark/Stack only in isolated review.
+- [x] Create static-default signin/signup and optional finite motion demo; generic-focus enum only, no credential reads/storage/transmission.
+- [x] 433 browser checks at nine sizes + 10 lifecycle checks; 49 mocked auth/helper tests; isolated TypeScript/build and resource evidence retained.
+- [x] Inspect F8 evidence test fixes; document selective reconciliation plan without merging them.
+- [ ] Owner approval of copy/layout/mascot presentation before final F9 implementation.
+- [ ] Connected Clerk/CAPTCHA/OAuth/email/recovery delivery, production-instance readiness, physical Safari/native keyboard and real-user performance remain unverified.
+- [ ] Reconcile reviewed F8 test-only fixes during final implementation; no production merge/deploy/F10 in preview phase.
