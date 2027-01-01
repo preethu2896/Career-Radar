@@ -4,7 +4,7 @@ from pathlib import Path
 import json,sys
 BASE=sys.argv[1] if len(sys.argv)>1 else 'http://localhost:5278';LABEL=sys.argv[2] if len(sys.argv)>2 else 'local';OUT=Path('/workspace/shared/F0/f8-implementation')
 # Reuse only controlled fixture factories, not the main verification runner.
-ns={};exec(Path(__file__).with_name('f8_profile.py').read_text().split('with sync_playwright()')[0],ns);company=ns['company'];row=ns['row'];checks=[]
+ns={'__file__':str(Path(__file__).with_name('f8_profile.py'))};exec(Path(__file__).with_name('f8_profile.py').read_text().split('with sync_playwright()')[0],ns);company=ns['company'];row=ns['row'];checks=[]
 def ck(v,n):checks.append(dict(check=n,passed=bool(v)));assert v,n
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path='/usr/bin/chromium')

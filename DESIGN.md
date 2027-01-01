@@ -75,3 +75,7 @@ At widths through 600px only, Jobs uses exactly “Your next move” / “is on 
 ### F8 · Owner-selected original company profile
 
 The owner accepts original F8 checkpoint 209c7a174c840a738c04650ae351691efec1ee14 and declines the competitor-inspired revision. Preserve both historical previews. Implement original identity, source overview, 312px desktop career aside, original role cards, select-based workplace/sort controls, navbar/account/footer and spacing. Mobile order is identity → overview → career-access card → roles → footer. Do not move roles above career access, introduce revised anchor navigation, sticky CTA, mascots or visual alternatives. Omit unavailable metadata and all checked-date labels; genuine posted dates only. Keep paid-only company careers distinct from ordinary public website and individual job unlocks. Expiry/availability copy must reflect actual server evidence. Retain existing authorization and disabled purchases. No SEO architecture changes: competitor findings are deferred to a dedicated SEO phase. No F9.
+
+## F9 approved authentication integration
+
+Owner accepted F9C (7e65b26). The login, registration and recovery routes retain the 52% interactive meadow at 1000×560 and above with a fine hover pointer. Other screens use the compact form with top return link. Preserve reduced motion, pause and the focus-only privacy gesture. Keep review simulation and recordings outside the app.
