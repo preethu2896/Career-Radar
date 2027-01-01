@@ -221,3 +221,11 @@ F4B final verification
 - [ ] Owner approval of copy/layout/mascot presentation before final F9 implementation.
 - [ ] Connected Clerk/CAPTCHA/OAuth/email/recovery delivery, production-instance readiness, physical Safari/native keyboard and real-user performance remain unverified.
 - [ ] Reconcile reviewed F8 test-only fixes during final implementation; no production merge/deploy/F10 in preview phase.
+
+## F9B — review only
+
+- [x] Preserve F9 and F8 acceptance. Isolate the desktop meadow trio and mascot-free compact form.
+- [x] Verify focus privacy, blur-only greetings, dialogue priority, pause, reduced motion, resize and resource cleanup.
+- [x] Test nine layouts and publish private review captures, recording, demonstrations and lab measurements.
+- [ ] Obtain owner visual acceptance before integrating with Clerk.
+- [ ] Reconcile reviewed F8 evidence-only tests selectively during final implementation. Keep server onboarding coordination separate.

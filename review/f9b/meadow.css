@@ -1,0 +1,74 @@
+.meadow {
+  background: #efe6cf url(/hero/field.webp) center / cover;
+  container-type: size;
+  isolation: isolate;
+}
+.troupe {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  --size: min(27cqw, 26cqh, 245px);
+}
+.actor {
+  position: absolute;
+  bottom: 13%;
+  height: var(--size);
+  left: var(--pos);
+  translate: -50% 0;
+  pointer-events: auto;
+  transform-origin: center bottom;
+}
+.actor:before {
+  content: "";
+  position: absolute;
+  inset: auto 9% -1%;
+  height: 9%;
+  border-radius: 50%;
+  background: #3c37067a;
+  filter: blur(5px);
+}
+.actor canvas {
+  height: 100%;
+  width: auto;
+  position: relative;
+  display: block;
+  transform-origin: center bottom;
+}
+.actor:last-of-type:before {
+  bottom: 10%;
+  opacity: 0.6;
+}
+.talk {
+  position: absolute;
+  bottom: calc(13% + var(--size) + 22px);
+  translate: -50%;
+  width: max-content;
+  max-width: min(34cqw, 245px);
+  padding: 14px 18px;
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: 0 4px 15px #15372f12;
+  font: 500 clamp(15px, 2cqw, 18px)/1.34 "DM Sans";
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.talk:after {
+  position: absolute;
+  content: "";
+  bottom: -6px;
+  left: calc(50% - 8px);
+  width: 16px;
+  height: 16px;
+  rotate: 45deg;
+  background: inherit;
+}
+.pause {
+  position: absolute;
+  left: 22px;
+  top: 22px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  padding: 0 18px;
+  font-size: 13px;
+}
