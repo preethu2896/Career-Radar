@@ -1,7 +1,7 @@
 from pathlib import Path
 from html import escape
 out=Path('/workspace/shared/F0/f8-company-profile')
-groups=[('Complete responsive pages','preview-full-'),('Initial viewports','preview-viewport-'),('Company identity','preview-identity-'),('Overview','preview-overview-'),('Role cards','preview-role-card-'),('Search and supported control proposals','preview-controls-'),('Reachable pagination','preview-pagination-'),('Career access full pages','access-'),('Career access close-ups','access-closeup-'),('Missing, long, loading and failure states','state-'),('Account menu','account-'),('Current hosted application — intercepted audit','audit-')]
+groups=[('Complete responsive pages','preview-full-'),('Initial viewports','preview-viewport-'),('Company identity','preview-identity-'),('Overview','preview-overview-'),('Role cards','preview-role-card-'),('Career card responsive close-ups','preview-career-'),('Search and supported control proposals','preview-controls-'),('Reachable pagination','preview-pagination-'),('Career access full pages','access-'),('Career access close-ups','access-closeup-'),('Missing, long, loading and failure states','state-'),('Account menu','account-'),('Current hosted application — intercepted audit','audit-')]
 body=''
 for title,prefix in groups:
  files=sorted(p for p in out.glob(prefix+'*.png') if not(prefix=='access-' and p.name.startswith('access-closeup-')))
