@@ -214,5 +214,5 @@ F4B final verification
 - [x] Record F9C acceptance and integrate the approved forms with existing Clerk adapters.
 - [x] Check dynamic local greetings, injection fallback, password focus, suspension and narrow-screen exclusion.
 - [x] Reconcile F8 test harness changes and verify local regression, type and build checks.
-- [ ] Confirm hosted commit and anonymous Clerk boot after release.
+- [x] Confirm hosted commit and anonymous Clerk boot after release (986206f, 199 checks).
 - [ ] Verify consented account flows, Google return, verification, recovery, session restoration, sign-out and physical Safari.

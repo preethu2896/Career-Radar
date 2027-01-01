@@ -25,3 +25,6 @@ F8 local verification complete: 118 tests in 19 files, 253 profile and 14 cancel
 ## F9 approved authentication integration
 
 The owner approved F9C. Branch frontend/f9-clerk-auth starts at 9c7e9ff, rollback deployment 8Jfcjd8qPPD39rqqnTtBXafWAYqW. Local Chromium loaded the connected development SDK without submitting credentials. Release evidence is tracked separately. No change to account services, backend onboarding enforcement or purchase configuration.
+
+### F9 release verification
+Feature c1e6fe5e528a3344130693abdb2e42b01d6f89a9 merged as 986206f133fa671d45fe0bd8aaa00db2bb4d80f3. GitHub reports completed Vercel deployment CCv7GLE7VrQ2QSLgKGYfG8ZpmPrq. The production alias served the new design and initialized Clerk anonymously at /login, /signup, /forgot-password and /reset-password. Rollback remains 9c7e9ff95a27432308d5c018657bf859c4b6506b, deployment 8Jfcjd8qPPD39rqqnTtBXafWAYqW. This evidence checkpoint stays separate to avoid redeployment.
