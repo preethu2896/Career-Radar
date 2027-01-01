@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { ArrowLeft, ArrowRight, Eye, EyeOff, Mail, Check } from "lucide-react";
 
+import google from "./google.svg";
 import "./style.css";
 const params = new URLSearchParams(location.search);
 const states = [
@@ -16,8 +17,13 @@ const states = [
   "existing-account",
   "success",
 ];
+const viewer =
+  window.frameElement?.id === "virtual-desktop" &&
+  window.parent.location.pathname === "/f9c/desktop/";
 const wide = matchMedia(
-  "(min-width: 1000px) and (min-height: 560px) and (hover:hover) and (pointer:fine)",
+  viewer
+    ? "(min-width:1000px)"
+    : "(min-width: 1000px) and (min-height: 560px) and (hover:hover) and (pointer:fine)",
 );
 function App() {
   const [mode, setMode] = useState(
@@ -71,6 +77,45 @@ function App() {
   }, [desktop]);
   useEffect(() => api.current?.stage(stage), [stage]);
   useEffect(() => api.current?.motion(still), [still]);
+  useEffect(() => {
+    if (!viewer) return;
+    function command(e: Event) {
+      const cmd = (e as CustomEvent<string>).detail;
+      if (cmd === "signin" || cmd === "signup") {
+        change(cmd);
+        return;
+      }
+      if (cmd === "release") {
+        (document.activeElement as HTMLElement)?.blur();
+        return;
+      }
+      if (cmd === "privacy") {
+        document
+          .querySelector<HTMLInputElement>("[data-private]")
+          ?.focus({ preventScroll: true });
+        return;
+      }
+      if (cmd === "open") {
+        document
+          .querySelector<HTMLInputElement>("[name=email]")
+          ?.focus({ preventScroll: true });
+        return;
+      }
+      if (cmd === "sample") {
+        const field =
+          document.querySelector<HTMLInputElement>("[name=givenName]");
+        if (field) {
+          field.focus({ preventScroll: true });
+          field.value = "Preetham";
+          field.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+        return;
+      }
+      api.current?.demo(["replay", "name", "chat"].indexOf(cmd));
+    }
+    window.addEventListener("review", command);
+    return () => window.removeEventListener("review", command);
+  }, []);
   function change(nextMode: string, nextState = "default") {
     setMode(nextMode);
     setState(nextState);
@@ -114,9 +159,15 @@ function App() {
     const visible = Boolean(show[name]);
     return (
       <label className="field">
-        <span>{label}</span>
+        <span className="caption">
+          <span>{label}</span>
+          {!confirm && (signup || reset) && (
+            <small id="password-help">At least 15 characters</small>
+          )}
+        </span>
         <div className="password-wrap">
           <input
+            readOnly={viewer}
             id={name}
             name={name}
             minLength={signup || reset ? 15 : undefined}
@@ -150,8 +201,8 @@ function App() {
   }
   return (
     <>
-      <details className="review-tools">
-        <summary>F9B · Preview controls · Sample data only</summary>
+      <details className="review-tools" hidden={viewer || !params.has("tools")}>
+        <summary>F9C · Preview controls · Sample data only</summary>
         <div>
           <a href="../">Gallery and audit</a>
           <label>
@@ -203,27 +254,44 @@ function App() {
         </div>
       </details>
       <main className="auth-review">
-        <div className="composition">
-          {desktop && <div ref={panel} className="meadow" key="scene" />}
+        <div className={"composition" + (desktop ? " split" : "")}>
+          {desktop && (
+            <aside className="meadow" key="scene">
+              <div ref={panel} className="stage" />
+            </aside>
+          )}
           <section
             key="panel"
             className="auth-panel"
             aria-labelledby="form-heading"
           >
-            <a
-              href="/"
-              className="brand"
-              aria-label="CareerRadar home"
-              onClick={(e) => {
-                e.preventDefault();
-                previewAction();
-              }}
-            >
-              <img src="/hero/logo.png" width="28" height="28" alt="" />
-              <span>
-                career<span>radar</span>
-              </span>
-            </a>
+            <header className="identity">
+              <a
+                href="/"
+                className="brand"
+                aria-label="CareerRadar home"
+                onClick={(e) => {
+                  e.preventDefault();
+                  previewAction();
+                }}
+              >
+                <img src="/hero/logo.png" width="28" height="28" alt="" />
+                <span>
+                  career<span>radar</span>
+                </span>
+              </a>
+              <a
+                className="back"
+                href="/"
+                onClick={(e) => {
+                  e.preventDefault();
+                  previewAction();
+                }}
+              >
+                <ArrowLeft size={16} />
+                Back to CareerRadar
+              </a>
+            </header>
             <header className="form-intro">
               <h1 id="form-heading">{title}</h1>
               <p>
@@ -263,7 +331,8 @@ function App() {
                       type="button"
                       onClick={previewAction}
                     >
-                      <span aria-hidden="true">G</span>Continue with Google
+                      <img src={google} alt="" width="20" height="20" />
+                      Continue with Google
                     </button>
                     <div className="divider">
                       <span>or use email</span>
@@ -307,11 +376,23 @@ function App() {
                       <span>First name</span>
                       <input
                         name="givenName"
+                        readOnly={viewer}
                         required
                         autoComplete="given-name"
                         onFocus={() => api.current?.event("name")}
+                        onInput={(e) => {
+                          const field = e.currentTarget;
+                          api.current?.typing(
+                            () => field.value,
+                            (e.nativeEvent as InputEvent).isComposing,
+                          );
+                        }}
+                        onCompositionEnd={(e) => {
+                          const field = e.currentTarget;
+                          api.current?.typing(() => field.value, false);
+                        }}
                         onBlur={(e) =>
-                          desktop && api.current?.greet(e.currentTarget.value)
+                          api.current?.completed(e.currentTarget.value)
                         }
                       />
                     </label>
@@ -321,6 +402,7 @@ function App() {
                       <span>Email address</span>
                       <input
                         name="email"
+                        readOnly={viewer}
                         required
                         type="email"
                         autoComplete="username"
@@ -358,11 +440,6 @@ function App() {
                       {signup || reset
                         ? password("Confirm password", "confirmPassword", true)
                         : null}
-                      {signup || reset ? (
-                        <small id="password-help" className="password-help">
-                          Use at least 15 characters.
-                        </small>
-                      ) : null}
                     </>
                   ) : null}
                   {!signup && !code && !recovery && !reset ? (
@@ -460,17 +537,12 @@ function App() {
             {code && (
               <p className="fine-print">Check your inbox, including spam.</p>
             )}
-            <a
-              className="back"
-              href="/"
-              onClick={(e) => {
-                e.preventDefault();
-                previewAction();
-              }}
-            >
-              <ArrowLeft size={16} />
-              Back to CareerRadar
-            </a>
+
+            {!viewer && !params.has("tools") && (
+              <small className="disclaimer">
+                Design preview · Use sample data only
+              </small>
+            )}
           </section>
         </div>
       </main>

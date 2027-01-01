@@ -83,3 +83,7 @@ F8 original Company Profile is owner accepted at 9c7e9ff. Owner requests explori
 ## F9B authentication proposal — awaiting visual approval
 
 Keep the authentication form first in the loading path. Desktop sign-in and signup share the original static meadow with all three tactile characters. Preserve original silhouettes and imply walking by shifting weight. Let Glide fly. Load no scene module, art or dialogue on compact or touch-first layouts. Mount independently of the form so a resize preserves its fields. Only the first name may personalize local decorative dialogue, on completion. Close all eyes on password focus even during arrival or reduced motion. Keep form messages authoritative and never hold navigation for animation. See docs/F9B-LIVING-MEADOW.md. This supersedes F9 design exploration only.
+
+## F9C review — owner corrections
+
+Place a single return link in the authentication brand header so users need not reach the end of the form. Fit the standard form using dynamic viewport spacing and permit natural overflow for short and enlarged views. The 52% desktop meadow carries “Good things are on the horizon.” above the cast. Respond to settled first-name input after 1.1 seconds with blur fallback. Keep the phone-accessible scaled desktop viewer isolated from normal form-only mobile delivery. See docs/F9C-AUTH-REVIEW.md for the measurements and approval boundary.

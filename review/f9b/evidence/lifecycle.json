@@ -1,0 +1,11 @@
+[
+  "three entrances including banked flight",
+  "arrival dialogue",
+  "pause releases timers and animations",
+  "cursor moves all three gazes",
+  "no eye changes while hovering during privacy",
+  "unmount releases timers and frames",
+  "minimum desktop keeps focus and skips replay",
+  "below threshold excludes scene",
+  "form usable after module failure"
+]

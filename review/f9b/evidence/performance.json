@@ -1,0 +1,201 @@
+[
+  {
+    "app": "f9c",
+    "query": "",
+    "width": 1440,
+    "entrance": {
+      "frames": 184,
+      "draws": 9,
+      "median": 16.7,
+      "p95": 16.7
+    },
+    "conversation": {
+      "frames": 459,
+      "draws": 14,
+      "median": 16.7,
+      "p95": 16.7
+    },
+    "idle": {
+      "frames": 73,
+      "draws": 2,
+      "median": 16.7,
+      "p95": 16.8
+    },
+    "cursor": {
+      "frames": 68,
+      "draws": 141,
+      "median": 16.7,
+      "p95": 16.7
+    },
+    "long": [],
+    "cls": 3.386140046296296e-05,
+    "ready": 291.8999999985099,
+    "assets": [
+      [
+        "4.woff",
+        25816
+      ],
+      [
+        "1.woff",
+        17544
+      ],
+      [
+        "5.woff",
+        24520
+      ],
+      [
+        "index-xR_BAq4O.js",
+        159154
+      ],
+      [
+        "index-BtcR-ieC.css",
+        8793
+      ],
+      [
+        "logo.png",
+        15224
+      ],
+      [
+        "google-D-_9MXHT.svg",
+        2626
+      ],
+      [
+        "2.woff",
+        17472
+      ],
+      [
+        "scene-DjFFz7dp.js",
+        10246
+      ],
+      [
+        "scene-CMh13ZoP.css",
+        2197
+      ],
+      [
+        "logo.png",
+        0
+      ],
+      [
+        "field.webp",
+        56916
+      ],
+      [
+        "Stack.webp",
+        96070
+      ],
+      [
+        "book.webp",
+        65686
+      ],
+      [
+        "tassel.webp",
+        8744
+      ],
+      [
+        "Glide.webp",
+        50976
+      ]
+    ],
+    "bytes": 561984,
+    "count": 16,
+    "canvas": 475912
+  },
+  {
+    "app": "f9c",
+    "query": "mode=signup",
+    "width": 390,
+    "long": [],
+    "cls": 1.0879697221535904e-05,
+    "ready": null,
+    "assets": [
+      [
+        "4.woff",
+        25816
+      ],
+      [
+        "1.woff",
+        17544
+      ],
+      [
+        "5.woff",
+        24520
+      ],
+      [
+        "index-BtcR-ieC.css",
+        8793
+      ],
+      [
+        "index-xR_BAq4O.js",
+        159154
+      ],
+      [
+        "logo.png",
+        15224
+      ],
+      [
+        "google-D-_9MXHT.svg",
+        2626
+      ],
+      [
+        "2.woff",
+        17472
+      ],
+      [
+        "logo.png",
+        0
+      ]
+    ],
+    "bytes": 271149,
+    "count": 9,
+    "canvas": 0
+  },
+  {
+    "app": "f9c",
+    "query": "",
+    "width": 390,
+    "long": [],
+    "cls": 0.00020960155147182056,
+    "ready": null,
+    "assets": [
+      [
+        "4.woff",
+        25816
+      ],
+      [
+        "1.woff",
+        17544
+      ],
+      [
+        "5.woff",
+        24520
+      ],
+      [
+        "index-xR_BAq4O.js",
+        159154
+      ],
+      [
+        "index-BtcR-ieC.css",
+        8793
+      ],
+      [
+        "logo.png",
+        15224
+      ],
+      [
+        "google-D-_9MXHT.svg",
+        2626
+      ],
+      [
+        "logo.png",
+        0
+      ],
+      [
+        "2.woff",
+        17472
+      ]
+    ],
+    "bytes": 271149,
+    "count": 9,
+    "canvas": 0
+  }
+]

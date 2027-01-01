@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';connect-src 'none';form-action 'none';style-src 'self' 'unsafe-inline'">
+<meta name="robots" content="noindex,nofollow">
+<title>Desktop design review · CareerRadar</title>
+<style>
+@font-face{font-family:DM;src:url(/hero/1.woff)}
+@font-face{font-family:IS;src:url(/hero/5.woff)}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f1e8;color:#15372f;font:14px/1.4 DM,sans-serif}
+main{max-width:1440px;margin:auto;padding:12px max(10px,env(safe-area-inset-left),env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom))}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between}
+a{color:#50682c;min-height:44px;display:inline-flex;align-items:center}
+h1{font:30px/1.1 IS;margin:0}
+p{margin:6px 0 12px}
+#frame{position:relative;aspect-ratio:1440/900;contain:paint;outline:1px solid #15372f33;border-radius:8px;background:#faf9f4}
+iframe{position:absolute;top:0;left:0;border:none;transform-origin:top left;width:1440px;height:900px}
+section{max-width:720px;margin:auto}
+nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(138px,48%),1fr));gap:7px;margin:12px 0}
+button{font:inherit;line-height:1.15;background:#faf9f4;color:inherit;border-radius:12px;border:1px solid #15372f40;min-height:46px;padding:6px;cursor:pointer}
+button:focus-visible{outline:3px solid #cd5634}button[aria-pressed=true]{background:#15372f;color:white}
+#pad{touch-action:none;cursor:crosshair;display:flex;justify-content:center;align-items:center;background:#e4e9d4;border-radius:12px;height:66px}
+@media(orientation:landscape) and (max-height:540px){main{display:grid;grid-template-columns:1fr 31%;gap:10px}#frame{position:sticky;top:8px;align-self:start}header{grid-column:1/-1}nav{grid-template-columns:1fr 1fr;font-size:13px}h1{font-size:24px}}
+@media(max-width:700px) and (orientation:portrait){#frame{position:sticky;top:0;z-index:2}main{padding-top:6px}}
+</style>
+<main>
+<header><h1>Desktop design review</h1><a href="../">Gallery</a></header>
+<div id="frame"><iframe id="virtual-desktop" title="CareerRadar 1440 by 900 desktop preview"></iframe></div>
+<section>
+<p>Demonstration only. No sign-in. Pinch to zoom or rotate your phone. Use the controls below for sample fields.</p>
+<nav>
+<button id="signin">Sign in</button><button id="signup">Sign up</button>
+<button id="replay">Replay entrance</button><button id="reset">Reset demo</button>
+<button id="sample">Enter sample name</button><button id="name">Name conversation</button>
+<button id="privacy">Password privacy</button><button id="open">Reopen eyes</button>
+<button id="chat">Mascot conversation</button><button id="still">Reduced motion</button>
+<button id="stack">Greet Stack</button><button id="mark">Greet Mark</button><button id="glide">Greet Glide</button>
+</nav>
+<div id="pad">Drag here to guide their gaze</div>
+<p>Let the trio settle before trying hover. Speech and password privacy take priority over gaze.</p>
+<a href="../meadow.mp4">Play the full recording</a>
+</section></main>
+<script src="viewer.js"></script></html>

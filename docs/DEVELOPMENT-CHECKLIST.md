@@ -229,3 +229,11 @@ F4B final verification
 - [x] Test nine layouts and publish private review captures, recording, demonstrations and lab measurements.
 - [ ] Obtain owner visual acceptance before integrating with Clerk.
 - [ ] Reconcile reviewed F8 evidence-only tests selectively during final implementation. Keep server onboarding coordination separate.
+
+## F9C — isolated refinement
+
+- [x] Move Back to CareerRadar into the header and use the official local Google icon.
+- [x] Verify compact sign-in, signup, validation, enlarged text and keyboard-height simulations.
+- [x] Verify editorial meadow clearance, typing greetings, password privacy and mobile scene exclusion.
+- [x] Provide a phone-accessible desktop viewer, direct PNGs, H.264 recording and private gallery.
+- [ ] Owner physical iPhone review and visual acceptance before final Clerk integration.

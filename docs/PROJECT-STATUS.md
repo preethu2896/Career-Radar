@@ -27,3 +27,7 @@ F8 original Company Profile is owner accepted at production main 9c7e9ff. F9 aud
 ## F9B — private review ready
 
 Branch docs/f9b-living-meadow extends the original F9 audit checkpoint 6919c19. The proposed desktop trio and compact form are independent of production. Isolated TypeScript and Vite checks passed, along with 209 responsive, 45 functional and 9 lifecycle checks on the review server. All 56 gallery and media destinations responded successfully. See [F9B evidence](F9B-LIVING-MEADOW.md). Await visual acceptance. No provider, production, physical Safari or real-user verification. No F8 evidence merge or F10 work.
+
+## F9C review available
+
+docs/f9c-mobile-desktop-review extends verified F9B 4d1c67c. See [F9C measurements and gallery](F9C-AUTH-REVIEW.md). Private review service checked with controlled Chromium. The 320×568 signup requires 168px of vertical travel. No production change, live identity operation or F10 work. Await owner iPhone review.

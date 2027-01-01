@@ -7,9 +7,10 @@ export default defineConfig({
   envDir: root,
   plugins: [react()],
   publicDir: false,
-  base: "/f9b/interactive/",
+  base: "/f9c/interactive/",
   build: {
-    outDir: "/workspace/shared/F0/f9b/interactive",
+    assetsInlineLimit: 0,
+    outDir: "/workspace/shared/F0/f9c/interactive",
     emptyOutDir: true,
   },
   resolve: { dedupe: ["react", "react-dom", "lucide-react"] },

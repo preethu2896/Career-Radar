@@ -72,3 +72,58 @@
   padding: 0 18px;
   font-size: 13px;
 }
+.editorial {
+  position: absolute;
+  top: 10%;
+  left: 9%;
+  width: 82%;
+  pointer-events: none;
+}
+.editorial strong {
+  font-size: clamp(11px, 1.6cqw, 14px);
+  letter-spacing: 0.16em;
+  color: var(--olive);
+}
+.editorial h2 {
+  font: normal min(10cqw, 9cqh, 92px)/0.99 "Instrument Serif";
+  letter-spacing: -0.025em;
+  margin: 1.6cqh 0 2cqh;
+}
+.editorial p {
+  font-size: clamp(15px, 2.35cqw, 20px);
+  max-width: 39ch;
+  line-height: 1.44;
+  margin: 0;
+  text-wrap: balance;
+}
+.pause {
+  left: auto;
+  right: 16px;
+  top: 14px;
+}
+@container (height<700px) {
+  .editorial {
+    top: 7%;
+    left: 7%;
+    width: 86%;
+  }
+  .editorial h2 {
+    font-size: 7.6cqh;
+    margin: 1cqh 0;
+  }
+  .editorial p {
+    font-size: 15px;
+  }
+  .talk {
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+}
+@container (width < 640px) {
+  .editorial p {
+    max-width: min(39ch, 54cqw);
+  }
+  .talk {
+    max-width: 36cqw;
+  }
+}

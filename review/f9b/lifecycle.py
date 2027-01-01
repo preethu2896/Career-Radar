@@ -2,8 +2,8 @@
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import json
-out=Path('/workspace/shared/F0/f9b')
-base='http://localhost:3000/f9b/interactive/'
+out=Path('/workspace/shared/F0/f9c')
+base='http://localhost:3000/f9c/interactive/'
 passed=[]
 def test(v,k):
     assert v,k

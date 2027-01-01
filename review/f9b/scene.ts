@@ -198,7 +198,25 @@ export function mount(
   bubble.hidden = true;
   toggle.className = "pause";
   toggle.textContent = "Pause scene";
-  root.append(group, toggle);
+  // Static editorial content mounts only after the desktop stylesheet is ready.
+  const editorial = document.createElement("div");
+  editorial.className = "editorial";
+  const eyebrow = document.createElement("strong"),
+    title = document.createElement("h2"),
+    accent = document.createElement("em"),
+    copy = document.createElement("p");
+  eyebrow.textContent = "YOUR NEXT CHAPTER";
+  accent.textContent = "horizon.";
+  title.append(
+    "Good things are",
+    document.createElement("br"),
+    "on the ",
+    accent,
+  );
+  copy.textContent =
+    "Discover new possibilities, find your direction and take the next step with confidence.";
+  editorial.append(eyebrow, title, copy);
+  root.append(editorial, group, toggle);
   const abort = new AbortController(),
     { signal } = abort;
   const canvases = cast.map((n, i) => {
@@ -357,6 +375,25 @@ export function mount(
     }
     next(0);
   }
+  let greeted = false;
+  function typing(read: () => string, composing: boolean) {
+    cancel("name");
+    if (personal) quiet();
+    greeted = false;
+    if (!composing && moving())
+      later("name", 1100, () => {
+        const raw = read();
+        if (Array.from(raw.trim()).length >= 2) {
+          greet(raw);
+          greeted = true;
+        }
+      });
+  }
+  function completed(raw: string) {
+    cancel("name");
+    if (!greeted) greet(raw);
+    greeted = true;
+  }
   function greet(raw: string) {
     if (priority || privateField || !moving()) return;
     interacted = true;
@@ -425,6 +462,7 @@ export function mount(
       return;
     }
     if (privateField) return;
+    cancel("name");
     privateField = true;
     interacted = true;
     active = blink = -1;
@@ -526,6 +564,8 @@ export function mount(
     if (moving()) rest();
   }
   function update(v: string) {
+    cancel("name");
+    greeted = false;
     stage = v;
     interacted = true;
     priority = !["signin", "signup"].includes(v);
@@ -538,7 +578,7 @@ export function mount(
     else say(stage, lines[stage]!.slice(0, 1));
   }
   function demo(i: number) {
-    if (!moving() || privateField || priority) return;
+    if (!moving() || privateField || priority || i < 0) return;
     if (!i) {
       stop();
       arrive();
@@ -624,6 +664,8 @@ export function mount(
     stage: update,
     privacy,
     greet,
+    typing,
+    completed,
     demo,
     event(key: string) {
       if (key === "email" && personal) last.set("email", performance.now());

@@ -1,7 +1,7 @@
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import json
-out=Path('/workspace/shared/F0/f9b')
+out=Path('/workspace/shared/F0/f9c')
 data=[]
 script="""window.metrics={long:[],cls:0,frames:[],draws:0}
 new PerformanceObserver(l=>l.getEntries().forEach(e=>metrics.long.push([e.startTime,e.duration]))).observe({type:'longtask',buffered:true})
@@ -12,7 +12,7 @@ window.sample=()=>{let end=performance.now()+15000;requestAnimationFrame(functio
 """
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path='/usr/bin/chromium')
- for app,q,w,h,dpr in [('f9-auth','motion=subtle',1440,900,1)]*3+[('f9b','',1440,900,1),('f9b','mode=signup',390,844,3),('f9b','',390,844,3)]:
+ for app,q,w,h,dpr in [('f9c','',1440,900,1),('f9c','mode=signup',390,844,3),('f9c','',390,844,3)]:
     p=b.new_page(viewport=dict(width=w,height=h),device_scale_factor=dpr)
     p.add_init_script(script)
     p.goto('http://localhost:3000/'+app+'/interactive/?'+q)
@@ -25,7 +25,7 @@ with sync_playwright() as pw:
         frames,draws=p.evaluate('[metrics.frames,metrics.draws]')
         delta=sorted(y-x for x,y in zip(frames,frames[1:]))
         info[label]=dict(frames=len(frames),draws=draws,median=round(delta[len(delta)//2],1),p95=round(delta[int(len(delta)*.95)],1))
-    if app=='f9b' and w>1000:
+    if app=='f9c' and w>1000:
         p.wait_for_function("performance.getEntriesByName('scene-ready').length>0")
         p.evaluate("sample()")
         run('entrance',3050)

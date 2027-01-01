@@ -2,8 +2,8 @@
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import json,sys
-out=Path('/workspace/shared/F0/f9b')
-base='http://localhost:3000/f9b/interactive/'
+out=Path('/workspace/shared/F0/f9c')
+base='http://localhost:3000/f9c/interactive/'
 checks=[];errors=[]
 def check(ok,label):
     assert ok,label
@@ -25,7 +25,7 @@ def eyes(p,mode):
     check(p.locator('.troupe').get_attribute('data-eyes')==mode,'eyes '+mode)
 def state(p,s):
     p.locator('details').evaluate('(el)=>el.open=true')
-    p.locator('[aria-label="Preview state"]').select_option(s)
+    p.locator('[aria-label="Preview state"]').evaluate("(e,s)=>{e.value=s;e.dispatchEvent(new Event('change',{bubbles:true}))}",s)
     p.locator('details').evaluate('(el)=>el.open=false')
     p.wait_for_timeout(250)
 def layout(p,key,desk):
@@ -46,6 +46,10 @@ def matrix():
             layout(p,k,w>=1000)
             check(p.locator('input').first.bounding_box()['y']<h-45,k+' first field')
             shot(p,k)
+            if k=='signin-1440x900':
+                p.locator('.meadow').screenshot(path=out/'editorial.png')
+            if w>=1000:
+                check(p.evaluate("""(()=>{let b=document.querySelector('.talk').getBoundingClientRect(),a=document.querySelector('.editorial').getBoundingClientRect();return a.bottom<b.top&&b.left>=0&&b.right<=innerWidth*.52&&b.bottom<document.querySelector('canvas').getBoundingClientRect().top})()"""),'speech clearance '+k)
             if w in [1440,390] and h in [900,844] and mode=='signin':
                 for s in ['verification','invalid-code','recovery','reset','pending','invalid-credentials','network-error','existing-account','success']:
                     state(p,s)
@@ -92,7 +96,7 @@ def functions():
     for j,v in enumerate(['   Zoë 李   ','<script>void 0</script>','λ'*90,'']):
         p=page(query='mode=signup')
         n=p.locator('[name=givenName]');n.focus();n.fill(v)
-        p.wait_for_timeout(1050)
+        p.wait_for_timeout(700)
         check('meet you' not in p.locator('.talk').inner_text(),'no greeting while editing')
         p.keyboard.press('Tab');p.wait_for_timeout(2690)
         check(p.locator('.talk').inner_text()==('Lovely to meet you, Zoë 李.' if j==0 else 'Lovely to meet you.'),'local name or fallback '+str(j))
@@ -102,6 +106,18 @@ def functions():
         state(p,'pending')
         check('moment' in p.locator('.talk').inner_text(),'pending replaces dialogue')
         p.close()
+    p=page(query='mode=signup')
+    n=p.locator('[name=givenName]');n.fill('Pr');p.wait_for_timeout(580);n.fill('Preetham')
+    p.wait_for_timeout(750)
+    check('Hello there' not in p.locator('.talk').inner_text(),'typing debounce reset')
+    p.locator('.talk').filter(has_text='Preetham').wait_for()
+    check(n.evaluate('el=>el===document.activeElement'),'greet while focused')
+    p.screenshot(path=out/'demo-name.png')
+    n.press('Tab')
+    check('Preetham' in p.locator('.talk').inner_text(),'blur no duplicate')
+    p.locator('#password').focus();p.wait_for_timeout(380);eyes(p,'closed')
+    p.screenshot(path=out/'demo-privacy.png')
+    p.close()
     p=page(query='demo=chat')
     for txt in ['Ready','Patience','Good things']:
         p.wait_for_function('txt=>document.querySelector(".talk").textContent.includes(txt)',arg=txt)

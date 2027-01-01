@@ -129,3 +129,7 @@ The gallery's 105 screenshot/evidence links returned HTTP200. All four fixed des
 ## F9B owner direction and review status
 
 [Living meadow refinement](F9B-LIVING-MEADOW.md) supersedes the single-character visual proposal. Preserve this earlier audit and gallery. Desktop now previews all three companions and compact layouts exclude the scene entirely. The narrowly authorized first-name blur greeting is ephemeral. The scene reads no email, password, code or provider response. Success is explicitly simulated only. Provider configuration was not rechecked or changed. The F8 test reconciliation plan above remains pending and has not been merged.
+
+## F9C refinement
+
+The [F9C preview](F9C-AUTH-REVIEW.md) retains mock-only controls, existing Clerk requirements, local Google artwork and the home path. First-name personalization uses a cancellable settled-input timer with blur fallback. The desktop viewer's controlled fields are read-only and no real authentication occurs. F8 evidence reconciliation remains deferred.

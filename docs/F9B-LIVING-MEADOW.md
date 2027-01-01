@@ -31,3 +31,7 @@ Instrumented frame interval median 16.7ms across all four windows. P95 entrance 
 Reproduce using the existing toolchain from review/f9b with the approved /hero resources served alongside the isolated output. Run tsc --noEmit -p tsconfig.json, vite build --config vite.config.ts, then verify.py, lifecycle.py, measure.py, record.py, gallery.py and hosted.py with Python. Recording uses Chromium screencast timestamps and local FFmpeg. Keep generated media outside source and production. The portal is private to the owner.
 
 Hosted checks on the configured Cloud port returned HTTP 200 for 56 unique gallery destinations. Chromium verified the four fixed frames, arrival, personalized sample, privacy, conversation and reduced-motion links via the non-loopback service. A CSP-restricted string evaluation in the link test was replaced with visible-text locators. No CSP change was needed. There are 38 PNGs and a 26-second browser capture. The owner's external authenticated session is not independently verified.
+
+## F9C follow-up
+
+The F9B checkpoint and hosted output are preserved. [F9C](F9C-AUTH-REVIEW.md) replaces blur-only greetings with a 1.1s settled-input delay plus blur fallback, adds editorial copy and compact header spacing, and supplies a phone-accessible desktop viewer outside normal mobile authentication.
