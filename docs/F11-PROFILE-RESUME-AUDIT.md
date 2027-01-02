@@ -17,3 +17,6 @@ Run publish.sh to stage static files and existing assets, check.py for the matri
 
 ## F11A isolated successor
 Review proposed professional sections in review/meadow/profile.js. Identity remains separate. Replacement commits only simulated PDF metadata before suggestions appear. Keep profile discards suggestions. Save selected explicitly replaces selected singleton values, adds list values and preserves omitted fields. Profile edits use a draft and version check. Removal clears pending work and leaves saved profile data. Real deletion of candidate account rows, related storage cleanup and authorization need independent verification. See review/meadow/proposal.sql and verify.sql, outside migration discovery.
+
+## Automatic initial population
+Only the first setup document fills the empty professional model automatically. Edits, confirmations and extracted entries carry distinct source metadata. A replacement is independently saved in memory and conflicting entries stay optional. The updated SQL proposal rejects untyped entries and duplicate identity columns. See review/meadow/README.md for canonical mapping and outstanding transaction work.

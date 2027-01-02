@@ -237,3 +237,12 @@ F4B final verification
 - [ ] Owner review, physical Safari picker, keyboard and assistive technology tests.
 - [ ] Verify deployed schema, functions, grants, server onboarding check and dependencies.
 - [ ] Authorize schema separately, integrate atomic reviewed writes and verify real storage and accounts.
+
+## Two-step F10/F11 revision
+- [x] Replace five onboarding stages with résumé and optional preferences.
+- [x] Populate Profile automatically and protect edits on replacement.
+- [x] Check direct Jobs navigation, Back, fallback and mobile scene exclusion.
+- [x] Test typed supplemental records, ownership and revision guards locally.
+- [x] Run nine sizes, regression, builds, bundle safety and advisory review.
+- [ ] Owner acceptance and physical Safari review.
+- [ ] Resolve dependencies and verify production schema, ownership and atomic writes before rollout.

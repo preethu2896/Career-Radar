@@ -7,7 +7,7 @@
   ><link rel="stylesheet" href="ui.css" />
   <body class="review">
     <h2>Desktop design review</h2>
-    <small>1440 × 900 · Simulated data · Pinch to zoom</small>
+    <small>1440 × 900 · Simulated data · Synthetic files only · Pinch to zoom</small>
     <div class="viewport">
       <iframe
         title="Desktop preview"
@@ -32,15 +32,24 @@
       openView(location.search.includes('profile'))
       add('Onboarding',()=>openView(false));add('Profile',()=>openView(true))
       const get=k=>f.contentDocument.querySelector(k)
+      let observer
       function sync(){
         buttons.querySelectorAll('[data-action]').forEach(n=>n.remove())
-        for(const [key,label] of Object.entries({sample:'Use sample',consent:'Toggle consent',read:'Read PDF',review:'Review skills',apply:'Continue',finish:'Save',Profile:'View profile',edit:'Edit',replace:'Replace',cancel:'Cancel'})){
-         let el=key==='consent'?get('#consent'):key==='review'?get('[data-group=Skills] summary'):get('[data-a="'+key+'"]')
-         if(!el||el.disabled||!el.getClientRects().length)continue
-         add(label,()=>{el.click();sync()});buttons.lastChild.dataset.action=key
+        if(get('[type=file]')){
+          add('Use sample',async()=>{
+            const input=get('[type=file]'),name=get('.product-account')?'engineering.pdf':'career.pdf'
+            const file=new File([await(await fetch('./pdf/'+name)).blob()],name,{type:'application/pdf'})
+            const transfer=new DataTransfer();transfer.items.add(file)
+            input.files=transfer.files;input.dispatchEvent(new Event('change',{bubbles:true}))
+          });buttons.lastChild.dataset.action='sample'
+        }
+        for(const [key,label] of Object.entries({consent:'Toggle consent',read:'Continue',finish:get('[data-pref]')&&!get('.product-account')?'Explore jobs':'Save',back:'Back',Profile:'View profile',edit:'Edit',replace:'Replace',cancel:'Cancel',apply:'Save selected'})){
+          let el=key==='consent'?get('#consent'):get('[data-a="'+key+'"]')
+          if(!el||el.disabled||(!el.getClientRects().length&&key!=='Profile'))continue
+          add(label,()=>{el.click();sync()});buttons.lastChild.dataset.action=key
         }
       }
-      f.onload=()=>{sync();new MutationObserver(sync).observe(get('#app'),{attributes:true,childList:true,subtree:true})}
+      f.onload=()=>{observer?.disconnect();sync();observer=new MutationObserver(sync);observer.observe(get('#app'),{attributes:true,childList:true,subtree:true})}
     </script>
   </body>
 </html>

@@ -15,7 +15,7 @@ const btn = (id, text, c = "", disabled = false) =>
   text +
   "</button>";
 const logo =
-  '<img width=28 height=28 alt="" src=logo.png><span class=cr-navbar-wordmark>career<span>radar</span></span>';
+  '<img width=28 height=28 alt="" src=/story2/logo.png><span class=cr-navbar-wordmark>career<span>radar</span></span>';
 const header =
   '<header class="sf-header cr-site-navbar product-navbar jobs-product-navbar"><a href="#jobs" class="auth-logo" aria-label="CareerRadar">' +
   logo +
@@ -27,24 +27,24 @@ const header =
 const uploadIcon =
   '<svg width=32 height=32 fill=none stroke=currentColor stroke-width=1.6 viewBox="0 0 24 24"><path d="M12 16V3m-6 6 6-6 6 6M3 15v4q0 2 2 2h14q2 0 2-2v-4"/></svg>';
 import * as engine from "./engine";
-import { safeLink, sensitive } from "./validation";
+import { single, limits, validEntry, historyFor } from "./document";
 import { renderProfile } from "./profile";
 const q = new URLSearchParams(location.search),
   $ = (s) => document.querySelector(s),
   app = $("#app");
 if (q.has("bench")) window.engine = engine;
 const fields =
-  "Name|Headline|Location|Phone|Summary|Experience|Experience estimate|Internships|Education|Skills|Projects|Certifications|Achievements|Languages|Publications|Volunteering|Links|Target roles|Preferred locations|Work preferences".split(
+  "Name|Headline|Location|Phone|Email|Summary|Experience|Experience estimate|Internships|Education|Skills|Projects|Certifications|Achievements|Languages|Publications|Volunteering|Links|Target roles|Preferred locations|Work preferences".split(
     "|",
   );
-const single = [
-  "Name",
-  "Headline",
-  "Location",
-  "Phone",
-  "Summary",
-  "Experience estimate",
-];
+let historyData = {},
+  pdf = null,
+  analysis = null,
+  docVersion = 0,
+  stopJobs,
+  checking = false,
+  disposed = false;
+const preferencesKeys = fields.slice(-3);
 let profile = q.has("profile"),
   stage = profile ? "profile" : "start",
   version = 1,
@@ -56,9 +56,6 @@ let profile = q.has("profile"),
   rows = [],
   draft = {},
   message = "",
-  roles = [],
-  failure = false,
-  notice = "",
   scene,
   dispose;
 let data = profile
@@ -79,6 +76,7 @@ let data = profile
     }
   : {};
 if (profile) saved = "career.pdf";
+historyData = historyFor(data, {}, "confirmed", 0);
 const mq = matchMedia(
   "(min-width:1100px) and (min-height:650px)" +
     (q.has("wide") ? "" : " and (pointer:fine)"),
@@ -91,7 +89,7 @@ async function sync() {
   }
   const mod = await import("./scene").catch(() => null);
   if (!mod) return;
-  if (!profile && mq.matches && !dispose) {
+  if (!disposed && !profile && mq.matches && !dispose) {
     scene = mod;
     dispose = mod.mount();
     mod.react(stage);
@@ -105,11 +103,17 @@ function clear() {
   consent = false;
   rows = [];
   draft = {};
-  roles = [];
-  notice = message = "";
-  failure = false;
+
+  message = "";
+  checking = false;
+  analysis = null;
 }
 function erase() {
+  disposed = true;
+  mq.onchange = null;
+  stopJobs?.();
+  historyData = {};
+  pdf = analysis = null;
   clear();
   data = {};
   saved = null;
@@ -143,73 +147,140 @@ const actions = (a, b) => "<div class=actions>" + a + b + "</div>";
 const cancel = () =>
   btn("cancel", profile ? "Keep profile" : "Cancel", "plain");
 function upload() {
+  const name = file?.name;
   return (
-    "<p>Upload your resume and we’ll help you organize your professional experience.</p><div class=drop>" +
+    (profile ? "" : "<p>Upload your résumé to get started.</p>") +
+    "<div class=drop>" +
     uploadIcon +
     "<strong>" +
-    esc(file?.name || "Drop your PDF here") +
-    '</strong><p>PDF only · Up to 5 MiB · Read up to 20 pages</p><input type=file accept=".pdf,application/pdf" hidden>' +
-    btn("pick", file ? "Change file" : "Browse files", "outline") +
-    btn("sample", "Use sample PDF", "plain") +
-    "</div><label class=check><input type=checkbox id=consent " +
+    esc(name || "Drop your PDF here") +
+    '</strong><p>PDF · Up to 5 MiB</p><input type=file accept=".pdf,application/pdf" hidden>' +
+    btn("pick", name ? "Replace" : "Choose PDF", "outline") +
+    (name ? btn("unpick", "Remove", "plain") : "") +
+    "<div role=status class=status>" +
+    (checking
+      ? "Checking file…"
+      : name
+        ? pdf === file
+          ? "Saved for this session"
+          : "Ready to save"
+        : "") +
+    "</div></div>" +
+    "<label class=check><input type=checkbox id=consent " +
     (consent ? "checked" : "") +
-    ">I agree to private storage of my resume.</label><small>Sample files only. Storage is simulated. Text is read on this device. If reading fails, you can add details manually once the PDF is saved.</small>" +
+    ">I agree to private storage of my résumé.</label>" +
     actions(
-      profile ? cancel() : btn("fail", "Test failure", "plain"),
-      btn("read", failure ? "Retry" : "Save & read →", "", !consent || !file),
+      profile ? cancel() : "<span></span>",
+      btn(
+        "read",
+        profile ? "Save résumé" : "Continue →",
+        "",
+        !name || checking || !consent,
+      ),
     )
   );
 }
-function selected(f) {
+async function selected(f) {
   if (!f) return;
-  const retry = failure;
-  clear();
-  failure = retry;
-  file = f;
-  go("start");
-}
-async function read() {
-  if (!file || !consent) return;
-  let id = ++serial;
+  const id = ++serial;
+  engine.stop();
+  analysis = null;
+  file = null;
+  consent = false;
+  checking = true;
+  if (!profile) {
+    message = "";
+    pdf = null;
+    saved = null;
+  }
+  render();
+  let ok = false;
   try {
-    if (!(await engine.valid(file))) throw Error();
-  } catch {
-    if (id === serial)
-      error("Choose a PDF up to 5 MiB with a valid PDF header.");
+    ok = await engine.valid(f);
+  } catch {}
+  if (id !== serial) return;
+  checking = false;
+  if (ok) {
+    file = f;
+    scene?.react("selected");
+  }
+  render();
+  if (!ok) error("Choose a valid PDF up to 5 MiB.");
+  else $("#consent").focus({ preventScroll: true });
+}
+function populate() {
+  if (!analysis) return;
+  const incoming = {};
+  for (const { k, v } of analysis.items || []) {
+    if (!fields.slice(0, -3).includes(k) || !validEntry(k, v)) continue;
+    const list = (incoming[k] ??= []);
+    if (list.length < (single.includes(k) ? 1 : 50) && !list.includes(v))
+      list.push(v);
+    else if (!list.includes(v))
+      message = "Some details exceeded profile limits. You can edit them here.";
+  }
+  for (const k of fields.slice(0, -3)) data[k] = incoming[k] || [];
+  historyData = historyFor(data, historyData, "extracted", docVersion);
+}
+function read() {
+  if (!file || checking || !consent) return;
+  if (pdf === file && !profile) {
+    go("direction");
     return;
   }
-  if (id !== serial) return;
-  if (failure) {
-    failure = false;
-    render();
-    $("[data-a=read]").textContent = "Retry";
-    return error(
-      "Simulated save failed. Your previous PDF is unchanged. Try again.",
-    );
-  }
+  pdf = file;
   saved = file.name;
-  draft = structuredClone(data);
-  base = version;
-  go("reading");
-  const result = await engine.extract(file);
-  if (id !== serial) return;
-  file = null;
-  roles = result.roles || [];
-  rows = (result.items || []).map((x) => ({ ...x, use: false }));
-  message = result.clipped
-    ? "Some information exceeded the review limits. Add missing details manually."
-    : rows.length
-      ? ""
-      : "No suggestions. " +
-        ({
-          locked: "This PDF is protected.",
-          pages: "More than 20 pages.",
-          timeout: "Reading timed out.",
-          empty: "No selectable text.",
-          limit: "Document exceeds processing limits.",
-        }[result.status] || "Could not read enough text.") +
-        " Your simulated PDF save succeeded. Add information manually.";
-  go(rows.length ? "review" : "manual");
+  const id = ++serial;
+  docVersion++;
+  analysis = null;
+  message = "";
+  if (profile) {
+    draft = structuredClone(data);
+    base = version;
+    go("processing");
+  } else {
+    go("direction");
+    scene?.react("reading");
+  }
+  engine.extract(pdf).then((result) => {
+    if (id !== serial) return;
+    analysis = result;
+    if (!result.items?.length)
+      message = "No details found. You can add them in your profile.";
+    else if (result.clipped)
+      message = "Some details exceeded the reading limit.";
+    if (stage === "processing") {
+      rows = (result.items || [])
+        .filter(
+          (r) =>
+            fields.includes(r.k) &&
+            !data[r.k]?.includes(r.v) &&
+            validEntry(r.k, r.v),
+        )
+        .map((r) => ({ ...r, use: false }));
+      if (rows.length) go("compare");
+      else {
+        const text = message || "Your profile already matches this résumé.";
+        clear();
+        go("profile");
+        error(text);
+      }
+    } else {
+      if (!profile) {
+        if (stage === "direction")
+          scene?.react(result.items?.length ? "found" : "direction");
+        return;
+      }
+      // A late result can fill an untouched profile but never replace an active edit.
+      if (stage === "edit" || version !== base) {
+        message = "Your profile changed. Current edits have been kept.";
+        return;
+      }
+      populate();
+      analysis = null;
+      if (stage === "profile") render();
+    }
+  });
 }
 const groups = () =>
   fields
@@ -218,21 +289,23 @@ const groups = () =>
       let list = rows
         .map((r, i) =>
           r.k === k
-            ? "<div class=choice><label class=check><input type=checkbox data-use=" +
+            ? "<div class=choice><button type=button class=outline data-a=choose:" +
               i +
               " " +
-              (r.use ? "checked" : "") +
+              (r.use ? "aria-pressed=true" : "aria-pressed=false") +
               ">" +
-              (single.includes(k) && data[k]?.length
-                ? "Replace current"
-                : "Include") +
+              (r.use
+                ? "Selected"
+                : single.includes(k) && data[k]?.length
+                  ? "Replace current"
+                  : "Include") +
               " · " +
               (r.p === "manual"
                 ? "Manual entry"
                 : "Suggestion · " +
                   (Number.isInteger(r.p) ? "page " : "") +
                   esc(r.p)) +
-              "</label>" +
+              "</button>" +
               editor(k, r.v, i, esc) +
               btn("remove:" + i, "Discard", "plain") +
               "</div>"
@@ -261,7 +334,7 @@ const preferences = () =>
     .map(
       (k, i) =>
         "<label>" +
-        k +
+        (i ? "Preferred locations" : "Preferred roles") +
         " · up to " +
         (i ? 50 : 3) +
         '<textarea data-pref="' +
@@ -269,13 +342,7 @@ const preferences = () =>
         '" placeholder="Separate with commas">' +
         esc((draft[k] || []).join(", ")) +
         "</textarea></label>" +
-        (!i
-          ? "<div class=options>" +
-            roles
-              .map((v, j) => btn("role:" + j, "+ " + esc(v), "outline"))
-              .join("") +
-            "</div>"
-          : ""),
+        "",
     )
     .join("") +
   "<fieldset><legend>Work preferences</legend>" +
@@ -314,23 +381,9 @@ function validate() {
   for (const [k, vs] of Object.entries(draft)) {
     if (single.includes(k) && vs.length > 1)
       throw Error("Keep one " + k + " entry.");
-    if (
-      vs.length >
-      ({ "Target roles": 3, "Work preferences": 3, Skills: 50 }[k] || 50)
-    )
+    if (vs.length > (limits[k] || 50))
       throw Error("Too many entries for " + k + ". Choose which to keep.");
-    if (
-      vs.some(
-        (v) =>
-          !v.trim() ||
-          v.length >
-            (["Name", "Target roles", "Preferred locations"].includes(k)
-              ? 100
-              : 1200) ||
-          sensitive.test(v) ||
-          (k === "Links" && !safeLink(v)),
-      )
-    )
+    if (vs.some((v) => !validEntry(k, v)))
       throw Error(
         "Check " +
           k +
@@ -344,68 +397,71 @@ function save() {
     return error(
       "A newer profile exists. Cancel and reopen to compare before saving.",
     );
-  if (!profile && !saved) return error("Save a PDF first.");
+  if (!profile) {
+    if (!saved || !pdf) return error("Save a PDF first.");
+    for (const k of preferencesKeys) data[k] = draft[k] || [];
+    if (analysis) {
+      populate();
+      analysis = null;
+    }
+    for (const k of preferencesKeys)
+      historyData[k] = historyFor({ [k]: data[k] }, {}, "manual", docVersion)[
+        k
+      ];
+    version++;
+    base = version;
+    return jobs();
+  }
+  historyData = historyFor(
+    draft,
+    historyData,
+    stage === "compare" ? "confirmed" : "manual",
+    docVersion,
+  );
   data = structuredClone(draft);
   version++;
   clear();
-  go(profile ? "profile" : "done");
-  error("Saved in this preview only.");
+  go("profile");
+  error("Changes saved.");
+}
+async function jobs() {
+  profile = true;
+  sync();
+  stopJobs?.();
+  stage = "jobs";
+  history.replaceState({}, "", "/story2/jobs/");
+  app.innerHTML = header + "<div id=jobs></div>";
+  scrollTo(0, 0);
+  const { mount } = await import("./jobs.jsx");
+  if (!disposed && stage === "jobs") stopJobs = mount($("#jobs"));
+}
+function showProfile() {
+  stopJobs?.();
+  stopJobs = null;
+  profile = true;
+  sync();
+  history.replaceState({}, "", "/story2/?profile");
+  go("profile");
 }
 function render() {
   $("#note").textContent = "";
-  const step =
-    ["start", "reading", "review", "direction", "done"].indexOf(
-      stage === "manual" ? "review" : stage,
-    ) + 1;
-  const title = [
-    "Pack your essentials.",
-    "Discover your experience.",
-    "Review your story.",
-    "Find your direction.",
-    "Your journey begins.",
-  ][step - 1];
+  const step = stage === "direction" ? 2 : 1;
+  const title =
+    step === 1 ? "Let's get to know you." : "What are you looking for?";
   const content =
-    step === 1
+    stage === "start"
       ? upload()
-      : step === 2
-        ? "<p>PDF saved in simulation. Reading locally…</p>" + cancel()
-        : step === 3
-          ? "<p>Choose what to include. Edit suggestions or add your own. Unselected details stay out of your profile.</p><small>Up to 50 skills. Dates and grouped history are text for review. " +
-            esc(message) +
-            "</small>" +
-            rows
-              .filter((r) => r.k === "Email")
-              .map(
-                (r) =>
-                  "<p>Resume email · " + esc(r.v) + " (reference only)</p>",
-              )
-              .join("") +
-            groups() +
-            actions(
-              profile ? cancel() : btn("again", "Back", "plain"),
-              btn("apply", profile ? "Save selected" : "Continue →"),
-            )
-          : step === 4
-            ? "<p>Optional · Tell us what you’d like next.</p>" +
-              preferences() +
-              actions(
-                btn("back", "Back", "plain"),
-                btn("finish", "Finish setup →"),
-              )
-            : step === 5
-              ? "<p>Your profile is ready in this simulation.</p><div class=options>" +
-                btn("Jobs", "Explore jobs") +
-                btn("Companies", "Explore companies", "outline") +
-                btn("Profile", "View profile", "plain") +
-                "</div>"
-              : "";
-  const demo =
-    "<aside class=demo>Preview · Synthetic files only · Nothing uploaded<br>" +
-    btn("reset", "Reset demo", "plain") +
-    (stage === "edit" || step === 3 || step === 4
-      ? btn("conflict", "Simulate conflict", "plain")
-      : "") +
-    "</aside>";
+      : stage === "direction"
+        ? "<p>All preferences are optional.</p>" +
+          preferences() +
+          actions(btn("back", "Back", "plain"), btn("finish", "Explore jobs →"))
+        : stage === "processing"
+          ? "<p role=status>Reading résumé…</p>" + cancel()
+          : stage === "compare"
+            ? "<p>Keep your current details or choose changes below.</p>" +
+              groups() +
+              actions(cancel(), btn("apply", "Save changes"))
+            : "";
   app.innerHTML = profile
     ? header +
       renderProfile({
@@ -419,32 +475,28 @@ function render() {
         preferences,
         actions,
         content,
-        title,
-      }) +
-      demo
+        message,
+        title: stage === "processing" ? "Résumé saved." : "Compare details.",
+      })
     : "<main class=onboard><div class=brand>" +
       logo +
-      "</div><section><div class=step>" +
-      [1, 2, 3, 4, 5]
-        .map((n) => '<i class="' + (n <= step ? "on" : "") + '"></i>')
-        .join("") +
-      "<span>" +
+      '</div><section><div class=step><i class=on></i><i class="' +
+      (step === 2 ? "on" : "") +
+      '"></i><span>' +
       step +
-      " / 5</span></div><h1 tabindex=-1>" +
+      " / 2</span></div><h1 tabindex=-1>" +
       title +
       "</h1>" +
       content +
-      "</section>" +
-      demo +
-      "</main>";
+      "</section></main>";
 }
 app.oninput = ({ target: t }) => {
-  let d = t.dataset;
+  const d = t.dataset;
   if (t.id === "consent") {
     consent = t.checked;
-    $("[data-a=read]").disabled = !consent || !file;
+    $("[data-a=read]").disabled = !consent || !file || checking;
   }
-  if (d.use != null) rows[d.use].use = t.checked;
+
   if (d.part != null) {
     const entry = rows[d.part];
     entry.v = Array.from(
@@ -454,6 +506,7 @@ app.oninput = ({ target: t }) => {
   }
   if (d.row != null) rows[d.row].v = t.value;
   if (d.edit) draft[d.edit][+d.i] = t.value;
+  if (d.pref && !profile) scene?.react("choice");
   if (d.pref)
     draft[d.pref] = [
       ...new Set(
@@ -483,30 +536,43 @@ app.onclick = async (e) => {
   if (!a) {
     if (e.target.closest("a")) {
       e.preventDefault();
-      error("Navigation stays inside this preview.");
+      if (e.target.closest("a").getAttribute("href") === "#jobs" && profile)
+        return jobs();
+      error("This page is unavailable.");
     }
     return;
   }
   const [cmd, k, i] = a.split(":");
   try {
     switch (cmd) {
+      case "choose":
+        rows[k].use = !rows[k].use;
+        {
+          const el = e.target.closest("button");
+          el.setAttribute("aria-pressed", String(rows[k].use));
+          el.textContent = rows[k].use ? "Selected · Undo" : "Include change";
+        }
+        return;
       case "pick":
         return $("input[type=file]").click();
-      case "sample": {
-        const id = ++serial,
-          name = profile ? "engineering.pdf" : "career.pdf",
-          b = await (await fetch("./pdf/" + name)).blob();
-        if (id === serial)
-          selected(new File([b], name, { type: "application/pdf" }));
+      case "unpick":
+        serial++;
+        engine.stop();
+        file = null;
+        consent = false;
+        checking = false;
+        analysis = null;
+        if (!profile) {
+          saved = null;
+          pdf = null;
+        }
+        render();
+        $("[data-a=pick]").focus();
         return;
-      }
-      case "fail":
-        failure = true;
-        return error("Next simulated save will fail once.");
       case "read":
         return read();
-      case "again":
       case "replace":
+        analysis = null;
         clear();
         return go("start");
       case "cancel":
@@ -532,23 +598,14 @@ app.onclick = async (e) => {
       }
       case "apply":
         apply();
-        return profile ? save() : go("direction");
-      case "role": {
-        let t = $("[data-pref]");
-        t.value = [
-          ...new Set([...(draft["Target roles"] || []), roles[k]]),
-        ].join(", ");
-        return t.dispatchEvent(new Event("input", { bubbles: true }));
-      }
+        return save();
       case "back":
-        return go(rows.length ? "review" : "manual");
+        return go("start");
       case "finish":
         return save();
       case "Profile":
-        clear();
-        profile = true;
-        sync();
-        return go("profile");
+        if (stage === "jobs" || stage === "profile") showProfile();
+        return;
       case "edit":
         base = version;
         draft = structuredClone(data);
@@ -556,19 +613,15 @@ app.onclick = async (e) => {
       case "delete":
         return go("confirm");
       case "yes":
+        pdf = analysis = null;
         saved = null;
         clear();
         return go("profile");
-      case "conflict":
-        version++;
-        data.Summary = ["A newer simulated edit."];
-        return error("Another session changed the summary.");
-      case "reset":
       case "Sign out":
         erase();
-        return location.reload();
+        return location.replace("/story2/");
       default:
-        error("Navigation stays inside this preview.");
+        error("This page is unavailable.");
     }
   } catch (err) {
     error(
@@ -579,5 +632,15 @@ app.onclick = async (e) => {
   }
 };
 $("#note").tabIndex = -1;
-render();
-sync();
+if (q.has("bench"))
+  window.inspectState = () => ({
+    historyData,
+    stage,
+    version,
+    pending: !!analysis,
+  });
+if (location.pathname.endsWith("/jobs/")) jobs();
+else {
+  render();
+  sync();
+}

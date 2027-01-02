@@ -299,5 +299,85 @@ h1:focus {
 .profile > div {
   min-width: 0;
 }
-#app main{display:block}.heading>div{min-width:0}.wrap .heading{max-width:100%} .app-tag{display:block}.profile .paper{margin-top:0}#app .onboard .brand{display:flex}.step{color:#50682c;font-size:14px}
-@media(pointer:coarse){#stage:empty+#app>.onboard{max-width:min(95%,590px)}}.choice input[data-part]{margin:4px 0 8px}
+#app main {
+  display: block;
+}
+.heading > div {
+  min-width: 0;
+}
+.wrap .heading {
+  max-width: 100%;
+}
+.app-tag {
+  display: block;
+}
+.profile .paper {
+  margin-top: 0;
+}
+#app .onboard .brand {
+  display: flex;
+}
+.step {
+  color: #50682c;
+  font-size: 14px;
+}
+@media (pointer: coarse) {
+  #stage:empty + #app > .onboard {
+    max-width: min(95%, 590px);
+  }
+}
+.choice input[data-part] {
+  margin: 4px 0 8px;
+}
+#app > .onboard {
+  padding-top: clamp(24px, 10svh, 130px);
+}
+.onboard .actions [data-a="read"] {
+  flex: 1;
+}
+.onboard fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.onboard fieldset label {
+  padding: 0 12px;
+  border: 1px solid #15372f33;
+  border-radius: 24px;
+  margin: 0;
+}
+.onboard fieldset label:has(:checked),
+button[aria-pressed="true"] {
+  background: #e0ebca;
+  color: #15372f;
+}
+.onboard textarea[data-pref] {
+  min-height: 52px;
+  height: 52px;
+}
+.status:not(:empty) {
+  padding-top: 10px;
+}
+@media (max-width: 1099px), (max-height: 700px) {
+  #app > .onboard {
+    padding-top: 20px;
+  }
+  .onboard fieldset {
+    gap: 5px;
+  }
+  .onboard fieldset label {
+    padding: 0 8px;
+  }
+}
+.jobs-page button {
+  background: transparent;
+  color: inherit;
+  padding: 0 10px;
+}
+#jobs .jobs-intro {
+  display: block;
+}
+#jobs .jobs-page .search-row button[type="submit"] {
+  background: #15372f;
+  color: white;
+}

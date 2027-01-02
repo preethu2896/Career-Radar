@@ -15,3 +15,6 @@ The later optional-profile validation migration supersedes the older long checkl
 
 ## F10A isolated successor
 See review/meadow/README.md for measured evidence. Original file → consent and validation → simulated private save → PDF.js in a dedicated worker → editable, unchecked page suggestions → optional preferences → simulated completion. Preserve the real saved-PDF guard when connecting. Extraction is optional and never authorizes application access. No change to ProfileSettings or existing navigation. The test flow uses only synthetic PDFs. There is no real upload, storage lease or sign-in here.
+
+## Two-step revision
+Supersedes the earlier review journey. Consent and PDF validation lead directly to optional roles, locations and work modes. One worker per selected version. No approval screen. Back preserves the document and preferences. Explore jobs mounts the existing Jobs component offline. No production upload is performed. See review/meadow/README.md.

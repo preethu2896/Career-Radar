@@ -11,3 +11,6 @@ Trace App.tsx route dispatch and replacement SQL functions before inferring requ
 
 ## F10A / F11A
 Measure the same fixed PDFs without external helpers before crediting upstream code. Group punctuation matters for skills. Treat an expected substring match as coverage only. A PDF replacement and a profile change need separate confirmation and concurrency checks. For future groups prefer internal services, then reviewed source with pinned licenses. See EXTERNAL-COMPONENT-INVENTORY.md.
+
+## Two-step onboarding
+Keep the selected file and its one worker independent of UI navigation. Distinguish the document revision from the profile save revision. Capture long-animation-frame script attribution alongside long tasks. A slow Jobs mount should not be counted as PDF decoding. Keep CSP intact and poll test state with explicit browser evaluations rather than a string predicate.

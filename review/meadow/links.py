@@ -24,7 +24,7 @@ with sync_playwright() as pw:
    assert p.evaluate('document.documentElement.scrollWidth===innerWidth')
    if st=='welcome':
     f.locator('.who2').wait_for()
-    p.get_by_text('Use sample',exact=True).tap();f.get_by_text('career.pdf').wait_for();p.get_by_text('Toggle consent').tap();p.get_by_text('Read PDF').tap();f.locator('[data-group=Skills]').wait_for()
+    p.get_by_text('Use sample',exact=True).tap();f.get_by_text('Ready to save').wait_for();p.get_by_text('Toggle consent').tap();p.get_by_text('Continue',exact=True).tap();f.locator('[data-pref]').first.wait_for();p.get_by_text('Explore jobs',exact=True).tap();f.locator('.jobs-page').wait_for();p.get_by_text('View profile',exact=True).tap();f.get_by_text('Figma',exact=True).wait_for()
    else:
     p.get_by_text('Edit',exact=True).tap();f.locator('[data-edit=Headline]').wait_for()
   print(w,'viewers pass',flush=True);p.close()

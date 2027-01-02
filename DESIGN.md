@@ -85,3 +85,6 @@ The owner accepted F9 and removed authentication scene controls in F9D. For revi
 
 ## F10A / F11A · proposed for review
 Owner requested the full meadow with one cream card and the three original companions. Stack packs, Mark guides review, Glide handles direction. Finite side entrances, one message, no personal dialogue, no manual controls. Use a 1100 × 650 minimum and fine pointer outside the isolated desktop viewer. Respect reduced motion. Narrow onboarding and all profiles omit the scene. Keep consent and PDF save distinct from extraction, and file replacement distinct from approval of new facts. No production approval yet.
+
+## F10/F11 simplified review · supersedes the five-stage proposal
+The owner wants exactly two steps, résumé and optional career preferences. Move extracted data and replacement decisions into Profile so onboarding never asks users to classify their own résumé. Continue starts local reading. Explore jobs opens Jobs directly. Keep the original central cream card, three desktop companions and clean mobile form. Tooling and synthetic sample actions belong in the separate phone viewer only.

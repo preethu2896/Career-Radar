@@ -57,33 +57,17 @@ export function react(next) {
       2450,
       540,
     );
-    timer = setTimeout(
-      () => tell(0, "Let’s pack for your next adventure."),
-      2050,
-    );
-  } else if (next === "reading") tell(1, "Let’s organize your experience.");
-  else if (next === "review")
-    tell(1, "Let’s make sure everything looks right.");
-  else if (next === "manual") tell(1, "You can add your details by hand.");
-  else if (next === "direction") tell(2, "Where would you like to go next?");
-  else if (next === "choice")
-    travel(2, ["none", "translate(-2vw,-3vh) rotate(-8deg)", "none"], 850);
-  else if (next === "done") {
-    travel(0, ["none", "translateX(1vw) scale(.94)", "none"], 1800);
-    travel(1, ["none", "translateX(-1vw) scale(.94)", "none"], 1800, 350);
-    travel(
-      2,
-      ["none", "translate(4vw,-7vh) rotate(-12deg)", "none"],
-      2100,
-      600,
-    );
-    tell(0, "Essentials packed!");
+    timer = setTimeout(() => tell(0, "Let’s start with your résumé."), 2050);
+  } else if (next === "selected") tell(0, "Got it. You’re good to go!");
+  else if (next === "reading") tell(1, "Let me take a look.");
+  else if (next === "found") {
+    tell(1, "I found a few details!");
     clearTimeout(timer);
-    timer = setTimeout(() => {
-      tell(1, "You’re ready for what’s next.");
-      clearTimeout(timer);
-      timer = setTimeout(() => tell(2, "Let’s explore!", 1600), 1500);
-    }, 1400);
+    timer = setTimeout(() => tell(2, "Where would you like to work?"), 1800);
+  } else if (next === "direction") tell(2, "What’s next for you?");
+  else if (next === "choice") {
+    tell(2, "Sounds like a plan.");
+    travel(2, ["none", "translate(-2vw,-3vh) rotate(-8deg)", "none"], 850);
   }
 }
 export function mount() {

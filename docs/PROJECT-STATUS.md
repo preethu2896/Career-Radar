@@ -34,3 +34,6 @@ F9D main 1e98e16baffd599b1ec03697946c8d89cfe1cb90, feature 1f2c693369269a7d3d67b
 
 ## F10A / F11A
 Review only on frontend/f10-f11-resume-meadow-review from 8fff40e. Production baseline 1e98e16 unchanged. See review/meadow/README.md and evidence/gallery.html. Actual local PDF reading, controlled session-only data, no connected account operations. F12 has not started.
+
+## Two-step account review
+Review branch only, based on 7497108. /story2/gallery.html contains both recordings and synthetic extraction evidence. Live storage, Jobs catalogue and authenticated writes remain disconnected. Await visual acceptance. No F12.

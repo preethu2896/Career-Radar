@@ -1,15 +1,34 @@
 -- Disposable review only. Never pass an account ID to the writer.
 create function public.valid_professional(d jsonb) returns boolean
 language plpgsql immutable strict set search_path='' as $$
-declare k text; v jsonb; entry jsonb;
+declare k text; v jsonb; entry jsonb; field text; value_part jsonb; allowed text[];
 begin
  if jsonb_typeof(d)<>'object' or octet_length(d::text)>65536 then return false; end if;
  for k,v in select * from jsonb_each(d) loop
-  if k not in ('Name','Location','Headline','Summary','Experience','Internships','Education','Projects','Certifications','Achievements','Languages','Publications','Volunteering','Links','Experience estimate') or jsonb_typeof(v)<>'array' then return false; end if;
-  if jsonb_array_length(v)>(case when k in ('Headline','Name','Summary','Location','Experience estimate') then 1 else 50 end) then return false; end if;
+  if k not in ('Headline','Summary','Experience','Internships','Education','Projects','Certifications','Achievements','Languages','Publications','Volunteering','Links','Experience estimate') or jsonb_typeof(v)<>'array' then return false; end if;
+  if jsonb_array_length(v)>(case when k in ('Headline','Summary','Experience estimate') then 1 else 50 end) then return false; end if;
   for entry in select value from jsonb_array_elements(v) loop
-   if jsonb_typeof(entry)<>'string' or length(trim(entry#>>'{}'))=0 or length(entry#>>'{}')>1200 or (entry#>>'{}')~'[<>]' then return false; end if;
-   if k='Links' and (entry#>>'{}')!~'^https://[A-Za-z0-9.-]+[.][A-Za-z]+(/[^[:space:]@?#]*)?$' then return false; end if;
+   if jsonb_typeof(entry)<>'object' or not entry ?& array['source','revision','fields']
+     or entry-array['source','revision','fields']<>'{}'::jsonb
+     or coalesce(entry->>'source','') not in ('extracted','confirmed','manual')
+     or jsonb_typeof(entry->'revision')<>'number' or (entry->>'revision')!~'^[0-9]{1,10}$'
+     or jsonb_typeof(entry->'fields')<>'object' or entry->'fields'='{}'::jsonb then return false; end if;
+   allowed:=case k
+    when 'Experience' then array['role','employer','period','contract']
+    when 'Internships' then array['role','organization','period','details']
+    when 'Education' then array['qualification','institution','period','grade']
+    when 'Projects' then array['title','description','tools','contribution']
+    when 'Certifications' then array['title','issuer','issued','credential']
+    when 'Publications' then array['title','venue','date','link']
+    when 'Volunteering' then array['role','organization','period','contribution']
+    when 'Languages' then array['language','level']
+    else array['text'] end;
+   if (entry->'fields') ? 'text' then allowed:=array['text']; end if;
+   for field,value_part in select * from jsonb_each(entry->'fields') loop
+    if not(field=any(allowed)) or jsonb_typeof(value_part)<>'string' or length(trim(value_part#>>'{}'))=0
+     or length(value_part#>>'{}')>1200 or (value_part#>>'{}')~'[<>]' then return false; end if;
+    if (k='Links' or field='link') and (value_part#>>'{}')!~'^https://[A-Za-z0-9.-]+[.][A-Za-z]+(/[^[:space:]@?#]*)?$' then return false; end if;
+   end loop;
   end loop;
  end loop;
  return true;

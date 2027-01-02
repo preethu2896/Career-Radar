@@ -1,7 +1,7 @@
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import socket,json,statistics
-base='http://'+socket.gethostbyname(socket.gethostname())+':3000/story/'
+base='http://'+socket.gethostbyname(socket.gethostname())+':3000/story2/'
 out=Path('evidence')
 out.mkdir(exist_ok=True)
 if __name__=='__main__':

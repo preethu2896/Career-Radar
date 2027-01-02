@@ -1,0 +1,203 @@
+{
+ "Target roles": [],
+ "Preferred locations": [],
+ "Work preferences": [],
+ "Name": [
+  {
+   "source": "extracted",
+   "revision": 1,
+   "fields": {
+    "text": "Mira Shah"
+   }
+  }
+ ],
+ "Headline": [
+  {
+   "source": "extracted",
+   "revision": 1,
+   "fields": {
+    "text": "Product Designer"
+   }
+  }
+ ],
+ "Location": [
+  {
+   "source": "extracted",
+   "revision": 1,
+   "fields": {
+    "text": "Pune, India"
+   }
+  }
+ ],
+ "Phone": [],
+ "Email": [],
+ "Summary": [
+  {
+   "source": "extracted",
+   "revision": 1,
+   "fields": {
+    "text": "Designing accessible tools for teams."
+   }
+  }
+ ],
+ "Experience": [
+  {
+   "source": "extracted",
+   "revision": 1,
+   "fields": {
+    "role": "Product Designer",
+    "employer": "Example Studio",
+    "period": "Jan 2022 - Dec 2024",
+    "contract": "Full-time"
+   }
+  },
+  {
+   "source": "extracted",
+   "revision": 1,
+   "fields": {
+    "text": "Improved checkout accessibility."
+   }
+  },
+  {
+   "source": "extracted",
+   "revision": 1,
+   "fields": {
+    "role": "UX Designer",
+    "employer": "Sample Works",
+    "period": "Jan 2020 - Jun 2022"
+   }
+  }
+ ],
+ "Experience estimate": [
+  {
+   "source": "extracted",
+   "revision": 1,
+   "fields": {
+    "text": "About 4.9 years"
+   }
+  }
+ ],
+ "Internships": [],
+ "Education": [
+  {
+   "source": "extracted",
+   "revision": 1,
+   "fields": {
+    "qualification": "Master of Design",
+    "institution": "Design Academy",
+    "period": "2018 - 2020"
+   }
+  },
+  {
+   "source": "extracted",
+   "revision": 1,
+   "fields": {
+    "qualification": "Bachelor of Arts",
+    "institution": "Example College",
+    "period": "2015 - 2018"
+   }
+  }
+ ],
+ "Skills": [
+  {
+   "source": "extracted",
+   "revision": 1,
+   "fields": {
+    "text": "Figma"
+   }
+  },
+  {
+   "source": "extracted",
+   "revision": 1,
+   "fields": {
+    "text": "Communication"
+   }
+  },
+  {
+   "source": "extracted",
+   "revision": 1,
+   "fields": {
+    "text": "Research (UX, UI)"
+   }
+  }
+ ],
+ "Projects": [
+  {
+   "source": "extracted",
+   "revision": 1,
+   "fields": {
+    "title": "Open Atlas",
+    "description": "City guides",
+    "tools": "React"
+   }
+  },
+  {
+   "source": "extracted",
+   "revision": 1,
+   "fields": {
+    "text": "Created a keyboard accessible map."
+   }
+  }
+ ],
+ "Certifications": [
+  {
+   "source": "extracted",
+   "revision": 1,
+   "fields": {
+    "title": "Accessibility Basics",
+    "issuer": "Example Institute",
+    "issued": "2024"
+   }
+  }
+ ],
+ "Achievements": [
+  {
+   "source": "extracted",
+   "revision": 1,
+   "fields": {
+    "text": "Design Prize 2024"
+   }
+  }
+ ],
+ "Languages": [
+  {
+   "source": "extracted",
+   "revision": 1,
+   "fields": {
+    "language": "Hindi",
+    "level": "Native"
+   }
+  },
+  {
+   "source": "extracted",
+   "revision": 1,
+   "fields": {
+    "language": "English",
+    "level": "Fluent"
+   }
+  }
+ ],
+ "Publications": [
+  {
+   "source": "extracted",
+   "revision": 1,
+   "fields": {
+    "title": "Design for All",
+    "venue": "Example Journal",
+    "date": "2024"
+   }
+  }
+ ],
+ "Volunteering": [
+  {
+   "source": "extracted",
+   "revision": 1,
+   "fields": {
+    "role": "Mentor",
+    "organization": "Sample Club",
+    "period": "2023"
+   }
+  }
+ ],
+ "Links": []
+}

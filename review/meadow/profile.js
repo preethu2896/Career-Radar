@@ -3,6 +3,7 @@ export function renderProfile({
   data,
   draft,
   saved,
+  message,
   esc,
   stage,
   fields,
@@ -13,7 +14,7 @@ export function renderProfile({
 }) {
   const back = btn("cancel", "Cancel", "plain");
   const sheet = (heading, body) =>
-    "<main class=onboard><section><span class=app-tag>Private resume · simulation</span><h1 tabindex=-1>" +
+    "<main class=onboard><section><span class=app-tag>Private résumé</span><h1 tabindex=-1>" +
     heading +
     "</h1>" +
     body +
@@ -21,7 +22,7 @@ export function renderProfile({
   if (stage === "confirm")
     return sheet(
       "Remove this PDF?",
-      "<p>Removing this resume deletes the saved PDF. Information you have confirmed in your profile will remain.</p>" +
+      "<p>Removing this resume deletes the saved PDF. Your profile details will remain.</p>" +
         actions(back, btn("yes", "Remove PDF")),
     );
   if (content)
@@ -85,13 +86,14 @@ export function renderProfile({
         )
         .join("") || "<p>Add details to start your professional profile.</p>";
   return (
-    '<main class=wrap><div class=row><div class="heading row"><span class=initials>MS</span><div><span class=app-tag>Professional profile · Preview</span><h1 tabindex=-1>' +
+    '<main class=wrap><div class=row><div class="heading row"><span class=initials>MS</span><div><span class=app-tag>Professional profile</span><h1 tabindex=-1>' +
     (edit ? "Edit your story." : esc(data.Name?.[0] || "Mira Shah")) +
     "</h1>" +
     esc(data.Headline?.[0] || "") +
     "</div></div>" +
     (edit ? back : btn("edit", "Edit profile")) +
     "</div><div class=profile><div>" +
+    (message ? "<p role=status>" + esc(message) + "</p>" : "") +
     sections +
     "</div><section class=paper><h2>Private resume</h2>" +
     (saved
@@ -103,6 +105,6 @@ export function renderProfile({
       ? "Finish editing to change your PDF."
       : btn("replace", saved ? "Replace resume" : "Choose PDF") +
         (saved ? btn("delete", "Remove PDF", "plain danger") : "")) +
-    "<hr><small>Account · Mira Shah<br>Sign-in details stay unchanged.<br>Simulated saves last until refresh.</small></section></div></main>"
+    "<hr><small>Account · Mira Shah<br>Sign-in details stay unchanged.<br></small></section></div></main>"
   );
 }
