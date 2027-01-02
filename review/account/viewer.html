@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Desktop design review</title
+  ><link rel="stylesheet" href="ui.css" />
+  <body class="review">
+    <h2>Desktop design review</h2>
+    <small>1440 × 900 · Simulated data · Pinch to zoom</small>
+    <div class="viewport">
+      <iframe
+        title="Desktop preview"
+        sandbox="allow-scripts allow-same-origin"
+      ></iframe>
+    </div>
+    <div class="chips"></div>
+    <a href="./">← All screens</a>
+    <script>
+      let f = document.querySelector("iframe"),
+        v = f.parentElement;
+      function fit() {
+        let s = Math.min(1, v.clientWidth / 1440);
+        v.style.height = 900 * s + 2 + "px";
+        f.style.transform = "scale(" + s + ")";
+      }
+      onresize = fit;
+      fit();
+      function go(s) {
+        f.src = "app.html?s=" + s;
+      }
+      go(location.search.slice(1) || "welcome");
+      for (let [s, t] of Object.entries({
+        welcome: "Welcome",
+        "welcome&plain": "No Glide",
+        resume: "Résumé",
+        ready: "Uploaded",
+        done: "Complete",
+        profile: "Profile",
+        edit: "Edit",
+        remove: "Remove",
+        savefail: "Save error",
+        uploadfail: "Upload error",
+      })) {
+        let b = document.createElement("button");
+        b.textContent = t;
+        b.onclick = () => go(s);
+        document.querySelector(".chips").append(b);
+      }
+    </script>
+  </body>
+</html>

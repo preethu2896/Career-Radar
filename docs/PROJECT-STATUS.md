@@ -28,3 +28,6 @@ The owner approved F9C. Branch frontend/f9-clerk-auth starts at 9c7e9ff, rollbac
 
 ## F9D
 Owner accepted deployed F9 and requested removal of all authentication meadow controls. Keep the F9 evidence branch ceef961 separate. Rollback is 986206f, deployment CCv7GLE7VrQ2QSLgKGYfG8ZpmPrq.
+
+## Combined milestone
+F9D main 1e98e16baffd599b1ec03697946c8d89cfe1cb90, feature 1f2c693369269a7d3d67b307978c4766bc7b2f2d. GitHub confirmed Vercel AZHyv2cbShFpoWUCZHwdM4HCXapY. Rollback 986206f133fa671d45fe0bd8aaa00db2bb4d80f3 and CCv7GLE7VrQ2QSLgKGYfG8ZpmPrq. F10/F11 source audit and simulation only on docs/f10-f11-account-review. No merge. Review service /account/ and /f9d/production.json on Cloud port 3000.

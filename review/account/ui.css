@@ -1,0 +1,540 @@
+@font-face {
+  font-display: swap;
+  font-family: "DM Sans";
+  src: url(1.woff);
+}
+@font-face {
+  font-display: swap;
+  font-family: "DM Sans";
+  font-weight: 500 900;
+  src: url(2.woff);
+}
+@font-face {
+  font-display: swap;
+  font-family: "Instrument Serif";
+  src: url(5.woff);
+}
+@font-face {
+  font-display: swap;
+  font-family: "Instrument Serif";
+  font-style: italic;
+  src: url(4.woff);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f4f1e8;
+  color: #15372f;
+  font:
+    16px/1.5 "DM Sans",
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+button,
+a,
+select,
+summary,
+input {
+  font:
+    500 14px "DM Sans",
+    sans-serif;
+  color: inherit;
+  cursor: pointer;
+  min-height: 44px;
+  min-width: 44px;
+  max-width: 100%;
+  border: 0;
+  background: none;
+}
+a,
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  gap: 8px;
+}
+button {
+  border-radius: 28px;
+  padding: 0 19px;
+  background: #15372f;
+  color: #faf9f4;
+  min-height: 46px;
+}
+button:hover {
+  background: #295349;
+  color: white;
+}
+button:disabled {
+  opacity: 0.53;
+  cursor: default;
+}
+button:focus-visible,
+:focus-visible {
+  outline: 3px solid #cd5634;
+  outline-offset: 3px;
+}
+.outline {
+  background: transparent;
+  color: #15372f;
+  border: 1px solid #15372f45;
+}
+.plain {
+  background: none;
+  color: #15372f;
+  padding: 0 8px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.danger {
+  color: #9f351a;
+}
+p {
+  margin: 8px 0 20px;
+  color: #485b50;
+  max-width: 48ch;
+}
+header,
+.row,
+.pair,
+.actions,
+.chips,
+.file,
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+header,
+.row,
+.actions {
+  justify-content: space-between;
+}
+.brand,
+.auth-logo {
+  font-size: 20px;
+  letter-spacing: -1px;
+  font-weight: 700;
+  gap: 7px;
+}
+.brand span span,
+.cr-navbar-wordmark span,
+em {
+  color: #50682c;
+}
+header {
+  border-bottom: 1px solid #15372f22;
+  padding: 12px 5%;
+}
+main,
+.wrap {
+  width: min(1060px, 90%);
+  margin: clamp(36px, 7vh, 90px) auto;
+}
+main {
+  display: grid;
+  grid-template-columns: 40% minmax(0, 1fr);
+  gap: 8%;
+  align-items: start;
+}
+main aside {
+  padding: 30px 0;
+}
+h1,
+h2,
+h3 {
+  margin: 0;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+h1 {
+  font: 400 clamp(44px, 4.7vw, 68px)/1.02 "Instrument Serif";
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+h2 {
+  font-size: 25px;
+}
+h3 {
+  font-size: 19px;
+}
+aside p {
+  margin: 20px 0;
+  max-width: 36ch;
+}
+.glide {
+  width: min(190px, 60%);
+  display: block;
+  margin: 36px auto 0;
+}
+.paper {
+  background: #faf9f4;
+  border: 1px solid #15372f1c;
+  border-radius: 24px;
+  padding: clamp(24px, 3vw, 44px);
+}
+.step,
+small,
+footer {
+  font-size: 13px;
+  color: #50682c;
+  font-weight: 500;
+}
+.step {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.step i {
+  width: 29px;
+  height: 5px;
+  border-radius: 10px;
+  background: #15372f26;
+}
+.step i.on {
+  background: #50682c;
+}
+.step span {
+  margin-left: 6px;
+}
+label,
+legend {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  margin: 16px 0 7px;
+}
+input:not([type="checkbox"]),
+select {
+  font-size: 16px;
+  cursor: text;
+  padding: 0 13px;
+  border: 1px solid #15372f42;
+  border-radius: 11px;
+  background: #fffefb;
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+}
+select {
+  cursor: pointer;
+}
+.pair {
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+.pair button {
+  flex: none;
+}
+.chips {
+  gap: 6px;
+  margin-top: 6px;
+}
+.chips button,
+.badge {
+  background: #50682c13;
+  color: #385322;
+  font-size: 14px;
+  border-radius: 26px;
+  padding: 7px 14px;
+}
+.chips button:hover {
+  background: #e1e8ce;
+}
+.actions {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #15372f20;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+  margin: 5px 0;
+  font-weight: 500;
+}
+input[type="checkbox"] {
+  accent-color: #50682c;
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  min-height: 20px;
+}
+.drop {
+  border: 1.5px dashed #50682c88;
+  padding: 26px 14px;
+  border-radius: 16px;
+  text-align: center;
+  background: #f4f1e855;
+}
+.drop p {
+  font-size: 14px;
+  margin: 5px auto 15px;
+}
+.drop svg {
+  display: block;
+  margin: 0 auto 12px;
+  color: #50682c;
+}
+.error,
+[role="alert"] {
+  color: #96361e;
+}
+.file {
+  flex-wrap: nowrap;
+  margin: 22px 0;
+}
+.file div {
+  min-width: 0;
+}
+.pdf,
+.initials {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  flex: none;
+  height: 56px;
+  border-radius: 10px;
+  color: #9f351a;
+  background: #cd563414;
+  font-weight: 700;
+  font-size: 13px;
+}
+.initials {
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  font: 36px "Instrument Serif";
+  background: #15372f;
+  color: #c8f269;
+}
+.profile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 38%;
+  gap: 6%;
+  align-items: start;
+  margin: 30px 0;
+}
+.profile article {
+  border-top: 1px solid #15372f33;
+  padding: 26px 0;
+}
+.profile h2 {
+  margin-bottom: 18px;
+  font-size: 22px;
+}
+.profile .paper {
+  padding: 28px;
+}
+.profile p {
+  font-size: 15px;
+}
+.profile .row {
+  gap: 8px;
+}
+.profile .row button {
+  padding: 0 13px;
+}
+.heading {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  margin: 26px 0;
+}
+.heading h1 {
+  font-size: 52px;
+}
+.heading div {
+  min-width: 0;
+}
+dl {
+  margin: 0;
+}
+dt {
+  color: #50682c;
+  font-size: 14px;
+  margin-top: 16px;
+}
+dd {
+  margin: 4px 0;
+  font-weight: 500;
+}
+footer {
+  width: min(1060px, 90%);
+  margin: 40px auto 16px;
+  border-top: 1px solid #15372f26;
+  padding: 14px 0;
+}
+footer a {
+  text-decoration: underline;
+}
+#note:not(:empty) {
+  background: #15372f;
+  color: white;
+  position: fixed;
+  bottom: 14px;
+  left: 5%;
+  max-width: 90%;
+  padding: 12px 20px;
+  border-radius: 18px;
+  pointer-events: none;
+}
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 18px 0;
+  min-width: 0;
+}
+.progress {
+  accent-color: #50682c;
+  width: 100%;
+}
+.success {
+  color: #50682c;
+}
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 20px;
+}
+.gallery a {
+  display: block;
+}
+.gallery img,
+video {
+  width: 100%;
+  border-radius: 12px;
+}
+.gallery img {
+  height: 225px;
+  object-fit: contain;
+  background: #faf9f4;
+}
+.wrap a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.review {
+  max-width: 1440px;
+  margin: auto;
+  padding: 10px;
+}
+.review iframe {
+  width: 1440px;
+  height: 900px;
+  transform-origin: top left;
+  border: 0;
+}
+.viewport {
+  overflow: hidden;
+  border: 1px solid #15372f33;
+}
+.review button {
+  padding: 0 13px;
+}
+.review h2 {
+  margin: 8px 0;
+}
+@media (max-width: 850px) {
+  main,
+  .profile {
+    display: block;
+  }
+  .profile .paper {
+    padding: 23px;
+  }
+  .wrap,
+  main {
+    margin: 24px auto;
+    width: min(570px, 92%);
+  }
+  main aside {
+    padding: 0 0 18px;
+  }
+  h1,
+  .heading h1 {
+    font-size: 39px;
+  }
+  aside p,
+  p {
+    font-size: 15px;
+    margin: 8px 0 12px;
+  }
+  aside p {
+    margin-bottom: 0;
+  }
+  .paper {
+    padding: 22px 18px;
+    border-radius: 18px;
+  }
+  h2 {
+    font-size: 22px;
+  }
+  .heading {
+    gap: 12px;
+  }
+  .initials {
+    width: 54px;
+    height: 54px;
+    font-size: 24px;
+  }
+  .profile {
+    margin: 16px 0;
+  }
+  .profile article {
+    padding: 19px 0;
+  }
+  .actions {
+    gap: 8px;
+    margin-top: 18px;
+    padding-top: 16px;
+  }
+  .brand {
+    font-size: 18px;
+  }
+  header {
+    padding: 8px 4%;
+  }
+  .step i {
+    width: 17px;
+  }
+  .step span {
+    margin: 0;
+  }
+  .profile .row {
+    justify-content: flex-start;
+  }
+  .drop {
+    padding: 16px 9px;
+  }
+  button {
+    padding: 0 14px;
+  }
+  .profile .row h2 {
+    margin: 0 auto 0 0;
+  }
+}
+@media (max-width: 360px) {
+  .step i {
+    display: none;
+  }
+  .paper,
+  .profile .paper {
+    padding: 18px 14px;
+  }
+  .actions button {
+    padding: 0 12px;
+  }
+  .heading h1 {
+    font-size: 34px;
+  }
+}
+.glide {
+  aspect-ratio: 340/324;
+}
+@media(max-width:850px){main h1{max-width:8em}main aside p{min-height:3em}}

@@ -219,3 +219,10 @@ F4B final verification
 
 - [x] F9D owner-approved removal of authentication scene controls. Preserve automatic suspension.
 - [ ] Pre-launch Clerk production readiness, real-account regression and physical Safari review.
+
+- [x] F9D production verification and rollback recorded. 784 automated tests and 219 browser checks each locally and hosted.
+- [x] F10 active route, consent, preferences and PDF completion contract audited and simulated.
+- [x] F11 identity, editing, file ownership and management audit and isolated review.
+- [x] Verify nine sizes, phone viewers, recording and gallery.
+- [ ] Owner approval for F10 and F11 before production implementation.
+- [ ] Pre-launch live tenant, real-account, storage-policy and physical-device verification.

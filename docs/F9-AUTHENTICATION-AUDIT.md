@@ -142,3 +142,5 @@ Local checks passed 784 tests across 104 files including mocked challenge, legal
 
 ## F9D owner acceptance
 F9 deployed design accepted. Remove the manual pause and resume affordance entirely. Preserve automatic reduced motion, page visibility, offscreen suspension, privacy and cleanup. Browser checks assert absence of scene controls as well as automatic suspension. This change does not address the WCAG 2.2.2 limitation documented in known issues.
+
+F9D release 1e98e16 passed 784 tests, TypeScript, Vite and bundle checks. 219 local and 219 production connected-browser checks passed with no real account transactions. No manual toggle remains. Automatic visibility handling, focus-only gestures, reduced motion and phone exclusion were exercised. The desktop 52% panel and 320×568 signup scroll allowance remain.

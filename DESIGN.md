@@ -79,3 +79,6 @@ The owner accepts original F8 checkpoint 209c7a174c840a738c04650ae351691efec1ee1
 ## F9 approved authentication integration
 
 Owner accepted F9C (7e65b26). The login, registration and recovery routes retain the 52% interactive meadow at 1000×560 and above with a fine hover pointer. Other screens use the compact form with top return link. Preserve reduced motion and the focus-only privacy gesture. F9D supersedes manual pause guidance for authentication. The owner requests no controls over the meadow. Keep review simulation and recordings outside the app.
+
+## F10 and F11 · proposed only
+The owner accepted F9 and removed authentication scene controls in F9D. For review only, combine welcome with optional preferences to avoid re-entering account information. Compare a static Glide against the plain desktop version. Keep mobile and Profile mascot-free. Use the existing product header, readable personal details and one quiet résumé panel. Confirm destructive intent in the simulation. No implementation approval yet.
