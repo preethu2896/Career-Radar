@@ -14,3 +14,6 @@ A single active record has owner, private path, file_name, file_size, consent_ve
 
 ## Review
 Run publish.sh to stage static files and existing assets, check.py for the matrix, cold.py for cold measurements, flow.py for controlled interactions, record.py for H.264 and links.py for gallery verification. The video and captures live separately on the review service. The preview restricts connections and form submission, checks only file metadata and the first five bytes, and never uploads or stores documents persistently. Use sample PDFs only. No production picker, processing, identity or data changes are authorized.
+
+## F11A isolated successor
+Review proposed professional sections in review/meadow/profile.js. Identity remains separate. Replacement commits only simulated PDF metadata before suggestions appear. Keep profile discards suggestions. Save selected explicitly replaces selected singleton values, adds list values and preserves omitted fields. Profile edits use a draft and version check. Removal clears pending work and leaves saved profile data. Real deletion of candidate account rows, related storage cleanup and authorization need independent verification. See review/meadow/proposal.sql and verify.sql, outside migration discovery.

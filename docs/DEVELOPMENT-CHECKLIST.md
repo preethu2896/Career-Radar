@@ -226,3 +226,14 @@ F4B final verification
 - [x] Verify nine sizes, phone viewers, recording and gallery.
 - [ ] Owner approval for F10 and F11 before production implementation.
 - [ ] Pre-launch live tenant, real-account, storage-policy and physical-device verification.
+
+## F10A / F11A review
+- [x] Pin external helpers, preserve MIT notice and inventory future leads.
+- [x] Benchmark synthetic local PDF extraction and failure cases.
+- [x] Preview full meadow, mobile review, optional preferences and finite completion.
+- [x] Preview professional editing, selective replacement and independent PDF removal.
+- [x] Exercise draft ownership, validation, stale revision, cascade and rollback in PGlite.
+- [x] Check nine Chromium sizes, gallery links, phone viewers and browser recordings.
+- [ ] Owner review, physical Safari picker, keyboard and assistive technology tests.
+- [ ] Verify deployed schema, functions, grants, server onboarding check and dependencies.
+- [ ] Authorize schema separately, integrate atomic reviewed writes and verify real storage and accounts.

@@ -82,3 +82,6 @@ Owner accepted F9C (7e65b26). The login, registration and recovery routes retain
 
 ## F10 and F11 · proposed only
 The owner accepted F9 and removed authentication scene controls in F9D. For review only, combine welcome with optional preferences to avoid re-entering account information. Compare a static Glide against the plain desktop version. Keep mobile and Profile mascot-free. Use the existing product header, readable personal details and one quiet résumé panel. Confirm destructive intent in the simulation. No implementation approval yet.
+
+## F10A / F11A · proposed for review
+Owner requested the full meadow with one cream card and the three original companions. Stack packs, Mark guides review, Glide handles direction. Finite side entrances, one message, no personal dialogue, no manual controls. Use a 1100 × 650 minimum and fine pointer outside the isolated desktop viewer. Respect reduced motion. Narrow onboarding and all profiles omit the scene. Keep consent and PDF save distinct from extraction, and file replacement distinct from approval of new facts. No production approval yet.

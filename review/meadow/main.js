@@ -1,3 +1,4 @@
+import { editor } from "./parts";
 const esc = (s) =>
   String(s)
     .replaceAll("&", "&amp;")
@@ -78,14 +79,18 @@ let data = profile
     }
   : {};
 if (profile) saved = "career.pdf";
-const mq = matchMedia("(min-width:1100px) and (min-height:650px)");
+const mq = matchMedia(
+  "(min-width:1100px) and (min-height:650px)" +
+    (q.has("wide") ? "" : " and (pointer:fine)"),
+);
 async function sync() {
   if (profile || !mq.matches) {
     dispose?.();
     dispose = scene = null;
     return;
   }
-  const mod = await import("./scene");
+  const mod = await import("./scene").catch(() => null);
+  if (!mod) return;
   if (!profile && mq.matches && !dispose) {
     scene = mod;
     dispose = mod.mount();
@@ -108,6 +113,7 @@ function erase() {
   clear();
   data = {};
   saved = null;
+  clearTimeout(toast);
   dispose?.();
   app.replaceChildren();
   $("#note").replaceChildren();
@@ -156,7 +162,9 @@ function upload() {
 }
 function selected(f) {
   if (!f) return;
+  const retry = failure;
   clear();
+  failure = retry;
   file = f;
   go("start");
 }
@@ -224,13 +232,8 @@ const groups = () =>
                 : "Suggestion · " +
                   (Number.isInteger(r.p) ? "page " : "") +
                   esc(r.p)) +
-              '</label><textarea aria-label="' +
-              k +
-              ' entry" data-row=' +
-              i +
-              ">" +
-              esc(r.v) +
-              "</textarea>" +
+              "</label>" +
+              editor(k, r.v, i, esc) +
               btn("remove:" + i, "Discard", "plain") +
               "</div>"
             : "",
@@ -320,7 +323,10 @@ function validate() {
       vs.some(
         (v) =>
           !v.trim() ||
-          v.length > 1200 ||
+          v.length >
+            (["Name", "Target roles", "Preferred locations"].includes(k)
+              ? 100
+              : 1200) ||
           sensitive.test(v) ||
           (k === "Links" && !safeLink(v)),
       )
@@ -328,7 +334,7 @@ function validate() {
       throw Error(
         "Check " +
           k +
-          " for blank, private or unsafe text, entries over 1200 characters or invalid HTTPS links.",
+          " for blank, private or unsafe text, entries over 1200 characters (100 for names, roles and locations) or invalid HTTPS links.",
       );
   }
 }
@@ -439,6 +445,13 @@ app.oninput = ({ target: t }) => {
     $("[data-a=read]").disabled = !consent || !file;
   }
   if (d.use != null) rows[d.use].use = t.checked;
+  if (d.part != null) {
+    const entry = rows[d.part];
+    entry.v = Array.from(
+      t.closest(".choice").querySelectorAll("[data-part]"),
+      (el) => el.value,
+    ).join(entry.k === "Languages" ? ": " : " | ");
+  }
   if (d.row != null) rows[d.row].v = t.value;
   if (d.edit) draft[d.edit][+d.i] = t.value;
   if (d.pref)

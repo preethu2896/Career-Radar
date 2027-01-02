@@ -1,0 +1,723 @@
+[
+ {
+  "w": 1920,
+  "h": 1080,
+  "pack": [
+   0,
+   885,
+   0,
+   0
+  ],
+  "initial": [
+   "?bench",
+   "jobsNavigation.css",
+   "ui.css",
+   "story.css",
+   "index-DtV4UBYX.js",
+   "logo.png",
+   "scene-Ct8ARHjc.js",
+   "1.woff",
+   "2.woff",
+   "5.woff",
+   "field.webp",
+   "mStack.webp",
+   "mMark.webp",
+   "mGlide.webp"
+  ],
+  "perf": {
+   "ready": 345,
+   "shifts": 0.0008218549563560957,
+   "tasks": [],
+   "heap": 2716006,
+   "transfer": 271178
+  },
+  "review": [
+   0,
+   2250,
+   0,
+   0
+  ],
+  "after": {
+   "tasks": [],
+   "shifts": 0.0008218549563560957,
+   "heap": 2975238
+  },
+  "prefs": [
+   0,
+   1015,
+   0,
+   0
+  ],
+  "profile": [
+   0,
+   823,
+   0,
+   0
+  ],
+  "edit": [
+   0,
+   2010,
+   0,
+   0
+  ],
+  "requests": [
+   "?bench",
+   "jobsNavigation.css",
+   "ui.css",
+   "story.css",
+   "index-DtV4UBYX.js",
+   "logo.png",
+   "scene-Ct8ARHjc.js",
+   "1.woff",
+   "2.woff",
+   "5.woff",
+   "field.webp",
+   "mStack.webp",
+   "mMark.webp",
+   "mGlide.webp",
+   "worker-CGlNpqKM.js",
+   "worker-CGlNpqKM.js"
+  ],
+  "errors": []
+ },
+ {
+  "w": 1440,
+  "h": 900,
+  "pack": [
+   0,
+   875,
+   0,
+   0
+  ],
+  "initial": [
+   "?bench",
+   "jobsNavigation.css",
+   "ui.css",
+   "story.css",
+   "index-DtV4UBYX.js",
+   "logo.png",
+   "scene-Ct8ARHjc.js",
+   "1.woff",
+   "2.woff",
+   "5.woff",
+   "field.webp",
+   "mStack.webp",
+   "mMark.webp",
+   "mGlide.webp"
+  ],
+  "perf": {
+   "ready": 283.70000000018626,
+   "shifts": 0.0017606282552083334,
+   "tasks": [
+    244,
+    77,
+    110,
+    58
+   ],
+   "heap": 2717134,
+   "transfer": 270543
+  },
+  "review": [
+   0,
+   2240,
+   0,
+   0
+  ],
+  "after": {
+   "tasks": [
+    244,
+    77,
+    110,
+    58
+   ],
+   "shifts": 0.0017606282552083334,
+   "heap": 2999581
+  },
+  "prefs": [
+   0,
+   1005,
+   0,
+   0
+  ],
+  "profile": [
+   0,
+   798,
+   0,
+   0
+  ],
+  "edit": [
+   0,
+   1985,
+   0,
+   0
+  ],
+  "requests": [
+   "?bench",
+   "jobsNavigation.css",
+   "ui.css",
+   "story.css",
+   "index-DtV4UBYX.js",
+   "logo.png",
+   "scene-Ct8ARHjc.js",
+   "1.woff",
+   "2.woff",
+   "5.woff",
+   "field.webp",
+   "mStack.webp",
+   "mMark.webp",
+   "mGlide.webp",
+   "worker-CGlNpqKM.js",
+   "worker-CGlNpqKM.js"
+  ],
+  "errors": []
+ },
+ {
+  "w": 1280,
+  "h": 800,
+  "pack": [
+   0,
+   864,
+   0,
+   0
+  ],
+  "initial": [
+   "?bench",
+   "jobsNavigation.css",
+   "ui.css",
+   "story.css",
+   "index-DtV4UBYX.js",
+   "logo.png",
+   "scene-Ct8ARHjc.js",
+   "1.woff",
+   "2.woff",
+   "5.woff",
+   "field.webp",
+   "mStack.webp",
+   "mMark.webp",
+   "mGlide.webp"
+  ],
+  "perf": {
+   "ready": 125,
+   "shifts": 0.002205921506881714,
+   "tasks": [
+    73,
+    51
+   ],
+   "heap": 2716830,
+   "transfer": 270543
+  },
+  "review": [
+   0,
+   2229,
+   0,
+   0
+  ],
+  "after": {
+   "tasks": [
+    73,
+    51
+   ],
+   "shifts": 0.002205921506881714,
+   "heap": 2990798
+  },
+  "prefs": [
+   0,
+   994,
+   0,
+   0
+  ],
+  "profile": [
+   0,
+   784,
+   0,
+   0
+  ],
+  "edit": [
+   0,
+   1971,
+   0,
+   0
+  ],
+  "requests": [
+   "?bench",
+   "jobsNavigation.css",
+   "ui.css",
+   "story.css",
+   "index-DtV4UBYX.js",
+   "logo.png",
+   "scene-Ct8ARHjc.js",
+   "1.woff",
+   "2.woff",
+   "5.woff",
+   "field.webp",
+   "mStack.webp",
+   "mMark.webp",
+   "mGlide.webp",
+   "worker-CGlNpqKM.js",
+   "worker-CGlNpqKM.js"
+  ],
+  "errors": []
+ },
+ {
+  "w": 768,
+  "h": 1024,
+  "pack": [
+   0,
+   791,
+   0,
+   0
+  ],
+  "initial": [
+   "?bench",
+   "jobsNavigation.css",
+   "ui.css",
+   "story.css",
+   "index-DtV4UBYX.js",
+   "logo.png",
+   "1.woff",
+   "2.woff",
+   "5.woff"
+  ],
+  "perf": {
+   "ready": 166.90000000037253,
+   "shifts": 0,
+   "tasks": [
+    65,
+    58
+   ],
+   "heap": 2709147,
+   "transfer": 111541
+  },
+  "review": [
+   0,
+   2154,
+   0,
+   0
+  ],
+  "after": {
+   "tasks": [
+    65,
+    58
+   ],
+   "shifts": 0,
+   "heap": 2985530
+  },
+  "prefs": [
+   0,
+   921,
+   0,
+   0
+  ],
+  "profile": [
+   0,
+   872,
+   0,
+   0
+  ],
+  "edit": [
+   0,
+   2206,
+   0,
+   0
+  ],
+  "requests": [
+   "?bench",
+   "jobsNavigation.css",
+   "ui.css",
+   "story.css",
+   "index-DtV4UBYX.js",
+   "logo.png",
+   "1.woff",
+   "2.woff",
+   "5.woff",
+   "worker-CGlNpqKM.js",
+   "worker-CGlNpqKM.js"
+  ],
+  "errors": []
+ },
+ {
+  "w": 430,
+  "h": 932,
+  "pack": [
+   0,
+   787,
+   0,
+   0
+  ],
+  "initial": [
+   "?bench",
+   "jobsNavigation.css",
+   "ui.css",
+   "story.css",
+   "index-DtV4UBYX.js",
+   "logo.png",
+   "1.woff",
+   "2.woff",
+   "5.woff"
+  ],
+  "perf": {
+   "ready": 137.09999999962747,
+   "shifts": 0,
+   "tasks": [
+    53
+   ],
+   "heap": 2708891,
+   "transfer": 111541
+  },
+  "review": [
+   0,
+   2158,
+   0,
+   0
+  ],
+  "after": {
+   "tasks": [
+    53
+   ],
+   "shifts": 0,
+   "heap": 2986026
+  },
+  "prefs": [
+   0,
+   901,
+   0,
+   0
+  ],
+  "profile": [
+   0,
+   921,
+   0,
+   0
+  ],
+  "edit": [
+   0,
+   2197,
+   0,
+   0
+  ],
+  "requests": [
+   "?bench",
+   "jobsNavigation.css",
+   "ui.css",
+   "story.css",
+   "index-DtV4UBYX.js",
+   "logo.png",
+   "1.woff",
+   "2.woff",
+   "5.woff",
+   "worker-CGlNpqKM.js",
+   "worker-CGlNpqKM.js"
+  ],
+  "errors": []
+ },
+ {
+  "w": 390,
+  "h": 844,
+  "pack": [
+   0,
+   787,
+   0,
+   0
+  ],
+  "initial": [
+   "?bench",
+   "jobsNavigation.css",
+   "ui.css",
+   "story.css",
+   "index-DtV4UBYX.js",
+   "logo.png",
+   "1.woff",
+   "2.woff",
+   "5.woff"
+  ],
+  "perf": {
+   "ready": 208.6000000005588,
+   "shifts": 0,
+   "tasks": [
+    75
+   ],
+   "heap": 2708891,
+   "transfer": 111541
+  },
+  "review": [
+   0,
+   2181,
+   0,
+   0
+  ],
+  "after": {
+   "tasks": [
+    75
+   ],
+   "shifts": 0,
+   "heap": 2984362
+  },
+  "prefs": [
+   0,
+   901,
+   0,
+   0
+  ],
+  "profile": [
+   0,
+   921,
+   0,
+   0
+  ],
+  "edit": [
+   0,
+   2255,
+   0,
+   0
+  ],
+  "requests": [
+   "?bench",
+   "jobsNavigation.css",
+   "ui.css",
+   "story.css",
+   "index-DtV4UBYX.js",
+   "logo.png",
+   "1.woff",
+   "2.woff",
+   "5.woff",
+   "worker-CGlNpqKM.js",
+   "worker-CGlNpqKM.js",
+   "worker-CGlNpqKM.js",
+   "worker-CGlNpqKM.js",
+   "?bench",
+   "jobsNavigation.css",
+   "ui.css",
+   "story.css",
+   "index-DtV4UBYX.js",
+   "logo.png",
+   "1.woff",
+   "2.woff",
+   "5.woff"
+  ],
+  "errors": []
+ },
+ {
+  "w": 390,
+  "h": 664,
+  "pack": [
+   0,
+   787,
+   0,
+   0
+  ],
+  "initial": [
+   "?bench",
+   "jobsNavigation.css",
+   "ui.css",
+   "story.css",
+   "index-DtV4UBYX.js",
+   "logo.png",
+   "1.woff",
+   "2.woff",
+   "5.woff"
+  ],
+  "perf": {
+   "ready": 256.09999999962747,
+   "shifts": 0,
+   "tasks": [],
+   "heap": 2707419,
+   "transfer": 111541
+  },
+  "review": [
+   0,
+   2181,
+   0,
+   0
+  ],
+  "after": {
+   "tasks": [],
+   "shifts": 0,
+   "heap": 2984534
+  },
+  "prefs": [
+   0,
+   901,
+   0,
+   0
+  ],
+  "profile": [
+   0,
+   921,
+   0,
+   0
+  ],
+  "edit": [
+   0,
+   2255,
+   0,
+   0
+  ],
+  "requests": [
+   "?bench",
+   "jobsNavigation.css",
+   "ui.css",
+   "story.css",
+   "index-DtV4UBYX.js",
+   "logo.png",
+   "1.woff",
+   "2.woff",
+   "5.woff",
+   "worker-CGlNpqKM.js",
+   "worker-CGlNpqKM.js",
+   "worker-CGlNpqKM.js",
+   "worker-CGlNpqKM.js",
+   "?bench",
+   "jobsNavigation.css",
+   "ui.css",
+   "story.css",
+   "index-DtV4UBYX.js",
+   "logo.png",
+   "1.woff",
+   "2.woff",
+   "5.woff"
+  ],
+  "errors": []
+ },
+ {
+  "w": 375,
+  "h": 812,
+  "pack": [
+   0,
+   809,
+   0,
+   0
+  ],
+  "initial": [
+   "?bench",
+   "jobsNavigation.css",
+   "ui.css",
+   "story.css",
+   "index-DtV4UBYX.js",
+   "logo.png",
+   "1.woff",
+   "2.woff",
+   "5.woff"
+  ],
+  "perf": {
+   "ready": 194.40000000037253,
+   "shifts": 0,
+   "tasks": [],
+   "heap": 2707243,
+   "transfer": 111541
+  },
+  "review": [
+   0,
+   2181,
+   0,
+   0
+  ],
+  "after": {
+   "tasks": [],
+   "shifts": 0,
+   "heap": 2984342
+  },
+  "prefs": [
+   0,
+   901,
+   0,
+   0
+  ],
+  "profile": [
+   0,
+   921,
+   0,
+   0
+  ],
+  "edit": [
+   0,
+   2255,
+   0,
+   0
+  ],
+  "requests": [
+   "?bench",
+   "jobsNavigation.css",
+   "ui.css",
+   "story.css",
+   "index-DtV4UBYX.js",
+   "logo.png",
+   "1.woff",
+   "2.woff",
+   "5.woff",
+   "worker-CGlNpqKM.js",
+   "worker-CGlNpqKM.js"
+  ],
+  "errors": []
+ },
+ {
+  "w": 320,
+  "h": 568,
+  "pack": [
+   0,
+   853,
+   0,
+   0
+  ],
+  "initial": [
+   "?bench",
+   "jobsNavigation.css",
+   "ui.css",
+   "story.css",
+   "index-DtV4UBYX.js",
+   "logo.png",
+   "1.woff",
+   "2.woff",
+   "5.woff"
+  ],
+  "perf": {
+   "ready": 283,
+   "shifts": 0,
+   "tasks": [],
+   "heap": 2706927,
+   "transfer": 111541
+  },
+  "review": [
+   0,
+   2223,
+   0,
+   0
+  ],
+  "after": {
+   "tasks": [],
+   "shifts": 0,
+   "heap": 2959950
+  },
+  "prefs": [
+   0,
+   920,
+   0,
+   0
+  ],
+  "profile": [
+   0,
+   1004,
+   0,
+   0
+  ],
+  "edit": [
+   0,
+   2338,
+   0,
+   0
+  ],
+  "requests": [
+   "?bench",
+   "jobsNavigation.css",
+   "ui.css",
+   "story.css",
+   "index-DtV4UBYX.js",
+   "logo.png",
+   "1.woff",
+   "2.woff",
+   "5.woff",
+   "worker-CGlNpqKM.js",
+   "worker-CGlNpqKM.js"
+  ],
+  "errors": []
+ }
+]

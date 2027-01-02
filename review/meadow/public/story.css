@@ -299,3 +299,5 @@ h1:focus {
 .profile > div {
   min-width: 0;
 }
+#app main{display:block}.heading>div{min-width:0}.wrap .heading{max-width:100%} .app-tag{display:block}.profile .paper{margin-top:0}#app .onboard .brand{display:flex}.step{color:#50682c;font-size:14px}
+@media(pointer:coarse){#stage:empty+#app>.onboard{max-width:min(95%,590px)}}.choice input[data-part]{margin:4px 0 8px}

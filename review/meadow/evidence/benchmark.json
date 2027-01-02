@@ -1,0 +1,1760 @@
+[
+ {
+  "width": 1440,
+  "mode": "baseline",
+  "pdf": "graduate",
+  "status": "success",
+  "ms": 408,
+  "missing": [
+   "Research Intern"
+  ],
+  "unmatched": [
+   [
+    "Skills",
+    "Research"
+   ]
+  ],
+  "output": {
+   "Name": [
+    "Asha Rao"
+   ],
+   "Phone": [],
+   "Email": [],
+   "Links": [],
+   "Skills": [
+    "Python",
+    "SQL",
+    "Research"
+   ],
+   "Experience": [],
+   "Education": [
+    "{'qualification': 'Bachelor of Science', 'institution': 'Sample College', 'year': '2025', 'grade': '3.6'}"
+   ]
+  }
+ },
+ {
+  "width": 1440,
+  "mode": "baseline",
+  "pdf": "career",
+  "status": "success",
+  "ms": 275,
+  "missing": [
+   "Product Designer",
+   "Pune, India",
+   "Designing accessible",
+   "Research (UX, UI)",
+   "Open Atlas",
+   "Accessibility Basics",
+   "Design Prize",
+   "Hindi",
+   "English",
+   "Design for All",
+   "Mentor"
+  ],
+  "unmatched": [
+   [
+    "Skills",
+    "Research"
+   ]
+  ],
+  "output": {
+   "Name": [
+    "Mira Shah"
+   ],
+   "Phone": [],
+   "Email": [],
+   "Links": [],
+   "Skills": [
+    "Figma",
+    "Communication",
+    "Research"
+   ],
+   "Experience": [
+    "{'title': 'Product Designer', 'company': 'Example Studio', 'dateRange': 'Jan 2022 - Dec 2024'}",
+    "{'title': 'UX Designer', 'company': 'Sample Works', 'dateRange': 'Jan 2020 - Jun 2022'}"
+   ],
+   "Education": [
+    "{'qualification': 'Master of Design', 'institution': 'Design Academy', 'year': '2020'}",
+    "{'qualification': 'Bachelor of Arts', 'institution': 'Example College', 'year': '2018'}"
+   ]
+  }
+ },
+ {
+  "width": 1440,
+  "mode": "baseline",
+  "pdf": "engineering",
+  "status": "success",
+  "ms": 250,
+  "missing": [
+   "Paper Trail",
+   "Archive"
+  ],
+  "unmatched": [
+   [
+    "Skills",
+    "Git"
+   ],
+   [
+    "Skills",
+    "GitHub"
+   ]
+  ],
+  "output": {
+   "Name": [
+    "Anne-Marie O'Connor"
+   ],
+   "Phone": [
+    "+1 202 555 0102"
+   ],
+   "Email": [
+    "engineer@example.invalid"
+   ],
+   "Links": [
+    "https://github.com/controlled-example"
+   ],
+   "Skills": [
+    "TypeScript",
+    "SQL",
+    "Docker",
+    "Git",
+    "GitHub"
+   ],
+   "Experience": [
+    "{'title': 'Software Engineer', 'dateRange': 'Jan 2021 - Dec 2023'}"
+   ],
+   "Education": []
+  }
+ },
+ {
+  "width": 1440,
+  "mode": "baseline",
+  "pdf": "operations",
+  "status": "success",
+  "ms": 267,
+  "missing": [
+   "Noor",
+   "Improve warehouse",
+   "Operations award"
+  ],
+  "unmatched": [
+   [
+    "Email",
+    "hidden@example.invalid"
+   ]
+  ],
+  "output": {
+   "Name": [],
+   "Phone": [],
+   "Email": [
+    "hidden@example.invalid"
+   ],
+   "Links": [],
+   "Skills": [
+    "Teamwork",
+    "Leadership"
+   ],
+   "Experience": [
+    "{'title': 'Operations Manager', 'company': 'Example Logistics', 'dateRange': '2018 - 2021'}"
+   ],
+   "Education": []
+  }
+ },
+ {
+  "width": 1440,
+  "mode": "baseline",
+  "pdf": "multilingual",
+  "status": "success",
+  "ms": 265,
+  "missing": [
+   "José García",
+   "Datenpflege (CRM, ERP)",
+   "Bachelor of Arts",
+   "Data Analyst"
+  ],
+  "unmatched": [
+   [
+    "Skills",
+    "CRM"
+   ]
+  ],
+  "output": {
+   "Name": [],
+   "Phone": [],
+   "Email": [],
+   "Links": [],
+   "Skills": [
+    "Python",
+    "CRM"
+   ],
+   "Experience": [],
+   "Education": []
+  }
+ },
+ {
+  "width": 1440,
+  "mode": "baseline",
+  "pdf": "columns",
+  "status": "success",
+  "ms": 240,
+  "missing": [
+   "Zoë Lee",
+   "French editing",
+   "City Guide"
+  ],
+  "unmatched": [],
+  "output": {
+   "Name": [],
+   "Phone": [],
+   "Email": [],
+   "Links": [],
+   "Skills": [
+    "SQL"
+   ],
+   "Experience": [],
+   "Education": []
+  }
+ },
+ {
+  "width": 1440,
+  "mode": "baseline",
+  "pdf": "unsafe",
+  "status": "success",
+  "ms": 269,
+  "missing": [],
+  "unmatched": [
+   [
+    "Email",
+    "hidden@example.invalid"
+   ],
+   [
+    "Links",
+    "https://user:secret@example.invalid/"
+   ]
+  ],
+  "output": {
+   "Name": [
+    "Alex Li"
+   ],
+   "Phone": [],
+   "Email": [
+    "hidden@example.invalid"
+   ],
+   "Links": [
+    "https://user:secret@example.invalid/"
+   ],
+   "Skills": [
+    "JavaScript"
+   ],
+   "Experience": [],
+   "Education": []
+  }
+ },
+ {
+  "width": 1440,
+  "mode": "baseline",
+  "pdf": "scan",
+  "status": "empty",
+  "ms": 251,
+  "missing": [],
+  "unmatched": [],
+  "output": {}
+ },
+ {
+  "width": 1440,
+  "mode": "baseline",
+  "pdf": "locked",
+  "status": "error",
+  "ms": 230,
+  "missing": [],
+  "unmatched": [],
+  "output": {}
+ },
+ {
+  "width": 1440,
+  "mode": "baseline",
+  "pdf": "pages",
+  "status": "error",
+  "ms": 223,
+  "missing": [],
+  "unmatched": [],
+  "output": {}
+ },
+ {
+  "width": 1440,
+  "mode": "baseline",
+  "pdf": "broken",
+  "status": "error",
+  "ms": 202,
+  "missing": [],
+  "unmatched": [],
+  "output": {}
+ },
+ {
+  "width": 1440,
+  "mode": "without",
+  "pdf": "graduate",
+  "status": "success",
+  "ms": 243,
+  "missing": [],
+  "unmatched": [
+   [
+    "Internships",
+    "Collected sensor readings."
+   ]
+  ],
+  "output": {
+   "Name": [
+    "Asha Rao"
+   ],
+   "Education": [
+    "Bachelor of Science | Sample College | 2025 | GPA 3.6"
+   ],
+   "Skills": [
+    "Python",
+    "SQL"
+   ],
+   "Internships": [
+    "Research Intern | Sample Lab | Jun 2024 - Aug 2024",
+    "Collected sensor readings."
+   ]
+  }
+ },
+ {
+  "width": 1440,
+  "mode": "without",
+  "pdf": "career",
+  "status": "success",
+  "ms": 215,
+  "missing": [
+   "Research (UX, UI)"
+  ],
+  "unmatched": [
+   [
+    "Experience",
+    "Improved checkout accessibility."
+   ],
+   [
+    "Skills",
+    "Research (UX"
+   ],
+   [
+    "Skills",
+    "UI)"
+   ],
+   [
+    "Projects",
+    "Created a keyboard accessible map."
+   ],
+   [
+    "Experience estimate",
+    "About 4.9 years"
+   ]
+  ],
+  "output": {
+   "Name": [
+    "Mira Shah"
+   ],
+   "Headline": [
+    "Product Designer"
+   ],
+   "Location": [
+    "Pune, India"
+   ],
+   "Summary": [
+    "Designing accessible tools for teams."
+   ],
+   "Experience": [
+    "Product Designer | Example Studio | Jan 2022 - Dec 2024 | Full-time",
+    "Improved checkout accessibility.",
+    "UX Designer | Sample Works | Jan 2020 - Jun 2022"
+   ],
+   "Skills": [
+    "Figma",
+    "Communication",
+    "Research (UX",
+    "UI)"
+   ],
+   "Education": [
+    "Master of Design | Design Academy | 2018 - 2020",
+    "Bachelor of Arts | Example College | 2015 - 2018"
+   ],
+   "Projects": [
+    "Open Atlas | City guides | React",
+    "Created a keyboard accessible map."
+   ],
+   "Certifications": [
+    "Accessibility Basics | Example Institute | 2024"
+   ],
+   "Achievements": [
+    "Design Prize 2024"
+   ],
+   "Languages": [
+    "Hindi: Native",
+    "English: Fluent"
+   ],
+   "Publications": [
+    "Design for All | Example Journal | 2024"
+   ],
+   "Volunteering": [
+    "Mentor | Sample Club | 2023"
+   ],
+   "Experience estimate": [
+    "About 4.9 years"
+   ]
+  }
+ },
+ {
+  "width": 1440,
+  "mode": "without",
+  "pdf": "engineering",
+  "status": "success",
+  "ms": 231,
+  "missing": [],
+  "unmatched": [
+   [
+    "Experience estimate",
+    "About 2.9 years"
+   ]
+  ],
+  "output": {
+   "Name": [
+    "Anne-Marie O'Connor"
+   ],
+   "Experience": [
+    "Software Engineer | Example Cloud | Jan 2021 - Dec 2023"
+   ],
+   "Projects": [
+    "Paper Trail | TypeScript, SQLite",
+    "Archive | Python, Redis"
+   ],
+   "Skills": [
+    "TypeScript",
+    "Docker",
+    "SQL"
+   ],
+   "Links": [
+    "https://github.com/controlled-example"
+   ],
+   "Phone": [
+    "+1 202 555 0102"
+   ],
+   "Email": [
+    "engineer@example.invalid"
+   ],
+   "Experience estimate": [
+    "About 2.9 years"
+   ]
+  }
+ },
+ {
+  "width": 1440,
+  "mode": "without",
+  "pdf": "operations",
+  "status": "success",
+  "ms": 230,
+  "missing": [],
+  "unmatched": [
+   [
+    "Experience estimate",
+    "About 3 years"
+   ]
+  ],
+  "output": {
+   "Name": [
+    "Noor"
+   ],
+   "Summary": [
+    "Improve warehouse operations."
+   ],
+   "Experience": [
+    "Operations Manager | Example Logistics | 2018 - 2021"
+   ],
+   "Skills": [
+    "Leadership",
+    "Teamwork"
+   ],
+   "Achievements": [
+    "Operations award"
+   ],
+   "Experience estimate": [
+    "About 3 years"
+   ]
+  }
+ },
+ {
+  "width": 1440,
+  "mode": "without",
+  "pdf": "multilingual",
+  "status": "success",
+  "ms": 234,
+  "missing": [
+   "Datenpflege (CRM, ERP)",
+   "Bachelor of Arts",
+   "Data Analyst"
+  ],
+  "unmatched": [
+   [
+    "Skills",
+    "CRM"
+   ]
+  ],
+  "output": {
+   "Name": [
+    "José García"
+   ],
+   "Skills": [
+    "Python",
+    "CRM"
+   ]
+  }
+ },
+ {
+  "width": 1440,
+  "mode": "without",
+  "pdf": "columns",
+  "status": "success",
+  "ms": 217,
+  "missing": [
+   "French editing"
+  ],
+  "unmatched": [],
+  "output": {
+   "Name": [
+    "Zoë Lee"
+   ],
+   "Projects": [
+    "City Guide | UX"
+   ],
+   "Skills": [
+    "SQL"
+   ]
+  }
+ },
+ {
+  "width": 1440,
+  "mode": "without",
+  "pdf": "unsafe",
+  "status": "success",
+  "ms": 205,
+  "missing": [],
+  "unmatched": [],
+  "output": {
+   "Name": [
+    "Alex Li"
+   ],
+   "Skills": [
+    "JavaScript"
+   ]
+  }
+ },
+ {
+  "width": 1440,
+  "mode": "without",
+  "pdf": "scan",
+  "status": "empty",
+  "ms": 196,
+  "missing": [],
+  "unmatched": [],
+  "output": {}
+ },
+ {
+  "width": 1440,
+  "mode": "without",
+  "pdf": "locked",
+  "status": "locked",
+  "ms": 178,
+  "missing": [],
+  "unmatched": [],
+  "output": {}
+ },
+ {
+  "width": 1440,
+  "mode": "without",
+  "pdf": "pages",
+  "status": "pages",
+  "ms": 218,
+  "missing": [],
+  "unmatched": [],
+  "output": {}
+ },
+ {
+  "width": 1440,
+  "mode": "without",
+  "pdf": "broken",
+  "status": "error",
+  "ms": 185,
+  "missing": [],
+  "unmatched": [],
+  "output": {}
+ },
+ {
+  "width": 1440,
+  "mode": "extended",
+  "pdf": "graduate",
+  "status": "success",
+  "ms": 211,
+  "missing": [],
+  "unmatched": [
+   [
+    "Internships",
+    "Collected sensor readings."
+   ]
+  ],
+  "output": {
+   "Name": [
+    "Asha Rao"
+   ],
+   "Education": [
+    "Bachelor of Science | Sample College | 2025 | GPA 3.6"
+   ],
+   "Skills": [
+    "Python",
+    "SQL"
+   ],
+   "Internships": [
+    "Research Intern | Sample Lab | Jun 2024 - Aug 2024",
+    "Collected sensor readings."
+   ]
+  }
+ },
+ {
+  "width": 1440,
+  "mode": "extended",
+  "pdf": "career",
+  "status": "success",
+  "ms": 247,
+  "missing": [],
+  "unmatched": [
+   [
+    "Experience",
+    "Improved checkout accessibility."
+   ],
+   [
+    "Projects",
+    "Created a keyboard accessible map."
+   ],
+   [
+    "Experience estimate",
+    "About 4.9 years"
+   ]
+  ],
+  "output": {
+   "Name": [
+    "Mira Shah"
+   ],
+   "Headline": [
+    "Product Designer"
+   ],
+   "Location": [
+    "Pune, India"
+   ],
+   "Summary": [
+    "Designing accessible tools for teams."
+   ],
+   "Experience": [
+    "Product Designer | Example Studio | Jan 2022 - Dec 2024 | Full-time",
+    "Improved checkout accessibility.",
+    "UX Designer | Sample Works | Jan 2020 - Jun 2022"
+   ],
+   "Skills": [
+    "Figma",
+    "Communication",
+    "Research (UX, UI)"
+   ],
+   "Education": [
+    "Master of Design | Design Academy | 2018 - 2020",
+    "Bachelor of Arts | Example College | 2015 - 2018"
+   ],
+   "Projects": [
+    "Open Atlas | City guides | React",
+    "Created a keyboard accessible map."
+   ],
+   "Certifications": [
+    "Accessibility Basics | Example Institute | 2024"
+   ],
+   "Achievements": [
+    "Design Prize 2024"
+   ],
+   "Languages": [
+    "Hindi: Native",
+    "English: Fluent"
+   ],
+   "Publications": [
+    "Design for All | Example Journal | 2024"
+   ],
+   "Volunteering": [
+    "Mentor | Sample Club | 2023"
+   ],
+   "Experience estimate": [
+    "About 4.9 years"
+   ]
+  }
+ },
+ {
+  "width": 1440,
+  "mode": "extended",
+  "pdf": "engineering",
+  "status": "success",
+  "ms": 266,
+  "missing": [],
+  "unmatched": [
+   [
+    "Experience estimate",
+    "About 2.9 years"
+   ]
+  ],
+  "output": {
+   "Name": [
+    "Anne-Marie O'Connor"
+   ],
+   "Experience": [
+    "Software Engineer | Example Cloud | Jan 2021 - Dec 2023"
+   ],
+   "Projects": [
+    "Paper Trail | TypeScript, SQLite",
+    "Archive | Python, Redis"
+   ],
+   "Skills": [
+    "TypeScript",
+    "Docker",
+    "SQL"
+   ],
+   "Links": [
+    "https://github.com/controlled-example"
+   ],
+   "Phone": [
+    "+1 202 555 0102"
+   ],
+   "Email": [
+    "engineer@example.invalid"
+   ],
+   "Experience estimate": [
+    "About 2.9 years"
+   ]
+  }
+ },
+ {
+  "width": 1440,
+  "mode": "extended",
+  "pdf": "operations",
+  "status": "success",
+  "ms": 223,
+  "missing": [],
+  "unmatched": [
+   [
+    "Experience estimate",
+    "About 3 years"
+   ]
+  ],
+  "output": {
+   "Name": [
+    "Noor"
+   ],
+   "Summary": [
+    "Improve warehouse operations."
+   ],
+   "Experience": [
+    "Operations Manager | Example Logistics | 2018 - 2021"
+   ],
+   "Skills": [
+    "Leadership",
+    "Teamwork"
+   ],
+   "Achievements": [
+    "Operations award"
+   ],
+   "Experience estimate": [
+    "About 3 years"
+   ]
+  }
+ },
+ {
+  "width": 1440,
+  "mode": "extended",
+  "pdf": "multilingual",
+  "status": "success",
+  "ms": 201,
+  "missing": [],
+  "unmatched": [
+   [
+    "Experience estimate",
+    "About 2 years"
+   ]
+  ],
+  "output": {
+   "Name": [
+    "José García"
+   ],
+   "Skills": [
+    "Python",
+    "Datenpflege (CRM, ERP)"
+   ],
+   "Education": [
+    "Bachelor of Arts | Beispiel Uni | 2020"
+   ],
+   "Experience": [
+    "Data Analyst | Demo AG | 2021 - 2023"
+   ],
+   "Experience estimate": [
+    "About 2 years"
+   ]
+  }
+ },
+ {
+  "width": 1440,
+  "mode": "extended",
+  "pdf": "columns",
+  "status": "success",
+  "ms": 205,
+  "missing": [],
+  "unmatched": [],
+  "output": {
+   "Name": [
+    "Zoë Lee"
+   ],
+   "Skills": [
+    "SQL",
+    "French editing"
+   ],
+   "Projects": [
+    "City Guide | UX"
+   ]
+  }
+ },
+ {
+  "width": 1440,
+  "mode": "extended",
+  "pdf": "unsafe",
+  "status": "success",
+  "ms": 208,
+  "missing": [],
+  "unmatched": [],
+  "output": {
+   "Name": [
+    "Alex Li"
+   ],
+   "Skills": [
+    "JavaScript"
+   ]
+  }
+ },
+ {
+  "width": 1440,
+  "mode": "extended",
+  "pdf": "scan",
+  "status": "empty",
+  "ms": 205,
+  "missing": [],
+  "unmatched": [],
+  "output": {}
+ },
+ {
+  "width": 1440,
+  "mode": "extended",
+  "pdf": "locked",
+  "status": "locked",
+  "ms": 223,
+  "missing": [],
+  "unmatched": [],
+  "output": {}
+ },
+ {
+  "width": 1440,
+  "mode": "extended",
+  "pdf": "pages",
+  "status": "pages",
+  "ms": 180,
+  "missing": [],
+  "unmatched": [],
+  "output": {}
+ },
+ {
+  "width": 1440,
+  "mode": "extended",
+  "pdf": "broken",
+  "status": "error",
+  "ms": 160,
+  "missing": [],
+  "unmatched": [],
+  "output": {}
+ },
+ {
+  "width": 390,
+  "mode": "baseline",
+  "pdf": "graduate",
+  "status": "success",
+  "ms": 580,
+  "missing": [
+   "Research Intern"
+  ],
+  "unmatched": [
+   [
+    "Skills",
+    "Research"
+   ]
+  ],
+  "output": {
+   "Name": [
+    "Asha Rao"
+   ],
+   "Phone": [],
+   "Email": [],
+   "Links": [],
+   "Skills": [
+    "Python",
+    "SQL",
+    "Research"
+   ],
+   "Experience": [],
+   "Education": [
+    "{'qualification': 'Bachelor of Science', 'institution': 'Sample College', 'year': '2025', 'grade': '3.6'}"
+   ]
+  }
+ },
+ {
+  "width": 390,
+  "mode": "baseline",
+  "pdf": "career",
+  "status": "success",
+  "ms": 304,
+  "missing": [
+   "Product Designer",
+   "Pune, India",
+   "Designing accessible",
+   "Research (UX, UI)",
+   "Open Atlas",
+   "Accessibility Basics",
+   "Design Prize",
+   "Hindi",
+   "English",
+   "Design for All",
+   "Mentor"
+  ],
+  "unmatched": [
+   [
+    "Skills",
+    "Research"
+   ]
+  ],
+  "output": {
+   "Name": [
+    "Mira Shah"
+   ],
+   "Phone": [],
+   "Email": [],
+   "Links": [],
+   "Skills": [
+    "Figma",
+    "Communication",
+    "Research"
+   ],
+   "Experience": [
+    "{'title': 'Product Designer', 'company': 'Example Studio', 'dateRange': 'Jan 2022 - Dec 2024'}",
+    "{'title': 'UX Designer', 'company': 'Sample Works', 'dateRange': 'Jan 2020 - Jun 2022'}"
+   ],
+   "Education": [
+    "{'qualification': 'Master of Design', 'institution': 'Design Academy', 'year': '2020'}",
+    "{'qualification': 'Bachelor of Arts', 'institution': 'Example College', 'year': '2018'}"
+   ]
+  }
+ },
+ {
+  "width": 390,
+  "mode": "baseline",
+  "pdf": "engineering",
+  "status": "success",
+  "ms": 232,
+  "missing": [
+   "Paper Trail",
+   "Archive"
+  ],
+  "unmatched": [
+   [
+    "Skills",
+    "Git"
+   ],
+   [
+    "Skills",
+    "GitHub"
+   ]
+  ],
+  "output": {
+   "Name": [
+    "Anne-Marie O'Connor"
+   ],
+   "Phone": [
+    "+1 202 555 0102"
+   ],
+   "Email": [
+    "engineer@example.invalid"
+   ],
+   "Links": [
+    "https://github.com/controlled-example"
+   ],
+   "Skills": [
+    "TypeScript",
+    "SQL",
+    "Docker",
+    "Git",
+    "GitHub"
+   ],
+   "Experience": [
+    "{'title': 'Software Engineer', 'dateRange': 'Jan 2021 - Dec 2023'}"
+   ],
+   "Education": []
+  }
+ },
+ {
+  "width": 390,
+  "mode": "baseline",
+  "pdf": "operations",
+  "status": "success",
+  "ms": 256,
+  "missing": [
+   "Noor",
+   "Improve warehouse",
+   "Operations award"
+  ],
+  "unmatched": [
+   [
+    "Email",
+    "hidden@example.invalid"
+   ]
+  ],
+  "output": {
+   "Name": [],
+   "Phone": [],
+   "Email": [
+    "hidden@example.invalid"
+   ],
+   "Links": [],
+   "Skills": [
+    "Teamwork",
+    "Leadership"
+   ],
+   "Experience": [
+    "{'title': 'Operations Manager', 'company': 'Example Logistics', 'dateRange': '2018 - 2021'}"
+   ],
+   "Education": []
+  }
+ },
+ {
+  "width": 390,
+  "mode": "baseline",
+  "pdf": "multilingual",
+  "status": "success",
+  "ms": 226,
+  "missing": [
+   "José García",
+   "Datenpflege (CRM, ERP)",
+   "Bachelor of Arts",
+   "Data Analyst"
+  ],
+  "unmatched": [
+   [
+    "Skills",
+    "CRM"
+   ]
+  ],
+  "output": {
+   "Name": [],
+   "Phone": [],
+   "Email": [],
+   "Links": [],
+   "Skills": [
+    "Python",
+    "CRM"
+   ],
+   "Experience": [],
+   "Education": []
+  }
+ },
+ {
+  "width": 390,
+  "mode": "baseline",
+  "pdf": "columns",
+  "status": "success",
+  "ms": 280,
+  "missing": [
+   "Zoë Lee",
+   "French editing",
+   "City Guide"
+  ],
+  "unmatched": [],
+  "output": {
+   "Name": [],
+   "Phone": [],
+   "Email": [],
+   "Links": [],
+   "Skills": [
+    "SQL"
+   ],
+   "Experience": [],
+   "Education": []
+  }
+ },
+ {
+  "width": 390,
+  "mode": "baseline",
+  "pdf": "unsafe",
+  "status": "success",
+  "ms": 220,
+  "missing": [],
+  "unmatched": [
+   [
+    "Email",
+    "hidden@example.invalid"
+   ],
+   [
+    "Links",
+    "https://user:secret@example.invalid/"
+   ]
+  ],
+  "output": {
+   "Name": [
+    "Alex Li"
+   ],
+   "Phone": [],
+   "Email": [
+    "hidden@example.invalid"
+   ],
+   "Links": [
+    "https://user:secret@example.invalid/"
+   ],
+   "Skills": [
+    "JavaScript"
+   ],
+   "Experience": [],
+   "Education": []
+  }
+ },
+ {
+  "width": 390,
+  "mode": "baseline",
+  "pdf": "scan",
+  "status": "empty",
+  "ms": 215,
+  "missing": [],
+  "unmatched": [],
+  "output": {}
+ },
+ {
+  "width": 390,
+  "mode": "baseline",
+  "pdf": "locked",
+  "status": "error",
+  "ms": 261,
+  "missing": [],
+  "unmatched": [],
+  "output": {}
+ },
+ {
+  "width": 390,
+  "mode": "baseline",
+  "pdf": "pages",
+  "status": "error",
+  "ms": 226,
+  "missing": [],
+  "unmatched": [],
+  "output": {}
+ },
+ {
+  "width": 390,
+  "mode": "baseline",
+  "pdf": "broken",
+  "status": "error",
+  "ms": 197,
+  "missing": [],
+  "unmatched": [],
+  "output": {}
+ },
+ {
+  "width": 390,
+  "mode": "without",
+  "pdf": "graduate",
+  "status": "success",
+  "ms": 274,
+  "missing": [],
+  "unmatched": [
+   [
+    "Internships",
+    "Collected sensor readings."
+   ]
+  ],
+  "output": {
+   "Name": [
+    "Asha Rao"
+   ],
+   "Education": [
+    "Bachelor of Science | Sample College | 2025 | GPA 3.6"
+   ],
+   "Skills": [
+    "Python",
+    "SQL"
+   ],
+   "Internships": [
+    "Research Intern | Sample Lab | Jun 2024 - Aug 2024",
+    "Collected sensor readings."
+   ]
+  }
+ },
+ {
+  "width": 390,
+  "mode": "without",
+  "pdf": "career",
+  "status": "success",
+  "ms": 320,
+  "missing": [
+   "Research (UX, UI)"
+  ],
+  "unmatched": [
+   [
+    "Experience",
+    "Improved checkout accessibility."
+   ],
+   [
+    "Skills",
+    "Research (UX"
+   ],
+   [
+    "Skills",
+    "UI)"
+   ],
+   [
+    "Projects",
+    "Created a keyboard accessible map."
+   ],
+   [
+    "Experience estimate",
+    "About 4.9 years"
+   ]
+  ],
+  "output": {
+   "Name": [
+    "Mira Shah"
+   ],
+   "Headline": [
+    "Product Designer"
+   ],
+   "Location": [
+    "Pune, India"
+   ],
+   "Summary": [
+    "Designing accessible tools for teams."
+   ],
+   "Experience": [
+    "Product Designer | Example Studio | Jan 2022 - Dec 2024 | Full-time",
+    "Improved checkout accessibility.",
+    "UX Designer | Sample Works | Jan 2020 - Jun 2022"
+   ],
+   "Skills": [
+    "Figma",
+    "Communication",
+    "Research (UX",
+    "UI)"
+   ],
+   "Education": [
+    "Master of Design | Design Academy | 2018 - 2020",
+    "Bachelor of Arts | Example College | 2015 - 2018"
+   ],
+   "Projects": [
+    "Open Atlas | City guides | React",
+    "Created a keyboard accessible map."
+   ],
+   "Certifications": [
+    "Accessibility Basics | Example Institute | 2024"
+   ],
+   "Achievements": [
+    "Design Prize 2024"
+   ],
+   "Languages": [
+    "Hindi: Native",
+    "English: Fluent"
+   ],
+   "Publications": [
+    "Design for All | Example Journal | 2024"
+   ],
+   "Volunteering": [
+    "Mentor | Sample Club | 2023"
+   ],
+   "Experience estimate": [
+    "About 4.9 years"
+   ]
+  }
+ },
+ {
+  "width": 390,
+  "mode": "without",
+  "pdf": "engineering",
+  "status": "success",
+  "ms": 251,
+  "missing": [],
+  "unmatched": [
+   [
+    "Experience estimate",
+    "About 2.9 years"
+   ]
+  ],
+  "output": {
+   "Name": [
+    "Anne-Marie O'Connor"
+   ],
+   "Experience": [
+    "Software Engineer | Example Cloud | Jan 2021 - Dec 2023"
+   ],
+   "Projects": [
+    "Paper Trail | TypeScript, SQLite",
+    "Archive | Python, Redis"
+   ],
+   "Skills": [
+    "TypeScript",
+    "Docker",
+    "SQL"
+   ],
+   "Links": [
+    "https://github.com/controlled-example"
+   ],
+   "Phone": [
+    "+1 202 555 0102"
+   ],
+   "Email": [
+    "engineer@example.invalid"
+   ],
+   "Experience estimate": [
+    "About 2.9 years"
+   ]
+  }
+ },
+ {
+  "width": 390,
+  "mode": "without",
+  "pdf": "operations",
+  "status": "success",
+  "ms": 247,
+  "missing": [],
+  "unmatched": [
+   [
+    "Experience estimate",
+    "About 3 years"
+   ]
+  ],
+  "output": {
+   "Name": [
+    "Noor"
+   ],
+   "Summary": [
+    "Improve warehouse operations."
+   ],
+   "Experience": [
+    "Operations Manager | Example Logistics | 2018 - 2021"
+   ],
+   "Skills": [
+    "Leadership",
+    "Teamwork"
+   ],
+   "Achievements": [
+    "Operations award"
+   ],
+   "Experience estimate": [
+    "About 3 years"
+   ]
+  }
+ },
+ {
+  "width": 390,
+  "mode": "without",
+  "pdf": "multilingual",
+  "status": "success",
+  "ms": 301,
+  "missing": [
+   "Datenpflege (CRM, ERP)",
+   "Bachelor of Arts",
+   "Data Analyst"
+  ],
+  "unmatched": [
+   [
+    "Skills",
+    "CRM"
+   ]
+  ],
+  "output": {
+   "Name": [
+    "José García"
+   ],
+   "Skills": [
+    "Python",
+    "CRM"
+   ]
+  }
+ },
+ {
+  "width": 390,
+  "mode": "without",
+  "pdf": "columns",
+  "status": "success",
+  "ms": 262,
+  "missing": [
+   "French editing"
+  ],
+  "unmatched": [],
+  "output": {
+   "Name": [
+    "Zoë Lee"
+   ],
+   "Projects": [
+    "City Guide | UX"
+   ],
+   "Skills": [
+    "SQL"
+   ]
+  }
+ },
+ {
+  "width": 390,
+  "mode": "without",
+  "pdf": "unsafe",
+  "status": "success",
+  "ms": 334,
+  "missing": [],
+  "unmatched": [],
+  "output": {
+   "Name": [
+    "Alex Li"
+   ],
+   "Skills": [
+    "JavaScript"
+   ]
+  }
+ },
+ {
+  "width": 390,
+  "mode": "without",
+  "pdf": "scan",
+  "status": "empty",
+  "ms": 224,
+  "missing": [],
+  "unmatched": [],
+  "output": {}
+ },
+ {
+  "width": 390,
+  "mode": "without",
+  "pdf": "locked",
+  "status": "locked",
+  "ms": 219,
+  "missing": [],
+  "unmatched": [],
+  "output": {}
+ },
+ {
+  "width": 390,
+  "mode": "without",
+  "pdf": "pages",
+  "status": "pages",
+  "ms": 295,
+  "missing": [],
+  "unmatched": [],
+  "output": {}
+ },
+ {
+  "width": 390,
+  "mode": "without",
+  "pdf": "broken",
+  "status": "error",
+  "ms": 262,
+  "missing": [],
+  "unmatched": [],
+  "output": {}
+ },
+ {
+  "width": 390,
+  "mode": "extended",
+  "pdf": "graduate",
+  "status": "success",
+  "ms": 266,
+  "missing": [],
+  "unmatched": [
+   [
+    "Internships",
+    "Collected sensor readings."
+   ]
+  ],
+  "output": {
+   "Name": [
+    "Asha Rao"
+   ],
+   "Education": [
+    "Bachelor of Science | Sample College | 2025 | GPA 3.6"
+   ],
+   "Skills": [
+    "Python",
+    "SQL"
+   ],
+   "Internships": [
+    "Research Intern | Sample Lab | Jun 2024 - Aug 2024",
+    "Collected sensor readings."
+   ]
+  }
+ },
+ {
+  "width": 390,
+  "mode": "extended",
+  "pdf": "career",
+  "status": "success",
+  "ms": 268,
+  "missing": [],
+  "unmatched": [
+   [
+    "Experience",
+    "Improved checkout accessibility."
+   ],
+   [
+    "Projects",
+    "Created a keyboard accessible map."
+   ],
+   [
+    "Experience estimate",
+    "About 4.9 years"
+   ]
+  ],
+  "output": {
+   "Name": [
+    "Mira Shah"
+   ],
+   "Headline": [
+    "Product Designer"
+   ],
+   "Location": [
+    "Pune, India"
+   ],
+   "Summary": [
+    "Designing accessible tools for teams."
+   ],
+   "Experience": [
+    "Product Designer | Example Studio | Jan 2022 - Dec 2024 | Full-time",
+    "Improved checkout accessibility.",
+    "UX Designer | Sample Works | Jan 2020 - Jun 2022"
+   ],
+   "Skills": [
+    "Figma",
+    "Communication",
+    "Research (UX, UI)"
+   ],
+   "Education": [
+    "Master of Design | Design Academy | 2018 - 2020",
+    "Bachelor of Arts | Example College | 2015 - 2018"
+   ],
+   "Projects": [
+    "Open Atlas | City guides | React",
+    "Created a keyboard accessible map."
+   ],
+   "Certifications": [
+    "Accessibility Basics | Example Institute | 2024"
+   ],
+   "Achievements": [
+    "Design Prize 2024"
+   ],
+   "Languages": [
+    "Hindi: Native",
+    "English: Fluent"
+   ],
+   "Publications": [
+    "Design for All | Example Journal | 2024"
+   ],
+   "Volunteering": [
+    "Mentor | Sample Club | 2023"
+   ],
+   "Experience estimate": [
+    "About 4.9 years"
+   ]
+  }
+ },
+ {
+  "width": 390,
+  "mode": "extended",
+  "pdf": "engineering",
+  "status": "success",
+  "ms": 300,
+  "missing": [],
+  "unmatched": [
+   [
+    "Experience estimate",
+    "About 2.9 years"
+   ]
+  ],
+  "output": {
+   "Name": [
+    "Anne-Marie O'Connor"
+   ],
+   "Experience": [
+    "Software Engineer | Example Cloud | Jan 2021 - Dec 2023"
+   ],
+   "Projects": [
+    "Paper Trail | TypeScript, SQLite",
+    "Archive | Python, Redis"
+   ],
+   "Skills": [
+    "TypeScript",
+    "Docker",
+    "SQL"
+   ],
+   "Links": [
+    "https://github.com/controlled-example"
+   ],
+   "Phone": [
+    "+1 202 555 0102"
+   ],
+   "Email": [
+    "engineer@example.invalid"
+   ],
+   "Experience estimate": [
+    "About 2.9 years"
+   ]
+  }
+ },
+ {
+  "width": 390,
+  "mode": "extended",
+  "pdf": "operations",
+  "status": "success",
+  "ms": 226,
+  "missing": [],
+  "unmatched": [
+   [
+    "Experience estimate",
+    "About 3 years"
+   ]
+  ],
+  "output": {
+   "Name": [
+    "Noor"
+   ],
+   "Summary": [
+    "Improve warehouse operations."
+   ],
+   "Experience": [
+    "Operations Manager | Example Logistics | 2018 - 2021"
+   ],
+   "Skills": [
+    "Leadership",
+    "Teamwork"
+   ],
+   "Achievements": [
+    "Operations award"
+   ],
+   "Experience estimate": [
+    "About 3 years"
+   ]
+  }
+ },
+ {
+  "width": 390,
+  "mode": "extended",
+  "pdf": "multilingual",
+  "status": "success",
+  "ms": 267,
+  "missing": [],
+  "unmatched": [
+   [
+    "Experience estimate",
+    "About 2 years"
+   ]
+  ],
+  "output": {
+   "Name": [
+    "José García"
+   ],
+   "Skills": [
+    "Python",
+    "Datenpflege (CRM, ERP)"
+   ],
+   "Education": [
+    "Bachelor of Arts | Beispiel Uni | 2020"
+   ],
+   "Experience": [
+    "Data Analyst | Demo AG | 2021 - 2023"
+   ],
+   "Experience estimate": [
+    "About 2 years"
+   ]
+  }
+ },
+ {
+  "width": 390,
+  "mode": "extended",
+  "pdf": "columns",
+  "status": "success",
+  "ms": 412,
+  "missing": [],
+  "unmatched": [],
+  "output": {
+   "Name": [
+    "Zoë Lee"
+   ],
+   "Skills": [
+    "SQL",
+    "French editing"
+   ],
+   "Projects": [
+    "City Guide | UX"
+   ]
+  }
+ },
+ {
+  "width": 390,
+  "mode": "extended",
+  "pdf": "unsafe",
+  "status": "success",
+  "ms": 286,
+  "missing": [],
+  "unmatched": [],
+  "output": {
+   "Name": [
+    "Alex Li"
+   ],
+   "Skills": [
+    "JavaScript"
+   ]
+  }
+ },
+ {
+  "width": 390,
+  "mode": "extended",
+  "pdf": "scan",
+  "status": "empty",
+  "ms": 236,
+  "missing": [],
+  "unmatched": [],
+  "output": {}
+ },
+ {
+  "width": 390,
+  "mode": "extended",
+  "pdf": "locked",
+  "status": "locked",
+  "ms": 236,
+  "missing": [],
+  "unmatched": [],
+  "output": {}
+ },
+ {
+  "width": 390,
+  "mode": "extended",
+  "pdf": "pages",
+  "status": "pages",
+  "ms": 217,
+  "missing": [],
+  "unmatched": [],
+  "output": {}
+ },
+ {
+  "width": 390,
+  "mode": "extended",
+  "pdf": "broken",
+  "status": "error",
+  "ms": 214,
+  "missing": [],
+  "unmatched": [],
+  "output": {}
+ }
+]

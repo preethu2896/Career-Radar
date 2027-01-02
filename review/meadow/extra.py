@@ -1,0 +1,18 @@
+from bench import *
+with sync_playwright() as pw:
+ b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-proxy-server'])
+ p=b.new_page(viewport=dict(width=1280,height=800),reduced_motion='reduce')
+ p.set_default_timeout(6000)
+ p.goto(base);p.wait_for_selector('.actor');assert not p.evaluate('stage.getAnimations({subtree:true}).length')
+ p.keyboard.press('Tab');assert p.evaluate('document.activeElement.matches(":focus-visible")')
+ def click(k):p.locator('[data-a="'+k+'"]').first.click()
+ click('sample');p.locator('#consent').check();click('fail');click('read');p.get_by_text('Retry').wait_for();click('read')
+ p.wait_for_selector('[data-group=Experience]');g=p.locator('[data-group=Experience]');g.locator('summary').click()
+ g.locator('[data-use]').first.check();g.locator('[data-part]').first.fill('Senior Designer')
+ click('apply');click('back');click('apply');click('finish');click('Profile');assert 'Senior Designer' in p.inner_text('body')
+ click('edit');p.locator('[data-group=Links] summary').click();click('plus:Links');p.locator('[data-edit=Links]').fill('javascript:alert(1)');click('finish');assert 'unsafe' in p.inner_text('#note')
+ click('cancel');click('replace');p.locator('[type=file]').set_input_files('public/pdf/unsafe.pdf');p.locator('#consent').check();click('read');p.wait_for_selector('[data-group=Skills]')
+ assert not p.locator('[data-group=Links] textarea').count()
+ p.emulate_media(reduced_motion='no-preference');p.goto(base);p.wait_for_selector('.talk');assert p.evaluate("""()=>{const c=document.querySelector('.onboard section').getBoundingClientRect();return [...document.querySelectorAll('.actor,.talk')].every(el=>{let r=el.getBoundingClientRect();return r.right<c.left||r.left>c.right})}""")
+ p.set_viewport_size(dict(width=390,height=844));p.wait_for_selector('.actor',state='detached')
+ print('passed motion, tab focus, retry, grouping, back, unsafe links, scene bounds and disposal')

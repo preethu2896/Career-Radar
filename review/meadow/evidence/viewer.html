@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Desktop design review</title
+  ><link rel="stylesheet" href="ui.css" />
+  <body class="review">
+    <h2>Desktop design review</h2>
+    <small>1440 × 900 · Simulated data · Pinch to zoom</small>
+    <div class="viewport">
+      <iframe
+        title="Desktop preview"
+        sandbox="allow-scripts allow-same-origin"
+      ></iframe>
+    </div>
+    <div class="chips"></div>
+    <a href="gallery.html">← All screens</a>
+    <script>
+      let f = document.querySelector("iframe"),
+        v = f.parentElement;
+      function fit() {
+        let s = Math.min(1, v.clientWidth / 1440);
+        v.style.height = 900 * s + 2 + "px";
+        f.style.transform = "scale(" + s + ")";
+      }
+      onresize = fit;
+      fit();
+      const buttons=document.querySelector('.chips')
+      function add(label,fn){let b=document.createElement('button');b.textContent=label;b.onclick=fn;buttons.append(b)}
+      function openView(profile){f.src='./?wide'+(profile?'&profile':'')}
+      openView(location.search.includes('profile'))
+      add('Onboarding',()=>openView(false));add('Profile',()=>openView(true))
+      const get=k=>f.contentDocument.querySelector(k)
+      function sync(){
+        buttons.querySelectorAll('[data-action]').forEach(n=>n.remove())
+        for(const [key,label] of Object.entries({sample:'Use sample',consent:'Toggle consent',read:'Read PDF',review:'Review skills',apply:'Continue',finish:'Save',Profile:'View profile',edit:'Edit',replace:'Replace',cancel:'Cancel'})){
+         let el=key==='consent'?get('#consent'):key==='review'?get('[data-group=Skills] summary'):get('[data-a="'+key+'"]')
+         if(!el||el.disabled||!el.getClientRects().length)continue
+         add(label,()=>{el.click();sync()});buttons.lastChild.dataset.action=key
+        }
+      }
+      f.onload=()=>{sync();new MutationObserver(sync).observe(get('#app'),{attributes:true,childList:true,subtree:true})}
+    </script>
+  </body>
+</html>
