@@ -25,3 +25,6 @@ F8 local verification complete: 118 tests in 19 files, 253 profile and 14 cancel
 ## F9 approved authentication integration
 
 The owner approved F9C. Branch frontend/f9-clerk-auth starts at 9c7e9ff, rollback deployment 8Jfcjd8qPPD39rqqnTtBXafWAYqW. Local Chromium loaded the connected development SDK without submitting credentials. Release evidence is tracked separately. No change to account services, backend onboarding enforcement or purchase configuration.
+
+## F9D
+Owner accepted deployed F9 and requested removal of all authentication meadow controls. Keep the F9 evidence branch ceef961 separate. Rollback is 986206f, deployment CCv7GLE7VrQ2QSLgKGYfG8ZpmPrq.

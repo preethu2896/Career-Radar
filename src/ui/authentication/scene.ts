@@ -190,15 +190,12 @@ export function mount(
   privateField: boolean,
 ) {
   const group = document.createElement("div"),
-    bubble = document.createElement("div"),
-    toggle = document.createElement("button");
+    bubble = document.createElement("div");
   group.className = "troupe";
   group.ariaHidden = "true";
   group.hidden = true;
   bubble.className = "talk";
   bubble.hidden = true;
-  toggle.className = "pause";
-  toggle.textContent = "Pause scene";
   // Static editorial content mounts only after the desktop stylesheet is ready.
   const editorial = document.createElement("div");
   editorial.className = "editorial";
@@ -217,7 +214,7 @@ export function mount(
   copy.textContent =
     "Discover new possibilities, find your direction and take the next step with confidence.";
   editorial.append(eyebrow, title, copy);
-  root.append(editorial, group, toggle);
+  root.append(editorial, group);
   const abort = new AbortController(),
     { signal } = abort;
   const canvases = cast.map((n, i) => {
@@ -236,7 +233,6 @@ export function mount(
   const media = matchMedia("(prefers-reduced-motion:reduce)"),
     images: Record<string, HTMLImageElement> = {};
   let stage = initial,
-    paused = false,
     visible = true,
     ready = false,
     settled = returning,
@@ -270,7 +266,6 @@ export function mount(
   const moving = () =>
     ready &&
     !signal.aborted &&
-    !paused &&
     !media.matches &&
     visible &&
     !document.hidden;
@@ -552,8 +547,6 @@ export function mount(
     if (!ready) return;
     stop();
     settled = true;
-    toggle.hidden = media.matches;
-    toggle.textContent = paused ? "Resume scene" : "Pause scene";
     group.dataset.phase = moving() ? "settled" : "suspended";
     if (moving()) rest();
   }
@@ -584,10 +577,6 @@ export function mount(
   io.observe(root);
   document.addEventListener("visibilitychange", sync, { signal });
   media.addEventListener("change", sync, { signal });
-  toggle.onclick = () => {
-    paused = !paused;
-    sync();
-  };
   window.addEventListener(
     "pointermove",
     (e) => {
@@ -623,7 +612,6 @@ export function mount(
       else if (!returning && !interacted && !privateField) arrive();
     })
     .catch(() => {
-      toggle.hidden = true;
       group.hidden = true;
     });
   return {
