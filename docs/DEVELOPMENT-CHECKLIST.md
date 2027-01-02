@@ -216,3 +216,6 @@ F4B final verification
 - [x] Reconcile F8 test harness changes and verify local regression, type and build checks.
 - [ ] Confirm hosted commit and anonymous Clerk boot after release.
 - [ ] Verify consented account flows, Google return, verification, recovery, session restoration, sign-out and physical Safari.
+
+- [x] F9D owner-approved removal of authentication scene controls. Preserve automatic suspension.
+- [ ] Pre-launch Clerk production readiness, real-account regression and physical Safari review.

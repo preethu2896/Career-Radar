@@ -46,6 +46,7 @@ def open_page(w,h,path):
     if w>=1000:p.wait_for_selector('.troupe[data-eyes]')
     return p,actual
 def data(p,actual,path):
+    ck(not p.locator(".meadow button,.meadow [role=button],.pause").count(),"no manual controls")
     m=p.evaluate("""()=>{let r=performance.getEntriesByType('resource'),f=lab.frames.sort((a,b)=>a-b),can=[...document.querySelectorAll('canvas')];return {width:innerWidth,height:innerHeight,scrollH:document.documentElement.scrollHeight,scrollW:document.documentElement.scrollWidth,targets:[...document.querySelectorAll('.login-panel :is(input,button,a)')].every(i=>{let a=(i.type==='checkbox'?i.closest('label'):i).getBoundingClientRect();return a.width>=44&&a.height>=44}),form:lab.form,sdk:lab.sdk,scene:performance.getEntriesByName('scene-ready')[0]?.startTime,resources:r.length,transfer:r.reduce((n,a)=>n+a.transferSize,0),clerkRequests:r.filter(a=>a.name.includes('.clerk.accounts.dev')).length,sceneRequests:r.filter(a=>/scene-|heroAnimation-|field.webp|phone.webp|Stack.webp|Glide.webp|book.webp|tassel.webp/.test(a.name)).length,canvas:can.reduce((n,c)=>n+c.width*c.height*4,0),cls:lab.cls,long:lab.long,frameMedian:f[Math.floor(f.length/2)],p95:f[Math.floor(f.length*.95)]}}""")
     m.update(path=path,bodyBytes=actual.copy());metrics.append(m)
     print(path,m['width'],m['height'],m['scrollH'],m['targets'],m['sceneRequests'],flush=True)
@@ -119,10 +120,8 @@ def interactions():
     n.press('Control+v')
     bubble.filter(has_text='محمد'*7+'…').wait_for(timeout=7000)
     ck(bubble.evaluate('e=>e.scrollWidth<=e.clientWidth && e.getBoundingClientRect().right<=innerWidth*.52'),'RTL long paste')
-    p.locator('.pause').click()
     group=p.locator('.troupe')
     def paused():ck(group.get_attribute('data-phase')=='suspended','suspended')
-    paused();p.locator('.pause').click()
     p.emulate_media(reduced_motion='reduce');p.wait_for_timeout(200);paused()
     p.locator('[name=password]').focus()
     ck(group.get_attribute('data-eyes')=='closed','static privacy')

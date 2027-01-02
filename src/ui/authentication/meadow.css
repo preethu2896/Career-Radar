@@ -62,16 +62,6 @@
   rotate: 45deg;
   background: inherit;
 }
-.cr-auth9 .pause {
-  position: absolute;
-  left: 22px;
-  top: 22px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 30px;
-  padding: 0 18px;
-  font-size: 13px;
-}
 .cr-auth9 .editorial {
   position: absolute;
   top: 10%;
@@ -95,11 +85,6 @@
   line-height: 1.44;
   margin: 0;
   text-wrap: balance;
-}
-.cr-auth9 .pause {
-  left: auto;
-  right: 16px;
-  top: 14px;
 }
 @container (height<700px) {
   .cr-auth9 .editorial {
