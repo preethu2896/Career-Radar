@@ -1,13 +1,7 @@
 import {aliasSectionKey} from './aliases.mjs'
 import {normalizeKey,splitSkills} from './skills.mjs'
 import {parseResumeText} from '../../src/services/resumeParser'
-export function safeLink(v){
- try{let u=new URL(v);return u.protocol==='https:'&&!u.username&&!u.password&&!u.search&&!u.hash&&u.hostname.includes('.')&&!/^([\d.]+|localhost)$/.test(u.hostname)&&!u.hostname.endsWith('.local')&&!/token|secret|@|%40|signature|password/i.test(v)}catch{return false}
-}
-export const sensitive=/\b(?:religion|religious|caste|nationality|racial|ethnicity|gender|passport|social security|aadhaar|aadhar|bank|medical|disability|marital|dob|date of birth|salary|visa|family|references?|address|father|mother|pan card|political|health|diagnosis|age)\b|\d{12,}|[<>\u202a-\u202e\u2066-\u2069]/iu
-export function nameCandidate(text){
- return text.length<=100&&/^[\p{L}][\p{L}\p{M} .’'ʼ‐‑-]*$/u.test(text)&&!sensitive.test(text)&&!/^(?:resume|cv|curriculum vitae|contact|profile)$|\b(engineer|manager|developer|designer|analyst|consultant|student|director)\b/i.test(text)
-}
+import {safeLink,sensitive,nameCandidate} from "./validation.js"
 const heads={summary:'Summary',competencies:'Skills',skills:'Skills',education:'Education',experience:'Experience',awards:'Achievements',projects:'Projects',certifications:'Certifications',internships:'Internships',internship:'Internships',languages:'Languages','spoken languages':'Languages',publications:'Publications',volunteering:'Volunteering','volunteer experience':'Volunteering','career objective':'Summary','professional introduction':'Summary',achievements:'Achievements','professional links':'Links',links:'Links','soft skills':'Skills','technical skills':'Skills','professional summary':'Summary','employment history':'Experience','work experience':'Experience'}
 export function enhance(pages,annotations,adapt=true){
  let items=[],section='Header',lines=[],clipped=false
