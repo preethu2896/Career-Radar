@@ -1,0 +1,146 @@
+{
+  "graduate": {
+    "Name": [
+      "Asha Rao"
+    ],
+    "Education": [
+      "Bachelor of Science"
+    ],
+    "Skills": [
+      "Python",
+      "SQL"
+    ],
+    "Internships": [
+      "Research Intern"
+    ]
+  },
+  "career": {
+    "Name": [
+      "Mira Shah"
+    ],
+    "Headline": [
+      "Product Designer"
+    ],
+    "Location": [
+      "Pune, India"
+    ],
+    "Summary": [
+      "Designing accessible"
+    ],
+    "Experience": [
+      "Product Designer",
+      "UX Designer"
+    ],
+    "Skills": [
+      "Figma",
+      "Communication",
+      "Research (UX, UI)"
+    ],
+    "Education": [
+      "Master of Design",
+      "Bachelor of Arts"
+    ],
+    "Projects": [
+      "Open Atlas"
+    ],
+    "Certifications": [
+      "Accessibility Basics"
+    ],
+    "Achievements": [
+      "Design Prize"
+    ],
+    "Languages": [
+      "Hindi",
+      "English"
+    ],
+    "Publications": [
+      "Design for All"
+    ],
+    "Volunteering": [
+      "Mentor"
+    ]
+  },
+  "engineering": {
+    "Name": [
+      "Anne-Marie O'Connor"
+    ],
+    "Email": [
+      "engineer@example.invalid"
+    ],
+    "Phone": [
+      "202 555 0102"
+    ],
+    "Experience": [
+      "Software Engineer"
+    ],
+    "Projects": [
+      "Paper Trail",
+      "Archive"
+    ],
+    "Skills": [
+      "TypeScript",
+      "Docker",
+      "SQL"
+    ],
+    "Links": [
+      "github.com/controlled-example"
+    ]
+  },
+  "operations": {
+    "Name": [
+      "Noor"
+    ],
+    "Summary": [
+      "Improve warehouse"
+    ],
+    "Experience": [
+      "Operations Manager"
+    ],
+    "Skills": [
+      "Leadership",
+      "Teamwork"
+    ],
+    "Achievements": [
+      "Operations award"
+    ]
+  },
+  "multilingual": {
+    "Name": [
+      "José García"
+    ],
+    "Skills": [
+      "Python",
+      "Datenpflege (CRM, ERP)"
+    ],
+    "Education": [
+      "Bachelor of Arts"
+    ],
+    "Experience": [
+      "Data Analyst"
+    ]
+  },
+  "columns": {
+    "Name": [
+      "Zoë Lee"
+    ],
+    "Skills": [
+      "SQL",
+      "French editing"
+    ],
+    "Projects": [
+      "City Guide"
+    ]
+  },
+  "unsafe": {
+    "Name": [
+      "Alex Li"
+    ],
+    "Skills": [
+      "JavaScript"
+    ]
+  },
+  "scan": {},
+  "locked": {},
+  "pages": {},
+  "broken": {}
+}
